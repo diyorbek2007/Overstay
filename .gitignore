@@ -1,0 +1,24 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Local environment & private raw exports (never commit raw logs or secrets)
+.env
+.env.*
+*.evtx
+*.etl
+*.pcap
+*.sqlite
+*.db
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+*.swp
+*~
