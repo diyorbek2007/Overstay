@@ -1,6 +1,7 @@
 # Overstay — Temporary Windows Admin Access Review
 
-> **Project Status: Phase 00 — Planning & Design Only**  
+> **Project Status: Phase 00 — Planning & Design Only**
+>
 > This repository currently contains design specifications, primary-source Windows evidence research, the normalized JSON schema, and a draft 20-scenario policy table. **No executable application code or third-party dependencies exist yet.** Implementation starts in Phase 01 after design review.
 
 ## The Question
@@ -12,6 +13,8 @@ Overstay is a planned **read-only, offline investigation tool** for a junior SOC
 A human analyst always makes the final judgment. Overstay never modifies accounts, endpoints, or permissions.
 
 ## The 09:30 Demonstration (BRANCH-PC07 · CHG-184)
+
+> **Self-study note:** If you are completing the opening triage exercise on Cases 01–03 first, form your own recommendations before reading the outcome table below.
 
 On fictional workstation `BRANCH-PC07`, approved ticket `CHG-184` authorizes operator `helpdesk.04` to add `field.tech` to the local Administrators group (`S-1-5-32-544`) from **09:00 to 09:30** on **10 December 2026** (`UTC+05:00`, Tashkent time) for a printer repair. Windows records the addition (`E401`, Event ID `4732`) at **09:04**. The approved deadline stays **09:30** (it does not slide to 09:34).
 
@@ -45,9 +48,9 @@ python -m overstay review <case.json> [--as-of 2026-12-10T09:45:00+05:00] [--for
 | Document | Purpose |
 | --- | --- |
 | [docs/design-note.md](docs/design-note.md) | Problem statement, replays, architecture boundaries, failure modes, minimal CLI, and hand walkthroughs |
-| [docs/windows-evidence-research.md](docs/windows-evidence-research.md) | Primary-source verification of Events `4732`/`4733`, SID `S-1-5-32-544`, `Get-LocalGroupMember`, and comparison of existing approaches |
-| [docs/evidence-schema.md](docs/evidence-schema.md) | Evidence-flow diagram, normalized JSON schemas, time/cutoff rules, provenance, error handling, and stable reason codes |
-| [docs/policy-table.md](docs/policy-table.md) | Ordered lab policy and AI-assisted 20-scenario expected-outcome table (separate from future input fixtures; pending independent human review) |
+| [docs/windows-evidence-research.md](docs/windows-evidence-research.md) | Directly inspected Microsoft Learn docs (`4732`/`4733`, `S-1-5-32-544`, `Get-LocalGroupMember`, access tokens), upstream PowerShell issue reports, and comparison of existing approaches |
+| [docs/evidence-schema.md](docs/evidence-schema.md) | Evidence-flow diagram, normalized JSON schemas, ticket availability/revision rules, unknown-identity normalization, simultaneous-timestamp precedence, fractional delays, and stable reason codes |
+| [docs/policy-table.md](docs/policy-table.md) | Ordered lab policy and AI-assisted 20-scenario expected-outcome table (separate from future input fixtures; pending independent owner review) |
 
 ## Planned Roadmap Summary
 
