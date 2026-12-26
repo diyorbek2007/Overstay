@@ -38,6 +38,7 @@ SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "X-Frame-Options": "DENY",
+    "Cross-Origin-Resource-Policy": "same-origin",
 }
 REPORT_TYPES = {
     "markdown": ("text/markdown; charset=utf-8", "md"),
@@ -89,12 +90,17 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
     Database = Annotated[object, Depends(db, scope="function")]
     Body = Annotated[str, Depends(read_body)]
 
-    @app.middleware("http")
-    async def guard(request: Request, call_next):
+    def refusal(request: Request) -> JSONResponse | None:
+        """Why a request is not even looked at, or None."""
         host = request.headers.get("host", "")
         if not LOCAL_HOSTS.fullmatch(host):
             # Stops a hostile domain that resolves to 127.0.0.1 (DNS rebinding).
             return problem(400, "bad_host", "this service only answers to a loopback host name")
+        # Browsers say where a request comes from. Another site, or another port of this
+        # computer, could not read the answer, but it could start a download or a long calculation.
+        if (request.url.path.startswith("/api/")
+                and request.headers.get("sec-fetch-site") in ("cross-site", "same-site")):
+            return problem(403, "cross_site", "requests from other websites are not allowed")
         if request.method not in SAFE_METHODS:
             origin = request.headers.get("origin")
             if origin is not None and origin != f"http://{host}":
@@ -106,8 +112,12 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
             content_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
             if content_type != "application/json":
                 return problem(415, "unsupported_media_type", "send application/json")
+        return None
+
+    @app.middleware("http")
+    async def guard(request: Request, call_next):
         try:
-            response = await call_next(request)
+            response = refusal(request) or await call_next(request)
         except Exception as error:  # never return a traceback or internal path
             log.error("request failed: %s", type(error).__name__)
             response = problem(500, "internal_error", "the request could not be completed")

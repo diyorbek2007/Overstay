@@ -282,6 +282,33 @@ class ProtectionTests(ApiCase):
         self.assertEqual(response.headers["x-content-type-options"], "nosniff")
         self.assertEqual(response.headers["cache-control"], "no-store")
 
+    def test_requests_from_other_sites_and_ports_are_refused(self):
+        self.load(2)
+        report = "/api/cases/CASE-02/report?format=html"
+        for site, expected in (("cross-site", 403), ("same-site", 403), ("same-origin", 200),
+                               ("none", 200), (None, 200)):
+            headers = {"Sec-Fetch-Site": site} if site else {}
+            with self.subTest(site):
+                self.assertEqual(self.client.get(report, headers=headers).status_code, expected)
+        # A link to the workspace itself still opens.
+        self.assertNotEqual(
+            self.client.get("/", headers={"Sec-Fetch-Site": "cross-site"}).status_code, 403)
+
+    def test_refusals_carry_the_same_headers(self):
+        answers = (
+            self.client.get("/api/cases", headers={"Host": "evil.example"}),
+            self.client.get("/api/cases", headers={"Sec-Fetch-Site": "cross-site"}),
+            self.post({**HEADERS, "Origin": "null"}), self.post({}),
+            self.client.delete("/api/cases", headers=HEADERS), self.client.get("/api/nothing"))
+        for answer in answers:
+            with self.subTest(answer.status_code):
+                self.assertGreaterEqual(answer.status_code, 400)
+                self.assertIn("code", answer.json()["error"])
+                for name in ("content-security-policy", "x-content-type-options",
+                             "cross-origin-resource-policy"):
+                    self.assertIn(name, answer.headers)
+                self.assertEqual(answer.headers["cache-control"], "no-store")
+
     def test_interactive_docs_are_off(self):
         for path in ("/docs", "/openapi.json", "/redoc"):
             self.assertEqual(self.client.get(path).status_code, 404)

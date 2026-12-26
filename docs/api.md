@@ -49,13 +49,16 @@ There is no login. Anyone who can run programs as you can use the service, so:
 - requests whose `Host` is not a loopback name are refused (DNS rebinding);
 - writes need `Content-Type: application/json` and `X-Overstay-Client: 1`; a foreign `Origin` is
   refused and no CORS access is granted, so another website cannot write through your browser;
+- a browser request to `/api/` that comes from another website, or from another port of this
+  computer, is refused as well, so it cannot start a download or a long calculation;
+- every answer, refusals included, carries the same security headers and is not cached;
 - request bodies are limited to 1 MiB; errors never include tracebacks, paths or record contents.
 
 An imported capture is an ordinary case document (`overstay capture <folder> --output case.json`).
 Its records carry an `origin` with file, SHA-256, position and source fields, and importing it
 returns `files_also_in` when another case used the same file.
 
-Do not put it behind a proxy or expose the port.
+Do not put it behind a proxy or expose the port. The whole picture: [security.md](security.md).
 
 ## Operations
 
@@ -121,6 +124,7 @@ Every error has the same shape:
 | --- | --- | --- |
 | 400 | `bad_host` | `Host` is not a loopback name |
 | 403 | `bad_origin`, `missing_client_header` | Write protections |
+| 403 | `cross_site` | The browser says that another website or port sent the request |
 | 404 | `not_found` | Unknown case, version or path |
 | 409 | `conflict` | Different evidence for an existing case, or a reused `request_id` |
 | 413 | `too_large` | Body over 1 MiB |
@@ -131,6 +135,8 @@ Every error has the same shape:
 
 - A changed case is rejected unless imported with `new_version=true`; earlier versions remain.
 - Evidence, evaluations and reviews cannot be updated or deleted (database triggers).
+- On Linux and macOS only your account can read the database and its backups (mode 0600). A
+  database from an earlier version is changed to that when it is next opened.
 - Schema upgrades run automatically at start and keep data. An older version refuses a newer
   database, so back up first; to go back, restore that backup with the older version.
 
@@ -145,6 +151,12 @@ Restore. Stop the service first; `--force` is needed to replace an existing data
 ```bash
 python3 -m overstay db restore var/backup.db --force
 ```
+
+Before anything is replaced, the backup is checked: its pages, its tables and protections, its
+links between records, and every evidence document against its stored SHA-256. A backup that fails
+is refused and the present database stays as it is. This finds damage and careless editing, not a
+forger who also recalculates the hashes. A damaged present database is not overwritten; move it
+away first.
 
 ## Dependencies
 
