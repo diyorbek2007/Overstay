@@ -31,6 +31,22 @@ python3 -m unittest discover -s tests -t .
 A guided version is in [docs/walkthrough.md](docs/walkthrough.md). Sample output:
 [report](examples/reports/CASE-02.md) and [handoffs](examples/handoffs).
 
+## Local service
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements-lock.txt
+```
+
+```bash
+python3 -m overstay db load-samples
+```
+
+```bash
+.venv/bin/python -m overstay.api
+```
+
+See [docs/api.md](docs/api.md) for operations, protections, backup and restore.
+
 ## The demonstration
 
 Ticket `CHG-184` lets `helpdesk.04` add `field.tech` to local Administrators on `BRANCH-PC07`
@@ -51,6 +67,7 @@ from 09:00 to 09:30. The addition happens at 09:04; the deadline stays 09:30.
 | `inspect <case>` | Show which records were matched or excluded, and why. |
 | `review <case>` | Recommendation. `--format text\|json\|markdown\|html`, `--output`, `--as-of`. |
 | `evaluate <dir> --expected <file>` | Compare cases with designed answers. |
+| `db init\|load-samples\|import\|backup\|restore` | Manage the local database. |
 
 Exit codes: `0` success, `1` evaluation mismatch, `2` invalid input.
 
@@ -62,6 +79,7 @@ Exit codes: `0` success, `1` evaluation mismatch, `2` invalid input.
 | [docs/evidence-schema.md](docs/evidence-schema.md) | Record formats and processing rules |
 | [docs/policy-table.md](docs/policy-table.md) | Ordered policy and the 20 scenarios |
 | [docs/windows-evidence-research.md](docs/windows-evidence-research.md) | What the Windows sources do and do not show |
+| [docs/api.md](docs/api.md) | Local HTTP service and storage |
 | [cases/README.md](cases/README.md) | Synthetic data and input formats |
 
 ## What it cannot tell you

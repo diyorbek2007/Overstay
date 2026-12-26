@@ -22,3 +22,10 @@ venv/
 Thumbs.db
 *.swp
 *~
+
+# Local data and frontend build output
+var/
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+*.db-journal

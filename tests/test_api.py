@@ -1,0 +1,204 @@
+"""Phase 04: the HTTP adapter. Skipped when the API packages are not installed."""
+
+import importlib.util
+import json
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from overstay import report
+from overstay.engine import assess
+from overstay.loader import MAX_BYTES, load_case_file
+
+from . import support as s
+
+HAS_API = all(importlib.util.find_spec(name) for name in ("fastapi", "uvicorn", "httpx2"))
+HEADERS = {"Content-Type": "application/json", "X-Overstay-Client": "1"}
+
+
+@unittest.skipUnless(HAS_API, "install requirements-dev.txt to run the API tests")
+class ApiCase(unittest.TestCase):
+    def setUp(self):
+        from fastapi.testclient import TestClient
+
+        from overstay.api.app import create_app
+
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.database = Path(folder.name, "api.db")
+        self.client = TestClient(create_app(self.database), base_url="http://127.0.0.1:8000")
+        self.addCleanup(self.client.close)
+
+    def load(self, number, **params):
+        text = (s.CATALOG / f"CASE-{number:02d}.json").read_text(encoding="utf-8")
+        return self.client.post("/api/cases", content=text.encode(), headers=HEADERS,
+                                params=params)
+
+    def review(self, case_id="CASE-01", **changes):
+        body = {"request_id": "req-00000001", "action": "CLOSE", "rationale": "Removed in time.",
+                "cited_refs": ["R402"], "evidence_version": 1, "as_of": s.at("09:45:00")}
+        return self.client.post(f"/api/cases/{case_id}/reviews", json={**body, **changes},
+                                headers=HEADERS)
+
+
+class OperationTests(ApiCase):
+    def test_health(self):
+        data = self.client.get("/api/health").json()
+        self.assertEqual(data["status"], "ok")
+
+    def test_import_statuses(self):
+        self.assertEqual(self.load(1).status_code, 201)
+        repeat = self.load(1)
+        self.assertEqual((repeat.status_code, repeat.json()["status"]), (200, "unchanged"))
+        changed = json.dumps({**s.catalog(1), "title": "Other"}).encode()
+        conflict = self.client.post("/api/cases", content=changed, headers=HEADERS)
+        self.assertEqual(conflict.status_code, 409)
+        added = self.client.post("/api/cases?new_version=true", content=changed, headers=HEADERS)
+        self.assertEqual(added.json()["version"], 2)
+
+    def test_cli_and_api_agree_on_all_twenty_cases(self):
+        for number in range(1, 21):
+            self.assertEqual(self.load(number).status_code, 201)
+            case_id = f"CASE-{number:02d}"
+            expected = assess(load_case_file(s.CATALOG / f"{case_id}.json"))
+            with self.subTest(case_id):
+                got = self.client.post(f"/api/cases/{case_id}/evaluations", headers=HEADERS,
+                                       content=b"{}")
+                self.assertEqual(got.status_code, 200)
+                self.assertEqual(got.json()["decision"], expected.to_dict())
+                for name in report.FORMATS:
+                    exported = self.client.get(f"/api/cases/{case_id}/report?format={name}")
+                    self.assertEqual(exported.text, report.render(expected, name), name)
+
+    def test_queue_and_evidence_carry_no_judgment(self):
+        for number in range(1, 21):
+            self.load(number)
+        queue = self.client.get("/api/cases").json()["cases"]
+        self.assertEqual(len(queue), 20)
+        pages = [json.dumps(queue)]
+        pages += [self.client.get(f"/api/cases/{c['case_id']}").text for c in queue]
+        for page in pages:
+            for word in ("ESCALATE", "VERIFY", "WATCH", "CLOSE", "reason_code", "recommendation",
+                         "delay", "summary"):
+                self.assertNotIn(word, page)
+
+    def test_history_and_report_with_analyst_judgment(self):
+        self.load(1)
+        created = self.review()
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(self.review().status_code, 200)
+        self.assertEqual(self.review(rationale="Other").status_code, 409)
+        history = self.client.get("/api/cases/CASE-01/reviews").json()["reviews"]
+        self.assertEqual(len(history), 1)
+        markdown = self.client.get("/api/cases/CASE-01/report?format=markdown")
+        self.assertIn("Removed in time.", markdown.text)
+        self.assertIn("Revision 1", markdown.text)
+        self.assertIn('filename="CASE-01-report.md"', markdown.headers["content-disposition"])
+
+    def test_validation_errors_are_structured_and_quiet(self):
+        self.load(1)
+        cases = [
+            (self.client.get("/api/cases/CASE-99"), 404, "not_found"),
+            (self.client.get("/api/cases/..%2F..%2Fetc"), 404, "not_found"),
+            (self.client.get("/api/cases/bad%20id"), 422, "input_error"),
+            (self.client.get("/api/cases/CASE-01?version=abc"), 422, "input_error"),
+            (self.client.get("/api/cases/CASE-01?as_of=yesterday"), 422, "input_error"),
+            (self.client.get("/api/cases/CASE-01/report?format=exe"), 422, "input_error"),
+            (self.client.get("/api/nothing"), 404, "not_found"),
+            (self.review(rationale=""), 422, "input_error"),
+            (self.client.post("/api/cases", content=b'{"secret-token": 1}', headers=HEADERS),
+             422, "input_error"),
+        ]
+        for response, status, code in cases:
+            with self.subTest(url=str(response.url)):
+                self.assertEqual(response.status_code, status)
+                self.assertEqual(response.json()["error"]["code"], code)
+                for leak in ("Traceback", str(self.database.parent), "secret-token", "yesterday"):
+                    self.assertNotIn(leak, response.text)
+
+    def test_unexpected_failure_hides_details(self):
+        from unittest import mock
+
+        with mock.patch("overstay.service.list_cases",
+                        side_effect=RuntimeError("/home/secret/path")), \
+                self.assertLogs("overstay.api", "ERROR") as logs:
+            response = self.client.get("/api/cases")
+        self.assertEqual(response.status_code, 500)
+        self.assertNotIn("secret", response.text + "".join(logs.output))
+
+
+class ProtectionTests(ApiCase):
+    BODY = b"{}"
+
+    def post(self, headers, content=BODY):
+        return self.client.post("/api/cases", content=content, headers=headers)
+
+    def test_cross_site_and_rebinding_requests_are_refused(self):
+        self.assertEqual(self.post({"Content-Type": "application/json"}).status_code, 403)
+        self.assertEqual(
+            self.post({**HEADERS, "Origin": "http://evil.example"}).status_code, 403)
+        self.assertEqual(
+            self.post({**HEADERS, "Content-Type": "text/plain"}).status_code, 415)
+        rebound = self.client.get("/api/cases", headers={"Host": "evil.example:8000"})
+        self.assertEqual(rebound.status_code, 400)
+        same_origin = self.post({**HEADERS, "Origin": "http://127.0.0.1:8000"})
+        self.assertEqual(same_origin.status_code, 422)  # accepted, then validated
+
+    def test_no_cross_origin_access_is_offered(self):
+        response = self.client.options(
+            "/api/cases", headers={"Origin": "http://evil.example",
+                                   "Access-Control-Request-Method": "POST"})
+        self.assertNotIn("access-control-allow-origin", response.headers)
+
+    def test_size_limit_and_headers(self):
+        self.assertEqual(self.post(HEADERS, b" " * (MAX_BYTES + 1)).status_code, 413)
+        response = self.client.get("/api/health")
+        self.assertIn("frame-ancestors 'none'", response.headers["content-security-policy"])
+        self.assertEqual(response.headers["x-content-type-options"], "nosniff")
+        self.assertEqual(response.headers["cache-control"], "no-store")
+
+    def test_interactive_docs_are_off(self):
+        for path in ("/docs", "/openapi.json", "/redoc"):
+            self.assertEqual(self.client.get(path).status_code, 404)
+
+
+@unittest.skipUnless(HAS_API, "install requirements-dev.txt to run the API tests")
+class EntryPointTests(unittest.TestCase):
+    """The documented command, on a real loopback socket."""
+
+    def test_python_m_overstay_api(self):
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        with tempfile.TemporaryDirectory() as folder:
+            process = subprocess.Popen(
+                [sys.executable, "-m", "overstay.api", "--db", str(Path(folder, "d.db")),
+                 "--port", str(port)],
+                cwd=s.ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            try:
+                base = f"http://127.0.0.1:{port}"
+                for _ in range(100):
+                    try:
+                        urllib.request.urlopen(f"{base}/api/health", timeout=1).read()
+                        break
+                    except (urllib.error.URLError, ConnectionError):
+                        time.sleep(0.05)
+                request = urllib.request.Request(
+                    f"{base}/api/cases", data=(s.CATALOG / "CASE-02.json").read_bytes(),
+                    headers=HEADERS)
+                self.assertEqual(urllib.request.urlopen(request, timeout=5).status, 201)
+                queue = json.load(urllib.request.urlopen(f"{base}/api/cases", timeout=5))
+                self.assertEqual(queue["cases"][0]["case_id"], "CASE-02")
+            finally:
+                process.terminate()
+                process.communicate(timeout=10)
+
+
+if __name__ == "__main__":
+    unittest.main()

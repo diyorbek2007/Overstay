@@ -1,4 +1,4 @@
-"""Command line interface. Reads files, prints results, changes nothing else."""
+"""Command line interface. Only ``db`` and ``--output`` write anything to disk."""
 
 import argparse
 import json
@@ -6,11 +6,11 @@ import os
 import sys
 from pathlib import Path
 
-from . import __version__, evaluate, report
+from . import __version__, evaluate, report, service, storage
 from .correlate import Evidence, correlate
 from .engine import assess_view
 from .errors import InputError
-from .loader import load_case_file
+from .loader import load_case_file, read_bounded
 from .model import ADDED, REMOVED
 from .report import printable
 from .timeutil import format_time, parse_timestamp
@@ -136,6 +136,64 @@ def printable_block(text: str) -> str:
     return "\n".join(printable(line) for line in text.split("\n"))
 
 
+DEFAULT_DB = "var/overstay.db"
+
+
+def cmd_db(args: argparse.Namespace) -> int:
+    """Local storage tasks. None of them needs the web packages."""
+    database = args.db
+    try:
+        if args.action == "init":
+            storage.initialize(database)
+            print(f"database ready: {database}")
+        elif args.action in ("import", "load-samples"):
+            storage.initialize(database)
+            paths = ([Path(args.path)] if args.action == "import"
+                     else sorted(Path(args.path).glob("*.json")))
+            if not paths:
+                raise InputError("no case files found", "path")
+            with storage.connect(database) as connection:
+                for path in paths:
+                    result = service.import_case(
+                        connection, read_bounded(path), new_version=args.new_version)
+                    print(f"{result['case_id']}: {result['status']} (version {result['version']})")
+        elif args.action == "backup":
+            storage.backup(database, args.path)
+            print(f"backup written: {args.path}")
+        else:
+            storage.restore(args.path, database, force=args.force)
+            print(f"restored into: {database}")
+    except (storage.StorageError, service.Conflict) as error:
+        print(f"STORAGE_ERROR: {printable(str(error))}", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+    return EXIT_OK
+
+
+def _add_db_commands(commands) -> None:
+    database = commands.add_parser("db", help="manage the local database")
+    database.set_defaults(handler=cmd_db, new_version=False, force=False, path=None)
+    actions = database.add_subparsers(dest="action", required=True)
+
+    def action(name: str, help_text: str) -> argparse.ArgumentParser:
+        parser = actions.add_parser(name, help=help_text)
+        parser.add_argument("--db", default=os.environ.get("OVERSTAY_DB", DEFAULT_DB))
+        return parser
+
+    action("init", "create or upgrade the database")
+    for name, help_text, default in (
+        ("import", "import one case file", None),
+        ("load-samples", "import the synthetic catalog", "cases/catalog"),
+    ):
+        parser = action(name, help_text)
+        parser.add_argument("path", nargs="?" if default else None, default=default)
+        parser.add_argument("--new-version", action="store_true",
+                            help="store changed evidence as a new version")
+    action("backup", "copy the database to a new file").add_argument("path")
+    restore = action("restore", "replace the database from a backup")
+    restore.add_argument("path")
+    restore.add_argument("--force", action="store_true", help="replace an existing database")
+
+
 def _add_case_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("case", help="path to a case JSON file")
     parser.add_argument("--events-csv", help="add normalized group events from a CSV file")
@@ -170,6 +228,8 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--expected", required=True, help="expected-outcomes manifest")
     check.add_argument("--format", choices=("text", "json"), default="text")
     check.set_defaults(handler=cmd_evaluate)
+
+    _add_db_commands(commands)
     return parser
 
 

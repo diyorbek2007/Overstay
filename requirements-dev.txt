@@ -1,0 +1,3 @@
+-r requirements-api.txt
+# Used only by the tests (FastAPI TestClient).
+httpx2==2.18.2

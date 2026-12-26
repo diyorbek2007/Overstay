@@ -1,0 +1,194 @@
+"""FastAPI routes over :mod:`overstay.service`.
+
+Trust boundary (docs/api.md): one user on this machine. There is no login, so
+the service listens on loopback only and refuses requests that a web page on
+another origin could make on the user's behalf.
+"""
+
+import json
+import logging
+import re
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException
+
+from .. import POLICY_VERSION, __version__, service, storage
+from ..errors import InputError
+from ..loader import MAX_BYTES, decode
+
+CLIENT_HEADER = "x-overstay-client"
+LOCAL_HOSTS = re.compile(r"(127\.0\.0\.1|localhost|\[::1\])(:[0-9]{1,5})?")
+SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; "
+        "form-action 'self'; frame-ancestors 'none'"),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "X-Frame-Options": "DENY",
+}
+REPORT_TYPES = {
+    "markdown": ("text/markdown; charset=utf-8", "md"),
+    "html": ("text/html; charset=utf-8", "html"),
+    "json": ("application/json", "json"),
+    "text": ("text/plain; charset=utf-8", "txt"),
+}
+
+log = logging.getLogger("overstay.api")
+
+
+def problem(status: int, code: str, message: str, where: str = "") -> JSONResponse:
+    body = {"error": {"code": code, "message": message}}
+    if where:
+        body["error"]["where"] = where
+    return JSONResponse(body, status_code=status)
+
+
+async def read_body(request: Request) -> str:
+    """The request text, refusing anything over the input limit while it streams."""
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_BYTES:
+            raise HTTPException(413, "request body is too large")
+    return decode(bytes(data), "body")
+
+
+def create_app(database: str | Path, static_dir: str | Path | None = None) -> FastAPI:
+    database = Path(database)
+    storage.initialize(database)
+    # Interactive docs load scripts from a CDN, so they are switched off.
+    app = FastAPI(title="Overstay", version=__version__,
+                  docs_url=None, redoc_url=None, openapi_url=None)
+
+    def db():
+        with storage.connect(database) as connection:
+            yield connection
+
+    Database = Annotated[object, Depends(db, scope="function")]
+    Body = Annotated[str, Depends(read_body)]
+
+    @app.middleware("http")
+    async def guard(request: Request, call_next):
+        host = request.headers.get("host", "")
+        if not LOCAL_HOSTS.fullmatch(host):
+            # Stops a hostile domain that resolves to 127.0.0.1 (DNS rebinding).
+            return problem(400, "bad_host", "this service only answers to a loopback host name")
+        if request.method not in SAFE_METHODS:
+            origin = request.headers.get("origin")
+            if origin is not None and origin != f"http://{host}":
+                return problem(403, "bad_origin", "cross-origin writes are not allowed")
+            # A custom header cannot be sent cross-origin without a CORS preflight,
+            # and no preflight is ever approved.
+            if request.headers.get(CLIENT_HEADER) != "1":
+                return problem(403, "missing_client_header", "send the header X-Overstay-Client: 1")
+            content_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
+            if content_type != "application/json":
+                return problem(415, "unsupported_media_type", "send application/json")
+        try:
+            response = await call_next(request)
+        except Exception as error:  # never return a traceback or internal path
+            log.error("request failed: %s", type(error).__name__)
+            response = problem(500, "internal_error", "the request could not be completed")
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.exception_handler(InputError)
+    async def input_error(_: Request, error: InputError):
+        return problem(422, "input_error", error.message, error.where)
+
+    @app.exception_handler(service.NotFound)
+    async def not_found(_: Request, error: service.NotFound):
+        return problem(404, "not_found", str(error))
+
+    @app.exception_handler(service.Conflict)
+    async def conflict(_: Request, error: service.Conflict):
+        return problem(409, "conflict", str(error))
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_parameter(_: Request, error: RequestValidationError):
+        # The default response repeats the input, so only the field name is returned.
+        where = ".".join(str(part) for part in error.errors()[0]["loc"])
+        return problem(422, "input_error", "invalid parameter", where)
+
+    @app.exception_handler(HTTPException)
+    async def http_error(_: Request, error: HTTPException):
+        code = {404: "not_found", 405: "method_not_allowed", 413: "too_large"}
+        return problem(error.status_code, code.get(error.status_code, "http_error"),
+                       str(error.detail))
+
+    @app.get("/api/health")
+    def health():
+        return {"status": "ok", "version": __version__, "policy_version": POLICY_VERSION}
+
+    @app.get("/api/cases")
+    def cases(connection: Database, as_of: str | None = None):
+        return {"cases": service.list_cases(connection, service.parse_as_of(as_of))}
+
+    @app.post("/api/cases")
+    def import_case(connection: Database, body: Body, new_version: bool = False):
+        result = service.import_case(connection, body, new_version=new_version)
+        status = 200 if result["status"] == "unchanged" else 201
+        return JSONResponse(result, status_code=status)
+
+    @app.get("/api/cases/{case_id}")
+    def case(connection: Database, case_id: str, as_of: str | None = None,
+             version: int | None = None):
+        return service.case_evidence(connection, case_id, service.parse_as_of(as_of), version)
+
+    @app.get("/api/cases/{case_id}/step")
+    def step(connection: Database, case_id: str, direction: str, as_of: str | None = None,
+             version: int | None = None):
+        moment = service.parse_as_of(as_of)
+        return {"as_of": service.step_cutoff(connection, case_id, moment, direction, version)}
+
+    @app.post("/api/cases/{case_id}/evaluations")
+    def evaluate(connection: Database, case_id: str, body: Body, as_of: str | None = None,
+                 version: int | None = None):
+        if body.strip() not in ("", "{}"):
+            raise InputError("this request takes its cutoff from the query string", "body")
+        moment = service.parse_as_of(as_of)
+        return service.evaluate_case(connection, case_id, moment, version)
+
+    @app.get("/api/cases/{case_id}/evaluations")
+    def evaluations(connection: Database, case_id: str, as_of: str | None = None):
+        moment = service.parse_as_of(as_of)
+        return {"evaluations": service.list_evaluations(connection, case_id, moment)}
+
+    @app.get("/api/cases/{case_id}/reviews")
+    def reviews(connection: Database, case_id: str, as_of: str | None = None):
+        moment = service.parse_as_of(as_of)
+        return {"reviews": service.list_reviews(connection, case_id, moment)}
+
+    @app.post("/api/cases/{case_id}/reviews")
+    def add_review(connection: Database, case_id: str, body: Body):
+        review, created = service.add_review(connection, case_id, body)
+        return JSONResponse(review, status_code=201 if created else 200)
+
+    @app.get("/api/cases/{case_id}/report")
+    def export(connection: Database, case_id: str, format: str = "markdown",
+               as_of: str | None = None, version: int | None = None):
+        moment = service.parse_as_of(as_of)
+        text = service.export_report(connection, case_id, format, moment, version)
+        media_type, extension = REPORT_TYPES[format]
+        # The loader restricts case_id to safe characters; the name is never a path.
+        headers = {"Content-Disposition": f'attachment; filename="{case_id}-report.{extension}"'}
+        if format == "html":
+            headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'"
+        return Response(text.encode("utf-8"), media_type=media_type, headers=headers)
+
+    @app.api_route("/api/{rest:path}", methods=["GET", "POST"])
+    def unknown(rest: str):
+        return problem(404, "not_found", "no such operation")
+
+    if static_dir is not None and Path(static_dir, "index.html").is_file():
+        app.mount("/", StaticFiles(directory=static_dir, html=True), name="ui")
+    return app
