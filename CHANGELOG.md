@@ -4,8 +4,23 @@ All versions are local, unpublished candidates.
 
 ## Unreleased
 
-Corrections from a security review, a full quality pass and one policy decision. Every designed
-answer is unchanged.
+Corrections from a security review, a full quality pass, one policy decision, and work on speed and
+upkeep. Every designed answer is unchanged.
+
+Speed and upkeep (measured on one laptop with invented cases, see `scripts/benchmark.py`):
+
+- Faster: relationships no longer compare every record with every other. 1000 events about one account
+  take 17 ms instead of 1.2 s, and the Markdown and HTML reports gain the same.
+- Faster: JSON reports (about 70 %), validation of long ticket histories and many exports (about half),
+  the staffing simulation (about half) and answers of the API for large cases (about half).
+- Faster: writing a rationale in a case with 2000 records takes 8 ms per letter instead of 95 ms.
+- Smaller: the queue holds one stored case in memory at a time.
+- Changed: records that spell a computer name differently share one group in the relationships. It is
+  now named as in the first record about it.
+- Fixed, found by a walk in Chromium and Firefox: empty space below the queue, pale text when a case is
+  printed from the dark theme, broken words in narrow tables and in printed reports, a table that the
+  keyboard could not scroll, and the name of the scale button.
+- Added: linters for Python, TypeScript and shell code, and `scripts/check.sh` for all checks at once.
 
 Security review:
 
