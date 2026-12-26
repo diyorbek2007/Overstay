@@ -1,3 +1,4 @@
+import { compareTime } from "../format";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { download } from "../download";
@@ -60,7 +61,7 @@ export function RelationshipsView({ caseId, asOf, selected, backHref }: Props) {
         <ReplayBar
           asOf={cutoff}
           zone={shown.display_timezone}
-          isDefault={Date.parse(cutoff) === Date.parse(shown.default_as_of)}
+          isDefault={compareTime(cutoff, shown.default_as_of) === 0}
           step={(direction) => api.step(caseId, direction, cutoff)}
           onGo={(target) => {
             window.location.hash = relationshipsHref(caseId, target);

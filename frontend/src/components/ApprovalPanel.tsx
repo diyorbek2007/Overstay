@@ -1,3 +1,4 @@
+import { RecordLink } from "./RecordLink";
 import { printable, when } from "../format";
 import type { CaseEvidence, TicketRecord } from "../types";
 import { Identity } from "./Identity";
@@ -51,7 +52,7 @@ export function ApprovalPanel({ data }: { data: CaseEvidence }) {
           return (
             <article className="ticket" key={ticket.ref}>
               <h3>
-                {printable(ticket.ticket_id)} <span className="muted">· {ticket.ref}</span>
+                {printable(ticket.ticket_id)} <span className="muted">· <RecordLink value={ticket.ref} /></span>
               </h3>
               <p className="ticket-status">
                 Status: <strong>{ticket.status}</strong>

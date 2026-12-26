@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { Icon } from "./Icon";
+import { useEffect, useRef, useState } from "react";
 import { clock, day, zoneLabel } from "../format";
 
 export type Direction = "start" | "previous" | "next";
@@ -20,11 +21,12 @@ const NOTHING: Record<Direction, string> = {
   next: "Nothing more changes after this time.",
 };
 
-const localValue = (stamp: string) => stamp.slice(0, 19);
+const localValue = (stamp: string) => stamp.replace(/(Z|[+-]\d\d:\d\d)$/, "");
 
 /** Turn the input's local time into a timestamp in the case's zone. */
 export function toCutoff(value: string, zone: string): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(value)) return null;
+  value = value.trim().replace(" ", "T");
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?$/.test(value)) return null;
   return `${value.length === 16 ? `${value}:00` : value}${zone}`;
 }
 
@@ -32,39 +34,45 @@ export function ReplayBar({ asOf, zone, isDefault, step, onGo }: Props) {
   const [value, setValue] = useState(localValue(asOf));
   const [seen, setSeen] = useState(asOf);
   const [message, setMessage] = useState("");
-  const busy = useRef(false);
+  const [moving, setMoving] = useState(false);
+  const request = useRef(0);
+  useEffect(() => () => { request.current++; }, []);
   const current = useRef(asOf);
   current.current = asOf;
 
   if (seen !== asOf) {
+    setMoving(false);
+    request.current++;
     setSeen(asOf);
     setValue(localValue(asOf));
     setMessage("");
   }
 
   async function move(direction: Direction) {
-    if (busy.current) return;
-    busy.current = true;
+    if (moving) return;
+    const id = ++request.current;
+    setMoving(true);
     const from = current.current;
     setMessage("");
     try {
       const target = await step(direction);
       // Ignore the answer if the reviewer has moved somewhere else meanwhile.
-      if (current.current !== from) return;
+      if (current.current !== from || id !== request.current) return;
       if (target) onGo(target);
       else setMessage(NOTHING[direction]);
     } catch (error) {
-      setMessage((error as Error).message);
+      if (id === request.current) setMessage((error as Error).message);
     } finally {
-      busy.current = false;
+      if (id === request.current) setMoving(false);
     }
   }
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    // The input holds whole seconds. Left as it is, it means the cutoff being shown.
+    request.current++;
+    setMoving(false);
     const target = value === localValue(asOf) ? asOf : toCutoff(value, zone);
-    if (!target) return setMessage("Enter a full date and time.");
+    if (!target) return setMessage("Enter YYYY-MM-DD HH:MM:SS with up to six fractional digits.");
     setMessage("");
     onGo(target);
   }
@@ -72,34 +80,36 @@ export function ReplayBar({ asOf, zone, isDefault, step, onGo }: Props) {
   return (
     <section className="replay" aria-label="Replay">
       <p className="cutoff" role="status">
-        Showing what was known at{" "}
+        <Icon name="time" /> Historical replay · Known at{" "}
         <strong>
           {day(asOf)} {clock(asOf)}
         </strong>{" "}
         {zoneLabel(zone)}
-        {isDefault && <span className="muted"> · the case’s review time</span>}
+        {isDefault && <span className="muted"> · default cutoff</span>}
       </p>
       <div className="replay-controls">
         <div className="actions" role="group" aria-label="Step through changes">
-          <button type="button" onClick={() => move("start")}>
-            <span aria-hidden="true">⏮ </span>Start
+          <button type="button" aria-disabled={moving} onClick={() => move("start")}>
+            <Icon name="start" />Start
           </button>
-          <button type="button" onClick={() => move("previous")}>
-            <span aria-hidden="true">◀ </span>Previous change
+          <button type="button" aria-disabled={moving} onClick={() => move("previous")}>
+            <Icon name="prev" />Previous change
           </button>
-          <button type="button" onClick={() => move("next")}>
-            Next change<span aria-hidden="true"> ▶</span>
+          <button type="button" aria-disabled={moving} onClick={() => move("next")}>
+            Next change <Icon name="next" />
           </button>
-          <button type="button" onClick={() => onGo(null)}>
-            Reset
+          <button type="button" onClick={() => { request.current++; setMoving(false); setValue(localValue(asOf)); setMessage(""); onGo(null); }}>
+            <Icon name="reset" />Reset
           </button>
         </div>
         <form onSubmit={submit} noValidate>
           <label>
             Go to time
             <input
-              type="datetime-local"
-              step={1}
+              type="text"
+              placeholder="YYYY-MM-DD HH:MM:SS"
+              title="Case time, e.g. 2026-12-10 09:42:01.000001"
+              autoComplete="off"
               value={value}
               onChange={(event) => setValue(event.target.value)}
             />
@@ -108,7 +118,7 @@ export function ReplayBar({ asOf, zone, isDefault, step, onGo }: Props) {
         </form>
       </div>
       <p className="replay-message" role="status">
-        {message}
+        {moving ? "Finding change…" : message}
       </p>
     </section>
   );

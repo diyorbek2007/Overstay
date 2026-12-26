@@ -1,9 +1,10 @@
+import { compareTime } from "../format";
 import { useState } from "react";
 import { api } from "../api";
 import { download } from "../download";
 import { printable, when } from "../format";
 import type { CaseEvidence, Check, Decision, Review } from "../types";
-import { recordId } from "./EvidenceList";
+import { RecordLink } from "./RecordLink";
 import { Failure, Outcome } from "./Status";
 
 interface Props {
@@ -19,25 +20,6 @@ export interface Earlier {
   asOf: string;
   decision: Decision;
   refs: Set<string>;
-}
-
-export function showRecord(ref: string) {
-  const element = document.getElementById(recordId(ref));
-  element?.focus();
-  element?.scrollIntoView?.({ block: "center" });
-}
-
-function RecordLink({ value }: { value: string }) {
-  return (
-    <button
-      type="button"
-      className="chip"
-      aria-label={`Show record ${value}`}
-      onClick={() => showRecord(value)}
-    >
-      {value}
-    </button>
-  );
 }
 
 /** Each account and permission is judged on its own; the case takes the most serious result. */
@@ -60,7 +42,7 @@ function Checks({ checks }: { checks: Check[] }) {
 export function RecommendationPanel({ data, decision, onReveal, reviews, earlier }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error>();
-  const [exportState, setExportState] = useState<{ error?: Error; done?: boolean }>({});
+  const [exportState, setExportState] = useState<{ error?: Error; done?: boolean; busy?: boolean }>({});
 
   async function reveal() {
     if (loading) return;
@@ -76,11 +58,13 @@ export function RecommendationPanel({ data, decision, onReveal, reviews, earlier
     }
   }
 
-  async function exportReport() {
-    setExportState({});
+  async function exportReport(format: "markdown" | "html") {
+    if (exportState.busy) return;
+    setExportState({ busy: true });
     try {
-      const text = await api.report(data.case_id, data.as_of, data.evidence_version);
-      download(`${data.case_id}-report.md`, text);
+      const text = await api.report(data.case_id, data.as_of, data.evidence_version, format);
+      if (format === "html") download(`${data.case_id}-report.html`, text, "text/html");
+      else download(`${data.case_id}-report.md`, text);
       setExportState({ done: true });
     } catch (failure) {
       setExportState({ error: failure as Error });
@@ -88,12 +72,12 @@ export function RecommendationPanel({ data, decision, onReveal, reviews, earlier
   }
 
   const mine = reviews
-    ?.filter((r) => Date.parse(r.as_of) === Date.parse(data.as_of))
+    ?.filter((r) => compareTime(r.as_of, data.as_of) === 0)
     .at(-1);
 
   return (
     <section className="panel" aria-labelledby="program-heading">
-      <h2 id="program-heading">Program recommendation</h2>
+      <h2 id="program-heading" tabIndex={-1}>Program recommendation</h2>
       {!decision && (
         <>
           <p>
@@ -228,13 +212,16 @@ export function RecommendationPanel({ data, decision, onReveal, reviews, earlier
               <p className="muted">Policy {decision.policy_version}</p>
             </details>
             <div className="actions">
-              <button type="button" onClick={exportReport}>
+              <button type="button" disabled={exportState.busy} onClick={() => exportReport("markdown")}>
                 Download Markdown report
+              </button>
+              <button type="button" disabled={exportState.busy} onClick={() => exportReport("html")}>
+                Download printable HTML
               </button>
             </div>
             <p role="status">{exportState.done && "Report downloaded."}</p>
             {exportState.error && (
-              <Failure title="The report was not downloaded." error={exportState.error} onRetry={exportReport} />
+              <Failure title="The report was not downloaded." error={exportState.error} />
             )}
           </>
         )}

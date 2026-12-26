@@ -9,7 +9,8 @@ import type {
 import { Identity } from "./Identity";
 import { LifecycleDetails, lifecycleTitle } from "./LifecycleDetails";
 
-export const recordId = (ref: string) => `record-${ref}`;
+import { recordId } from "./RecordLink";
+export { recordId } from "./RecordLink";
 
 export function recordTitle(record: EvidenceRecord): string {
   switch (record.kind) {
@@ -53,7 +54,9 @@ function Details({ record, data }: { record: EvidenceRecord; data: CaseEvidence 
   switch (record.kind) {
     case "event":
       return (
-        <dl>
+        <details>
+          <summary>{printable(record.operator.name)} · {printable(record.member.name)} on {printable(record.host)}</summary>
+          <dl>
           <dt>Operator (who did it)</dt>
           <dd>
             <Identity value={record.operator} />
@@ -72,7 +75,8 @@ function Details({ record, data }: { record: EvidenceRecord; data: CaseEvidence 
           <dd>
             {printable(record.capture_id)} · record {record.event_record_id}
           </dd>
-        </dl>
+          </dl>
+        </details>
       );
     case "snapshot": {
       const member = data.case_type === "admin_grant" ? data.member : null;
@@ -84,7 +88,9 @@ function Details({ record, data }: { record: EvidenceRecord; data: CaseEvidence 
             {record.collection_status !== "complete" &&
               " The collection is incomplete, so a missing name proves nothing."}
           </p>
-          <dl>
+          <details>
+            <summary>Group, members and collection details</summary>
+            <dl>
             <dt>Group</dt>
             <dd>
               <Identity value={record.group} />
@@ -114,7 +120,8 @@ function Details({ record, data }: { record: EvidenceRecord; data: CaseEvidence 
                 <dd className="untrusted">{printable(record.error_detail)}</dd>
               </>
             )}
-          </dl>
+            </dl>
+          </details>
         </>
       );
     }
@@ -234,9 +241,15 @@ interface Props {
 }
 
 export function EvidenceList({ data, cited, onCite, decision, fresh }: Props) {
+  const seen = new Set<string>();
+  const ids = data.records.map(({ ref }) => {
+    if (seen.has(ref)) return undefined;
+    seen.add(ref);
+    return recordId(ref);
+  });
   return (
     <section className="panel" aria-labelledby="evidence-heading">
-      <h2 id="evidence-heading">Evidence in time order</h2>
+      <h2 id="evidence-heading" tabIndex={-1}>Evidence in time order</h2>
       <p className="muted">
         {data.records.length} records. Tick “Cite” to attach a record to your judgment.
       </p>
@@ -251,7 +264,7 @@ export function EvidenceList({ data, cited, onCite, decision, fresh }: Props) {
           // Contradictory records can share a reference. Links then lead to the first of them.
           <li
             key={`${record.ref} ${index}`}
-            id={data.records.findIndex((r) => r.ref === record.ref) === index ? recordId(record.ref) : undefined}
+            id={ids[index]}
             tabIndex={-1}
             className={`record kind-${record.kind}${cited.includes(record.ref) ? " is-cited" : ""}`}
           >

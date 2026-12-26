@@ -1,3 +1,4 @@
+import { RecordLink } from "./RecordLink";
 import { clock, printable } from "../format";
 import type { CaseEvidence } from "../types";
 
@@ -32,11 +33,12 @@ export function commonGaps(data: CaseEvidence): string[] {
 export function SourcesPanel({ data, gaps }: { data: CaseEvidence; gaps: string[] }) {
   return (
     <section className="panel" aria-labelledby="gaps-heading">
-      <h2 id="gaps-heading">Sources and gaps</h2>
+      <h2 id="gaps-heading" tabIndex={-1}>Sources and gaps</h2>
       <ul className="sources">
         {data.sources.map((source) => (
           <li key={`${source.kind}-${source.ref}`}>
-            {KIND_NAMES[source.kind] ?? source.kind} {source.ref}:{" "}
+            {KIND_NAMES[source.kind] ?? source.kind} {source.ref && data.records.some((r) => r.ref === source.ref)
+              ? <RecordLink value={source.ref} /> : source.ref}{" "}
             <strong className={source.status === "complete" ? "" : "warn"}>
               {source.status.replace("_", " ")}
             </strong>

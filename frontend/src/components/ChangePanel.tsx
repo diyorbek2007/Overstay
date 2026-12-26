@@ -1,3 +1,4 @@
+import { RecordLink } from "./RecordLink";
 import { printable, when } from "../format";
 import type {
   CaseEvidence,
@@ -92,7 +93,7 @@ export function ChangePanel({ data }: { data: LifecycleEvidence }) {
           const newer = changes.find((r) => r.supersedes_ref === record.ref);
           return (
             <article className="ticket" key={record.ref}>
-              <h3>{record.ref}</h3>
+              <h3><RecordLink value={record.ref} /></h3>
               <p className="ticket-status">
                 Status: <strong>{record.status}</strong>
                 {newer && <> · replaced by {newer.ref}</>}
@@ -125,7 +126,7 @@ export function ChangePanel({ data }: { data: LifecycleEvidence }) {
             <li key={link.ref}>
               <Identity value={link.account} />
               <span className="sub">
-                {link.ref} · {link.link_status} · valid from {when(link.valid_from, data.as_of)}
+                <RecordLink value={link.ref} /> · {link.link_status} · valid from {when(link.valid_from, data.as_of)}
                 {link.valid_until ? ` to ${when(link.valid_until, data.as_of)}` : ", no end recorded"}
               </span>
             </li>
@@ -139,7 +140,7 @@ export function ChangePanel({ data }: { data: LifecycleEvidence }) {
         {exceptions.length === 0 && <p>No exception is visible at this time.</p>}
         {exceptions.map((item) => (
           <article className="ticket" key={item.ref}>
-            <h3>{item.ref}</h3>
+            <h3><RecordLink value={item.ref} /></h3>
             <p className="ticket-status">
               Status: <strong>{item.status}</strong>
               {exceptions.some((e) => e.supersedes_ref === item.ref) && " · replaced by a later one"}

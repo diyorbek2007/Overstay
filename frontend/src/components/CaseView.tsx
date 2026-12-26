@@ -1,3 +1,7 @@
+import { Chronology } from "./Chronology";
+import { showRecord } from "./RecordLink";
+import { Icon } from "./Icon";
+import { compareTime } from "../format";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { draftKey, useDraft } from "../drafts";
@@ -10,7 +14,7 @@ import { ApprovalPanel } from "./ApprovalPanel";
 import { ChangePanel } from "./ChangePanel";
 import { EvidenceList } from "./EvidenceList";
 import { Identity } from "./Identity";
-import { RecommendationPanel, showRecord, type Earlier } from "./RecommendationPanel";
+import { RecommendationPanel, type Earlier } from "./RecommendationPanel";
 import { ReplayBar } from "./ReplayBar";
 import { ReviewPanel } from "./ReviewPanel";
 import { Failure, Loading } from "./Status";
@@ -49,6 +53,12 @@ export function CaseView({ caseId, asOf, record, backHref }: Props) {
     };
   }
   const revealed = useRef(new Map<string, Earlier>());
+  const version = useRef<number>(undefined);
+  if (data && data.evidence_version !== version.current) {
+    version.current = data.evidence_version;
+    revealed.current.clear();
+    trail.current.previous = undefined;
+  }
 
   useEffect(() => {
     heading.current?.focus();
@@ -69,20 +79,20 @@ export function CaseView({ caseId, asOf, record, backHref }: Props) {
     <article aria-labelledby="case-heading">
       <p className="crumbs">
         <a href={backHref}>
-          <span aria-hidden="true">← </span>Back to queue
+          <Icon name="prev" />Back to queue
         </a>
-        <a href={relationshipsHref(caseId, cutoff)}>Relationships at this time</a>
-        <a href={compareHref(caseId, null, cutoff)}>Compare with another timeline</a>
+        <a href={relationshipsHref(caseId, cutoff)}><Icon name="graph" />Relationships at this time</a>
+        <a href={compareHref(caseId, null, cutoff)}><Icon name="compare" />Compare with another timeline</a>
       </p>
       <h1 id="case-heading" ref={heading} tabIndex={-1}>
-        {caseId}
-        {shown && <span className="title"> {printable(shown.title)}</span>}
+        {printable(caseId)}
+        {data && <span className="title"> {printable(data.title)}</span>}
       </h1>
       {shown && cutoff && (
         <ReplayBar
           asOf={cutoff}
           zone={shown.display_timezone}
-          isDefault={Date.parse(cutoff) === Date.parse(shown.default_as_of)}
+          isDefault={compareTime(cutoff, shown.default_as_of) === 0}
           step={(direction) => api.step(caseId, direction, cutoff)}
           onGo={go}
         />
@@ -103,7 +113,7 @@ export function CaseView({ caseId, asOf, record, backHref }: Props) {
   );
 }
 
-const earlierThan = (a: string, b: string) => Date.parse(a) < Date.parse(b);
+const earlierThan = (a: string, b: string) => compareTime(a, b) < 0;
 
 /** Everything about one case at one cutoff. A different key starts it from nothing. */
 function Workspace({
@@ -137,7 +147,7 @@ function Workspace({
       : undefined;
   const earlier = [...revealed.values()]
     .filter((entry) => earlierThan(entry.asOf, data.as_of))
-    .sort((a, b) => Date.parse(a.asOf) - Date.parse(b.asOf))
+    .sort((a, b) => compareTime(a.asOf, b.asOf))
     .at(-1);
 
   const reveal = (answer: Decision) => {
@@ -175,7 +185,8 @@ function Workspace({
         </div>
       </dl>
 
-      <div className="columns">
+      <Chronology data={data} />
+      <div className="columns case-columns">
         {data.case_type === "admin_grant" ? (
           <ApprovalPanel data={data} />
         ) : (

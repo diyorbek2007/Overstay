@@ -90,8 +90,8 @@ export const api = {
       "/api/cases" + query({ new_version: newVersion ? "true" : null }),
       { ...post(null), body: file },
     ),
-  queue: (signal?: AbortSignal) =>
-    json<{ cases: QueueCase[]; unreadable: string[] }>("/api/cases", undefined, signal),
+  queue: (signal?: AbortSignal, asOf?: string | null) =>
+    json<{ cases: QueueCase[]; unreadable: string[] }>("/api/cases" + query({as_of: asOf}), undefined, signal),
 
   evidence: (id: string, asOf: string | null, signal?: AbortSignal) =>
     json<CaseEvidence>(casePath(id) + query({ as_of: asOf }), undefined, signal),
@@ -149,8 +149,8 @@ export const api = {
       `${capacityPath(name)}/items/${encodeURIComponent(item)}${query(inputs)}`, undefined, signal,
     ),
 
-  report: (id: string, asOf: string, version: number) =>
-    send(`${casePath(id)}/report${query({ format: "markdown", as_of: asOf, version })}`).then((r) =>
+  report: (id: string, asOf: string, version: number, format: "markdown" | "html" = "markdown") =>
+    send(`${casePath(id)}/report${query({ format, as_of: asOf, version })}`).then((r) =>
       r.text(),
     ),
 };

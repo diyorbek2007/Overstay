@@ -1,3 +1,4 @@
+import { compareTime } from "../format";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { printable, when } from "../format";
@@ -12,7 +13,7 @@ import { Failure, Loading, Outcome } from "./Status";
 /** Choose the nearest change in either timeline. */
 export function nearest(direction: Direction, stamps: (string | null)[]): string | null {
   const found = stamps.filter((s): s is string => s !== null);
-  found.sort((a, b) => Date.parse(a) - Date.parse(b));
+  found.sort((a, b) => compareTime(a, b));
   return (direction === "previous" ? found.at(-1) : found[0]) ?? null;
 }
 
@@ -43,7 +44,8 @@ export function difference(record: EvidenceRecord, other: CaseEvidence): string 
 }
 
 export function CompareView({ search, backHref }: { search: URLSearchParams; backHref: string }) {
-  const queue = useResource("queue", api.queue);
+  const selectedTime = search.get("as_of");
+  const queue = useResource("queue@" + selectedTime, (signal) => api.queue(signal, selectedTime));
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
 
@@ -83,10 +85,10 @@ export function CompareView({ search, backHref }: { search: URLSearchParams; bac
       )}
       {a && b && first && asOf ? (
         <>
-          <ReplayBar
+          <ReplayBar key={JSON.stringify([a, b])}
             asOf={asOf}
             zone={first.display_timezone}
-            isDefault={Date.parse(asOf) === Date.parse(first.default_as_of)}
+            isDefault={compareTime(asOf, first.default_as_of) === 0}
             step={async (direction) =>
               nearest(
                 direction,
@@ -169,12 +171,17 @@ function Timeline({ name, data, other }: { name: string; data: CaseEvidence; oth
   const [error, setError] = useState<Error>();
   const mine = reviews.data?.at(-1);
 
+  const [loading, setLoading] = useState(false);
   async function reveal() {
+    if (loading) return;
+    setLoading(true);
     setError(undefined);
     try {
       setDecision((await api.evaluate(data.case_id, data.as_of, data.evidence_version)).decision);
     } catch (failure) {
       setError(failure as Error);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -228,11 +235,15 @@ function Timeline({ name, data, other }: { name: string; data: CaseEvidence; oth
             </p>
             <p>{printable(decision.summary)}</p>
             <p>
-              Controlling record: <code>{decision.controlling_evidence_ref ?? "none"}</code>
+              Controlling record: {decision.controlling_evidence_ref ? (
+                <a href={caseHref(data.case_id, data.as_of, decision.controlling_evidence_ref)}>
+                  {decision.controlling_evidence_ref}
+                </a>
+              ) : "none"}
             </p>
           </>
         ) : (
-          <button type="button" onClick={reveal}>
+          <button type="button" aria-disabled={loading} onClick={reveal}>
             Show recommendation for {data.case_id}
           </button>
         )}

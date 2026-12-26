@@ -1,3 +1,5 @@
+import { RecordLink } from "./RecordLink";
+import { compareTime } from "../format";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { EMPTY_DRAFT, isBlank, type Draft } from "../drafts";
@@ -92,7 +94,7 @@ export function ReviewPanel({ data, draft, update, reviews }: Props) {
 
   return (
     <section className="panel" aria-labelledby="judgment-heading">
-      <h2 id="judgment-heading">Your judgment</h2>
+      <h2 id="judgment-heading" tabIndex={-1}>Your judgment</h2>
       <form ref={form} onSubmit={submit} noValidate aria-busy={busy}>
         <fieldset aria-describedby={errors.action ? "action-error" : undefined}>
           <legend>Your call</legend>
@@ -221,7 +223,9 @@ export function ReviewPanel({ data, draft, update, reviews }: Props) {
               </p>
             )}
             <p className="muted">
-              Cited: {review.cited_refs.join(", ") || "nothing"} · saved{" "}
+              Cited: {review.cited_refs.length ? review.cited_refs.map((ref) =>
+                visible.has(ref) && review.evidence_version === data.evidence_version
+                  ? <RecordLink key={ref} value={ref} /> : <code key={ref}>{ref} </code>) : "nothing"} · saved{" "}
               {review.created_at.slice(0, 16).replace("T", " ")} UTC
             </p>
             <button
@@ -238,7 +242,7 @@ export function ReviewPanel({ data, draft, update, reviews }: Props) {
             >
               Copy into draft
             </button>
-            {Date.parse(review.as_of) !== Date.parse(data.as_of) && (
+            {compareTime(review.as_of, data.as_of) !== 0 && (
               <a className="revisit" href={caseHref(data.case_id, review.as_of)}>
                 Show the evidence at {when(review.as_of, data.as_of)}
               </a>
