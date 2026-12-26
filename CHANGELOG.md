@@ -4,7 +4,29 @@ All versions are local, unpublished candidates.
 
 ## Unreleased
 
-Corrections from a full quality pass and one policy decision. Every designed answer is unchanged.
+Corrections from a security review, a full quality pass and one policy decision. Every designed
+answer is unchanged.
+
+Security review:
+
+- Fixed: `CLOSE` although a second complete export covering the removal does not hold it, or although
+  an export with an unknown start may begin after a cleared log. Both are now `VERIFY`
+  (`lab-policy-1.2`).
+- Fixed: `CLOSE` although a later partial member list shows a permission that belongs to neither role,
+  and although the same account is linked to two people, depending on the record names. Both are now
+  `VERIFY`. A failed collection is named before other gaps of the same moment (`lifecycle-policy-1.3`).
+- Fixed: an account link or role definition that reuses a reference with different contents was
+  dropped silently. It is now an input error. A stored case like that is listed as unreadable.
+- Fixed: the database could be read by other accounts of the computer. It and its new folder are now
+  open to the owner only.
+- Fixed: `db restore` accepted a backup without its protections or with altered evidence, failed after
+  a crash, and `db import` showed a traceback for a damaged database.
+- Changed: the service refuses `/api/` requests that a browser marks as coming from another site or
+  port, and refusals carry the same headers as other answers.
+- Changed: Python packages are pinned by SHA-256, and npm packages may not run install scripts.
+- Added: [security.md](docs/security.md) and [privacy.md](docs/privacy.md).
+
+Quality pass:
 
 - Changed: after an exception is revoked, access seen while it was still valid gives `VERIFY`, a
   request for a new observation, instead of `ESCALATE`. Access seen from the revocation on still

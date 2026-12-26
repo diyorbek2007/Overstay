@@ -3,11 +3,17 @@
 ## Reporting
 
 There is no public repository or contact address yet. Until there is one, report a problem directly
-to the person who gave you this copy, and do not attach real logs, names or SIDs.
+to the person who gave you this copy. Useful: the version or commit, the steps, what you expected and
+what happened, with a **synthetic** case that shows it. Do not attach real logs, names or SIDs, do
+not test against computers or data that are not yours, and give time for a correction before you
+tell others.
 
 *Before publication the owner has to add a private reporting channel here.*
 
 ## What Overstay is, and is not
+
+The design, threat model and known limits are in [docs/security.md](docs/security.md), data handling
+in [docs/privacy.md](docs/privacy.md).
 
 - A read-only review aid for one person on one computer. It never changes an account, sends a
   message or connects to another system.
@@ -15,7 +21,8 @@ to the person who gave you this copy, and do not attach real logs, names or SIDs
   it behind a proxy. Details: [docs/api.md](docs/api.md#trust-boundary).
 - Everything in a case or capture is untrusted text. It is limited in size, checked, escaped in
   every output and never executed.
-- The database is not encrypted. Whoever can read your files can read it.
+- The database is not encrypted. It is open to your account only (on Windows: whatever the folder
+  allows).
 
 ## In scope
 

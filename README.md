@@ -170,6 +170,8 @@ Exit codes: `0` success, `1` evaluation mismatch, `2` invalid input.
 | [docs/windows-evidence-research.md](docs/windows-evidence-research.md) | What the Windows sources do and do not show |
 | [docs/workspace.md](docs/workspace.md) | Browser workspace |
 | [docs/api.md](docs/api.md) | Local HTTP service and storage |
+| [docs/security.md](docs/security.md) | Security design, threat model, supported use, dependencies |
+| [docs/privacy.md](docs/privacy.md) | What is stored where, what reports contain, how to remove it |
 | [cases/README.md](cases/README.md) | Synthetic data and input formats |
 | [CHANGELOG.md](CHANGELOG.md), [release notes](docs/release-notes/v0.5.0.md) | What changed, what is pending |
 | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) | How to work on it, how to report a problem |
