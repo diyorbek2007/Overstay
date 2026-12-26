@@ -1,0 +1,96 @@
+"""Plain, JSON-ready descriptions of visible evidence.
+
+These describe what each record says, with no judgment about it, so they are
+safe to show a reviewer before the recommendation.
+"""
+
+from .model import ADDED, ADMINISTRATORS_SID, GroupEvent, Snapshot, Ticket, same_host
+from .timeutil import format_time
+from .visibility import View
+
+UNKNOWN = "unknown"
+
+
+def group_name(sid: str | None) -> str:
+    if sid == ADMINISTRATORS_SID:
+        return "local Administrators"
+    return sid or UNKNOWN
+
+
+def identity(view: View, sid: str | None) -> dict:
+    return {"sid": sid, "name": view.aliases.get(sid, sid) if sid else UNKNOWN}
+
+
+def group(view: View, sid: str | None) -> dict:
+    return {"sid": sid, "name": view.aliases.get(sid) or group_name(sid)}
+
+
+def describe_records(view: View) -> list[dict]:
+    """Every visible record, ordered by time and then reference."""
+    zone = view.case.zone
+
+    def when(moment):
+        return format_time(moment, zone)
+
+    def record(ref, kind, at, arrived, assumed, **details):
+        return (at, ref, {
+            "ref": ref, "kind": kind, "at": when(at), "arrived_at": when(arrived),
+            "arrival_assumed": assumed, **details,
+        })
+
+    rows = []
+    export = view.export
+    if export is not None:
+        rows.append(record(
+            export.ref, "ticket_export", export.collected_at, export.available_at,
+            export.available_at_defaulted, source=export.source,
+            collection_status=export.collection_status, error_detail=export.error_detail,
+        ))
+    ticket: Ticket
+    for ticket in view.tickets:
+        rows.append(record(
+            ticket.ref, "ticket", ticket.available_at, ticket.available_at,
+            ticket.available_at_defaulted,
+            ticket_id=ticket.ticket_id, revision_id=ticket.revision_id,
+            supersedes_revision_id=ticket.supersedes_revision_id, status=ticket.status,
+            host=ticket.host, operator=identity(view, ticket.actor_sid),
+            member=identity(view, ticket.member_sid), group=group(view, ticket.group_sid),
+            approved_start=when(ticket.approved_start), approved_end=when(ticket.approved_end),
+            effective_at=when(ticket.effective_at), reason_text=ticket.reason,
+        ))
+    event: GroupEvent
+    for event in view.events:
+        rows.append(record(
+            event.ref, "event", event.occurred_at, event.available_at,
+            event.available_at_defaulted,
+            event_id=event.event_id, action="added" if event.event_id == ADDED else "removed",
+            host=event.host, operator=identity(view, event.actor_sid),
+            member=identity(view, event.member_sid), group=group(view, event.group_sid),
+            source=event.source, channel=event.channel, capture_id=event.capture_id,
+            event_record_id=event.event_record_id, member_name_raw=event.member_name_raw,
+        ))
+    snapshot: Snapshot
+    for snapshot in view.snapshots:
+        rows.append(record(
+            snapshot.ref, "snapshot", snapshot.collected_at, snapshot.available_at,
+            snapshot.available_at_defaulted,
+            host=snapshot.host, group=group(view, snapshot.group_sid),
+            collection_status=snapshot.collection_status,
+            members=[identity(view, sid) for sid in snapshot.direct_member_sids],
+            source=snapshot.source, capture_id=snapshot.capture_id,
+            error_detail=snapshot.error_detail,
+        ))
+    return [row for _, _, row in sorted(rows, key=lambda r: (r[0], r[1], str(r[2])))]
+
+
+def visible_deadline(view: View) -> str | None:
+    """The approval end for the target, if the visible approved tickets agree on one."""
+    case = view.case
+    replaced = {t.supersedes_revision_id for t in view.tickets if t.supersedes_revision_id}
+    ends = {
+        t.approved_end for t in view.tickets
+        if t.revision_id not in replaced and t.status == "approved"
+        and same_host(t.host, case.focal_host) and t.member_sid == case.focal_member_sid
+        and t.group_sid == case.focal_group_sid
+    }
+    return format_time(ends.pop(), case.zone) if len(ends) == 1 else None

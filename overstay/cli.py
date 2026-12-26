@@ -1,13 +1,18 @@
 """Command line interface. Reads files, prints results, changes nothing else."""
 
 import argparse
+import json
+import os
 import sys
+from pathlib import Path
 
-from . import __version__
+from . import __version__, evaluate, report
 from .correlate import Evidence, correlate
+from .engine import assess_view
 from .errors import InputError
 from .loader import load_case_file
 from .model import ADDED, REMOVED
+from .report import printable
 from .timeutil import format_time, parse_timestamp
 from .visibility import View, build_view
 
@@ -20,11 +25,6 @@ def _load_view(args: argparse.Namespace) -> View:
     case = load_case_file(args.case, args.events_csv)
     as_of = parse_timestamp(args.as_of, "--as-of") if args.as_of else None
     return build_view(case, as_of)
-
-
-def printable(text: str) -> str:
-    """Keep untrusted text from sending control sequences to the terminal."""
-    return "".join(char if char.isprintable() else "?" for char in text)
 
 
 def describe_view(view: View) -> str:
@@ -96,6 +96,46 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def write_output(text: str, output: str | None, *, force: bool, inputs: tuple = ()) -> None:
+    """Print, or write a new file without silently replacing anything."""
+    if output is None:
+        sys.stdout.write(text)
+        return
+    path = Path(output)
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise InputError("the output path is not an ordinary file", "--output")
+    if path.exists():
+        if any(source and os.path.samefile(path, source) for source in inputs):
+            raise InputError("the output would overwrite an input file", "--output")
+        if not force:
+            raise InputError("the file already exists (use --force to replace it)", "--output")
+    try:
+        with path.open("w" if force else "x", encoding="utf-8") as handle:
+            handle.write(text)
+    except OSError:
+        raise InputError("could not write the file", "--output") from None
+
+
+def cmd_review(args: argparse.Namespace) -> int:
+    decision = assess_view(_load_view(args))
+    write_output(report.render(decision, args.format), args.output,
+                 force=args.force, inputs=(args.case, args.events_csv))
+    return EXIT_OK
+
+
+def cmd_evaluate(args: argparse.Namespace) -> int:
+    result = evaluate.evaluate(args.cases_dir, args.expected)
+    if args.format == "json":
+        sys.stdout.write(json.dumps(result, indent=2) + "\n")
+    else:
+        sys.stdout.write(printable_block(evaluate.to_text(result)))
+    return EXIT_OK if evaluate.passed(result) else EXIT_MISMATCH
+
+
+def printable_block(text: str) -> str:
+    return "\n".join(printable(line) for line in text.split("\n"))
+
+
 def _add_case_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("case", help="path to a case JSON file")
     parser.add_argument("--events-csv", help="add normalized group events from a CSV file")
@@ -117,6 +157,19 @@ def build_parser() -> argparse.ArgumentParser:
     inspect = commands.add_parser("inspect", help="show matched records, exclusions and gaps")
     _add_case_arguments(inspect)
     inspect.set_defaults(handler=cmd_inspect)
+    review = commands.add_parser("review", help="recommend an action for one case")
+    _add_case_arguments(review)
+    review.add_argument("--format", choices=report.FORMATS, default="text")
+    review.add_argument("--output", help="write to this file instead of the terminal")
+    review.add_argument("--force", action="store_true", help="replace an existing output file")
+    review.set_defaults(handler=cmd_review)
+
+    check = commands.add_parser(
+        "evaluate", help="compare every case with separately stored expected answers")
+    check.add_argument("cases_dir", help="directory of case JSON files")
+    check.add_argument("--expected", required=True, help="expected-outcomes manifest")
+    check.add_argument("--format", choices=("text", "json"), default="text")
+    check.set_defaults(handler=cmd_evaluate)
     return parser
 
 

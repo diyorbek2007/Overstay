@@ -1,6 +1,6 @@
 # Overstay Design Note (Phase 00)
 
-> **Status:** Phase 00 Planning & Design (AI-assisted draft; awaiting independent owner and reviewer confirmation before Phase 01 implementation).
+> **Status:** Written at the design stage (AI-assisted draft; independent owner and reviewer confirmation still pending). The command line it describes is now implemented; see [walkthrough.md](walkthrough.md) for the current commands.
 
 ## 1. Problem & Intended User
 
@@ -74,7 +74,7 @@ Starting with a Python 3.11+ standard-library CLI keeps the core logic compact, 
 | **Sub-minute late removal** | Removal recorded at `09:30:01` (`1` second late). | Store exact `delay_seconds` (`1`) and formatted display (`0m 01s`) so fractional delays are never truncated to `0` minutes. |
 | **Malformed JSON / invalid SID numeric overflow** | Truncated files, invalid enums, or out-of-range SID values like `S-1-5-32-4294967296`. | Fail loudly with structured `INPUT_ERROR` rather than silently misclassifying as `CLOSE` or `VERIFY`. |
 
-## 6. Smallest Useful CLI (Planned v0.1.0)
+## 6. Smallest Useful CLI (as planned; implemented in v0.1.0 with added `validate` and `inspect`)
 
 Designed for Phase 03 using Python 3.11+ standard library (`argparse`, `json`, `datetime`, `html`, `pathlib`):
 

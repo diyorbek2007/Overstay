@@ -1,0 +1,71 @@
+"""Regenerate the files under examples/ from the synthetic cases.
+
+    python3 scripts/make_examples.py          # write
+    python3 scripts/make_examples.py --check  # fail if a committed example is stale
+"""
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from overstay import report  # noqa: E402
+from overstay.engine import assess  # noqa: E402
+from overstay.loader import load_case_file  # noqa: E402
+
+
+def handoff(decision) -> str:
+    refs = ", ".join(decision.supporting_refs)
+    questions = "\n".join(f"- {report.md(q)}" for q in decision.open_questions) or "- None."
+    return f"""# Handoff · {decision.case_id} · {decision.recommendation}
+
+> Generated example. The program wrote this note; no analyst reviewed or signed it.
+
+**As of** {report.md(decision.as_of)}
+
+**What the records show.** {report.md(decision.summary)}
+
+**Cite.** {report.md(refs)}
+
+**Open questions**
+
+{questions}
+
+**Next step.** {report.md(decision.next_human_action)}
+
+**Limit.** {report.md(decision.limitations[0])}
+"""
+
+
+def build() -> dict[str, str]:
+    files = {}
+    for number in (1, 2, 3):
+        decision = assess(load_case_file(ROOT / "cases/catalog" / f"CASE-{number:02d}.json"))
+        files[f"handoffs/{decision.case_id}.md"] = handoff(decision)
+        if number == 2:
+            for name, extension in (("markdown", "md"), ("html", "html"), ("json", "json")):
+                files[f"reports/{decision.case_id}.{extension}"] = report.render(decision, name)
+    return files
+
+
+def main() -> int:
+    check = "--check" in sys.argv[1:]
+    stale = []
+    for name, content in build().items():
+        path = ROOT / "examples" / name
+        if check:
+            if not path.is_file() or path.read_text(encoding="utf-8") != content:
+                stale.append(name)
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
+    if stale:
+        print("stale examples:", ", ".join(stale))
+        return 1
+    print("examples are current" if check else "examples written")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
