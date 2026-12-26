@@ -435,10 +435,29 @@ tr:nth-child(even) { background: #f6f9fb; }
 summary { cursor: pointer; font-weight: 600; padding: .75rem; border: 1px solid #087874; border-radius: 6px; }
 summary:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 .note { border-left: 3px solid #087874; padding: .7rem; background: #ecf8f7; }
-.time { font-family: monospace; }
+.time { font-family: monospace; min-width: 26ch; }
 @media screen and (max-width: 48rem) {
   body { padding: 0; margin: 0; } main { padding: 1rem; }
-  table { display: block; overflow-x: auto; } th { min-width: 6rem; }
+  table, tbody, tr, td, th { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tr { padding-block: .5rem; border-bottom: 1px solid #a3b5ca; }
+  td, th { padding: .2rem .5rem; border: 0; }
+  .time { min-width: 0; }
+  td::before { display: block; font: 600 .75rem system-ui, sans-serif; color: #006760; }
+  .timeline td:first-child::before, .records td:nth-child(2)::before { content: "Time"; }
+  .timeline td:nth-child(2)::before { content: "Record"; }
+  .timeline td:nth-child(3)::before { content: "What it says"; }
+  .timeline td:last-child::before { content: "Arrived"; }
+  .records td:last-child::before { content: "Contents"; }
+  .links td:first-child::before { content: "From"; }
+  .links td:nth-child(2)::before { content: "Relationship"; }
+  .links td:nth-child(3)::before { content: "To"; }
+  .links td:nth-child(4)::before { content: "Basis"; }
+  .links td:nth-child(5)::before { content: "How current"; }
+  .links td:nth-child(6)::before { content: "Time"; }
+  .links td:last-child::before, details td:last-child::before { content: "Records"; }
+  details td:nth-child(2)::before { content: "What was checked"; }
+  details td:nth-child(3)::before { content: "Limit"; }
 }
 @media print {
   @page { margin: 15mm; }
@@ -460,7 +479,7 @@ def _relationships_html(graph: dict) -> str:
     head = "".join(f'<th scope="col">{name}</th>' for name in _RELATIONSHIP_HEADINGS)
     body = "".join("<tr>" + "".join(f"<td>{h(cell)}</td>" for cell in row) + "</tr>"
                    for row in relationship_rows(graph))
-    return (f"<h2>Relationships</h2>\n<table>\n<thead><tr>{head}</tr></thead>\n"
+    return (f"<h2>Relationships</h2>\n<table class='links'>\n<thead><tr>{head}</tr></thead>\n"
             f"<tbody>{body}</tbody>\n</table>\n{_list(_relationship_notes(graph))}\n\n")
 
 
@@ -514,14 +533,14 @@ def to_html(decision: AnyDecision, graph: dict | None = None) -> str:
 recommendation.</p>
 
 <h2>Timeline</h2>
-<table>
+<table class="timeline">
 <thead><tr><th scope="col">Time</th><th scope="col">Record</th><th scope="col">What it says</th>
 <th scope="col">Arrived</th></tr></thead>
 <tbody>{timeline}</tbody>
 </table>
 
 <h2>Evidence records</h2>
-<table>
+<table class="records">
 <thead><tr><th scope="col">Record</th><th scope="col">Time</th><th scope="col">Contents</th></tr></thead>
 <tbody>{records}</tbody>
 </table>
