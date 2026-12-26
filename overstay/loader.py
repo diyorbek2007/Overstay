@@ -1,0 +1,421 @@
+"""Turn untrusted JSON into typed evidence.
+
+Parsing is separate from filesystem access: ``parse_case`` works on a Python
+object, ``load_case_text`` on text, and only ``read_bounded`` touches disk.
+Unknown fields are rejected, which also keeps expected outcomes out of inputs.
+"""
+
+import json
+import re
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from .errors import InputError
+from .model import (
+    ADDED,
+    COLLECTION_STATUSES,
+    REMOVED,
+    TICKET_STATUSES,
+    Case,
+    GroupEvent,
+    Snapshot,
+    Ticket,
+    TicketExport,
+)
+from .sids import is_missing, parse_identity
+from .timeutil import parse_offset, parse_timestamp
+
+SCHEMA_VERSION = "0.1"
+MAX_BYTES = 1_048_576
+MAX_EVENTS = 2000
+MAX_SNAPSHOTS = 500
+MAX_TICKETS = 500
+MAX_MEMBERS = 2000
+MAX_ALIASES = 500
+MAX_TEXT = 500
+MAX_RECORD_ID = 2**63 - 1
+
+_REF = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,63}")
+_REQUIRED = object()
+
+
+def read_bounded(path: str | Path) -> str:
+    """Read at most MAX_BYTES of UTF-8 text from a regular file."""
+    path = Path(path)
+    try:
+        if not path.is_file():
+            raise InputError("not a readable regular file", path.name)
+        with path.open("rb") as handle:
+            data = handle.read(MAX_BYTES + 1)
+    except OSError:
+        raise InputError("could not read the file", path.name) from None
+    return decode(data, path.name)
+
+
+def decode(data: bytes, where: str) -> str:
+    if len(data) > MAX_BYTES:
+        raise InputError(f"input is larger than {MAX_BYTES} bytes", where)
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise InputError("input is not UTF-8 text", where) from None
+
+
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise InputError("a JSON object repeats a key")
+        result[key] = value
+    return result
+
+
+def _reject_constant(_: str) -> None:
+    raise InputError("NaN and Infinity are not valid JSON")
+
+
+def parse_json(text: str) -> Any:
+    if len(text) > MAX_BYTES:
+        raise InputError(f"input is larger than {MAX_BYTES} bytes")
+    try:
+        return json.loads(
+            text, object_pairs_hook=_reject_duplicate_keys, parse_constant=_reject_constant
+        )
+    except InputError:
+        raise
+    except json.JSONDecodeError as error:
+        raise InputError("invalid JSON", f"line {error.lineno} column {error.colno}") from None
+    except (RecursionError, ValueError):
+        raise InputError("JSON is nested too deeply or holds an oversized number") from None
+
+
+class Fields:
+    """Read named fields from one JSON object, then reject any left over."""
+
+    def __init__(self, data: Any, where: str):
+        if not isinstance(data, dict):
+            raise InputError("expected a JSON object", where or "case")
+        self.data = data
+        self.where = where
+        self.seen: set[str] = set()
+
+    def path(self, key: str) -> str:
+        return f"{self.where}.{key}" if self.where else key
+
+    def get(self, key: str, default: Any = _REQUIRED) -> Any:
+        self.seen.add(key)
+        if key in self.data:
+            return self.data[key]
+        if default is _REQUIRED:
+            raise InputError("required field is missing", self.path(key))
+        return default
+
+    def text(self, key: str, default: Any = _REQUIRED, *, nullable: bool = False) -> Any:
+        value = self.get(key, default)
+        if value is None and (nullable or default is None):
+            return None
+        return check_text(value, self.path(key))
+
+    def ref(self, key: str, default: Any = _REQUIRED, *, nullable: bool = False) -> Any:
+        value = self.get(key, default)
+        if value is None and (nullable or default is None):
+            return None
+        return check_ref(value, self.path(key))
+
+    def choice(self, key: str, allowed: tuple[str, ...]) -> str:
+        value = self.get(key)
+        if value not in allowed:
+            raise InputError(f"must be one of: {', '.join(allowed)}", self.path(key))
+        return value
+
+    def integer(self, key: str) -> int:
+        value = self.get(key)
+        if type(value) is not int or not 0 <= value <= MAX_RECORD_ID:
+            raise InputError("must be a non-negative integer", self.path(key))
+        return value
+
+    def time(self, key: str) -> datetime:
+        return parse_timestamp(self.get(key), self.path(key))
+
+    def optional_time(self, key: str, fallback: datetime) -> tuple[datetime, bool]:
+        """Return (time, was_defaulted)."""
+        value = self.get(key, None)
+        if value is None:
+            return fallback, True
+        return parse_timestamp(value, self.path(key)), False
+
+    def identity(self, key: str) -> str | None:
+        return parse_identity(self.get(key), self.path(key))
+
+    def items(self, key: str, maximum: int) -> list[Any]:
+        value = self.get(key)
+        if not isinstance(value, list):
+            raise InputError("must be a list", self.path(key))
+        if len(value) > maximum:
+            raise InputError(f"holds more than {maximum} entries", self.path(key))
+        return value
+
+    def done(self) -> None:
+        if set(self.data) - self.seen:
+            # The unknown key name is untrusted text, so it is not echoed.
+            raise InputError(
+                f"has an unsupported field; allowed: {', '.join(sorted(self.seen))}",
+                self.where or "case",
+            )
+
+
+def check_text(value: Any, where: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise InputError("must be a non-empty string", where)
+    if len(value) > MAX_TEXT:
+        raise InputError(f"is longer than {MAX_TEXT} characters", where)
+    if any(0xD800 <= ord(char) <= 0xDFFF for char in value):
+        raise InputError("holds an invalid Unicode character", where)
+    return value
+
+
+def check_ref(value: Any, where: str) -> str:
+    if not isinstance(value, str) or not _REF.fullmatch(value):
+        raise InputError(
+            "must be 1-64 characters of letters, digits, '.', '_', ':' or '-'", where
+        )
+    return value
+
+
+def parse_ticket(data: Any, where: str, export_available: datetime) -> Ticket:
+    fields = Fields(data, where)
+    ticket_id = fields.ref("ticket_id")
+    revision_id = fields.ref("revision_id", f"{ticket_id}-r1")
+    host = fields.get("host")
+    host = None if is_missing(host) else check_text(host, fields.path("host"))
+    available, defaulted = fields.optional_time("available_at", export_available)
+    effective, _ = fields.optional_time("effective_at", available)
+    start, end = fields.time("approved_start"), fields.time("approved_end")
+    if end <= start:
+        raise InputError("approved_end must be after approved_start", where)
+    ticket = Ticket(
+        ticket_id=ticket_id,
+        revision_id=revision_id,
+        supersedes_revision_id=fields.ref("supersedes_revision_id", None),
+        status=fields.choice("status", TICKET_STATUSES),
+        host=host,
+        actor_sid=fields.identity("actor_sid"),
+        member_sid=fields.identity("member_sid"),
+        group_sid=fields.identity("group_sid"),
+        approved_start=start,
+        approved_end=end,
+        available_at=available,
+        effective_at=effective,
+        reason=fields.text("reason", None),
+        available_at_defaulted=defaulted,
+        raw=dict(data),
+    )
+    fields.done()
+    return ticket
+
+
+def parse_export(data: Any) -> TicketExport:
+    fields = Fields(data, "ticket_export")
+    collected = fields.time("collected_at")
+    available, defaulted = fields.optional_time("available_at", collected)
+    status = fields.choice("collection_status", COLLECTION_STATUSES)
+    entries = fields.items("tickets", MAX_TICKETS)
+    if status == "missing" and entries:
+        raise InputError("a 'missing' export cannot contain tickets", "ticket_export.tickets")
+    export = TicketExport(
+        ref=fields.ref("ref"),
+        source=fields.text("source"),
+        collected_at=collected,
+        available_at=available,
+        collection_status=status,
+        error_detail=fields.text("error_detail", None),
+        tickets=tuple(
+            parse_ticket(entry, f"ticket_export.tickets[{index}]", available)
+            for index, entry in enumerate(entries)
+        ),
+        available_at_defaulted=defaulted,
+    )
+    fields.done()
+    return export
+
+
+def parse_event(data: Any, where: str) -> GroupEvent:
+    fields = Fields(data, where)
+    occurred = fields.time("occurred_at")
+    available, defaulted = fields.optional_time("available_at", occurred)
+    event_id = fields.integer("event_id")
+    if event_id not in (ADDED, REMOVED):
+        raise InputError("only event IDs 4732 and 4733 are supported", fields.path("event_id"))
+    event = GroupEvent(
+        ref=fields.ref("ref"),
+        source=fields.text("source"),
+        host=fields.text("host"),
+        channel=fields.choice("channel", ("Security",)),
+        capture_id=fields.ref("capture_id"),
+        event_record_id=fields.integer("event_record_id"),
+        event_id=event_id,
+        occurred_at=occurred,
+        available_at=available,
+        actor_sid=fields.identity("actor_sid"),
+        member_sid=fields.identity("member_sid"),
+        group_sid=fields.identity("group_sid"),
+        member_name_raw=_optional_raw_name(fields),
+        available_at_defaulted=defaulted,
+        raw=dict(data),
+    )
+    fields.done()
+    return event
+
+
+def _optional_raw_name(fields: Fields) -> str | None:
+    value = fields.get("member_name_raw", None)
+    if value is None or value == "":
+        return None
+    return check_text(value, fields.path("member_name_raw"))
+
+
+def parse_snapshot(data: Any, where: str) -> Snapshot:
+    fields = Fields(data, where)
+    collected = fields.time("collected_at")
+    available, defaulted = fields.optional_time("available_at", collected)
+    status = fields.choice("collection_status", COLLECTION_STATUSES)
+    members = fields.items("direct_member_sids", MAX_MEMBERS)
+    if status == "missing" and members:
+        raise InputError("a 'missing' snapshot cannot list members", where)
+    snapshot = Snapshot(
+        ref=fields.ref("ref"),
+        source=fields.text("source"),
+        host=fields.text("host"),
+        group_sid=fields.identity("group_sid"),
+        capture_id=fields.ref("capture_id"),
+        collected_at=collected,
+        available_at=available,
+        collection_status=status,
+        direct_member_sids=tuple(
+            parse_identity(member, f"{where}.direct_member_sids[{index}]")
+            for index, member in enumerate(members)
+        ),
+        error_detail=fields.text("error_detail", None),
+        available_at_defaulted=defaulted,
+        raw=dict(data),
+    )
+    fields.done()
+    return snapshot
+
+
+def _parse_aliases(value: Any) -> dict[str, str]:
+    if not isinstance(value, dict) or len(value) > MAX_ALIASES:
+        raise InputError(f"must be an object with at most {MAX_ALIASES} entries", "aliases")
+    aliases = {}
+    for sid, label in value.items():
+        if parse_identity(sid, "aliases (key)") is None:
+            raise InputError("alias keys must be SIDs", "aliases")
+        aliases[sid] = check_text(label, "aliases (value)")
+    return aliases
+
+
+def _check_references(case: Case) -> None:
+    """A reference must point at one kind of record only."""
+    groups = {
+        "ticket export": {case.ticket_export.ref},
+        "ticket revision": {t.revision_id for t in case.ticket_export.tickets},
+        "group event": {e.ref for e in case.group_events},
+        "snapshot": {s.ref for s in case.snapshots},
+    }
+    seen: set[str] = set()
+    for refs in groups.values():
+        if seen & refs:
+            raise InputError("one reference is used by two different kinds of record", "ref")
+        seen |= refs
+
+
+def _ticket_payload(ticket: Ticket) -> tuple:
+    """What a ticket revision says, ignoring when this copy arrived."""
+    effective = ticket.effective_at if ticket.raw.get("effective_at") is not None else None
+    return (
+        ticket.ticket_id, ticket.supersedes_revision_id, ticket.status,
+        (ticket.host or "").casefold(), ticket.actor_sid, ticket.member_sid, ticket.group_sid,
+        ticket.approved_start, ticket.approved_end, effective, ticket.reason,
+    )
+
+
+def check_revision_graph(tickets: tuple[Ticket, ...]) -> None:
+    """File-level integrity of ticket revision chains (docs/evidence-schema.md 2.4 A)."""
+    where = "ticket_export.tickets"
+    by_revision: dict[str, list[Ticket]] = {}
+    for ticket in tickets:
+        by_revision.setdefault(ticket.revision_id, []).append(ticket)
+    for copies in by_revision.values():
+        if len({_ticket_payload(copy) for copy in copies}) > 1:
+            raise InputError("one revision_id has two conflicting contents", where)
+    for copies in by_revision.values():
+        for ticket in copies:
+            previous = by_revision.get(ticket.supersedes_revision_id or "")
+            if not previous:
+                continue  # A dangling predecessor is uncertainty, not a corrupt file.
+            if previous[0].ticket_id != ticket.ticket_id:
+                raise InputError("a revision supersedes a revision of another ticket", where)
+            if any(ticket.effective_at < old.effective_at for old in previous):
+                raise InputError("a revision takes effect before the one it supersedes", where)
+    for start in by_revision:
+        visited: set[str] = set()
+        current: str | None = start
+        while current in by_revision:
+            if current in visited:
+                raise InputError("ticket revisions form a cycle", where)
+            visited.add(current)
+            current = by_revision[current][0].supersedes_revision_id
+
+
+def parse_case(data: Any) -> Case:
+    fields = Fields(data, "")
+    version = fields.get("schema_version")
+    if version != SCHEMA_VERSION:
+        raise InputError(f"unsupported schema_version; expected {SCHEMA_VERSION}", "schema_version")
+    focal_group = fields.identity("focal_group_sid")
+    focal_member = fields.identity("focal_member_sid")
+    if focal_group is None or focal_member is None:
+        raise InputError("the investigation target must be a known SID", "focal identity")
+    display = fields.get("display_timezone")
+    case = Case(
+        schema_version=version,
+        case_id=fields.ref("case_id"),
+        title=fields.text("title"),
+        focal_host=fields.text("focal_host"),
+        focal_group_sid=focal_group,
+        focal_member_sid=focal_member,
+        as_of=fields.time("as_of"),
+        display_timezone=display,
+        zone=parse_offset(display, "display_timezone"),
+        aliases=_parse_aliases(fields.get("aliases", {})),
+        ticket_export=parse_export(fields.get("ticket_export")),
+        group_events=tuple(
+            parse_event(entry, f"group_events[{index}]")
+            for index, entry in enumerate(fields.items("group_events", MAX_EVENTS))
+        ),
+        snapshots=tuple(
+            parse_snapshot(entry, f"snapshots[{index}]")
+            for index, entry in enumerate(fields.items("snapshots", MAX_SNAPSHOTS))
+        ),
+    )
+    fields.done()
+    _check_references(case)
+    check_revision_graph(case.ticket_export.tickets)
+    return case
+
+
+def load_case_text(text: str) -> Case:
+    return parse_case(parse_json(text))
+
+
+def load_case_file(path: str | Path, events_csv: str | Path | None = None) -> Case:
+    """Load a case from disk, optionally adding group events from a CSV file."""
+    data = parse_json(read_bounded(path))
+    if events_csv is not None:
+        from .csvio import parse_events_csv
+
+        rows = parse_events_csv(read_bounded(events_csv))
+        if isinstance(data, dict) and isinstance(data.get("group_events"), list):
+            data = {**data, "group_events": data["group_events"] + rows}
+    return parse_case(data)

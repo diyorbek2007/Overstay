@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "overstay"
+dynamic = ["version"]
+description = "Offline review of temporary Windows local Administrators grants (synthetic lab)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+overstay = "overstay.cli:main"
+
+[tool.setuptools]
+packages = ["overstay"]
+
+[tool.setuptools.dynamic]
+version = { attr = "overstay.__version__" }

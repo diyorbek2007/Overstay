@@ -1,8 +1,12 @@
 # Overstay — Temporary Windows Admin Access Review
 
-> **Project Status: Phase 00 — Planning & Design Only**
->
-> This repository currently contains design specifications, primary-source Windows evidence research, the normalized JSON schema, and a draft 20-scenario policy table. **No executable application code or third-party dependencies exist yet.** Implementation starts in Phase 01 after design review.
+> **Project status: Phase 01 candidate.** The evidence loader and `validate` command work.
+> Correlation, decisions and reports are not built yet.
+
+```bash
+python3 -m overstay validate cases/catalog/CASE-01.json
+python3 -m unittest discover -s tests -t .
+```
 
 ## The Question
 

@@ -1,0 +1,255 @@
+{
+  "description": "Designed acceptance answers from docs/policy-table.md. Never read at runtime.",
+  "policy_version": "lab-policy-1.1",
+  "cases": [
+    {
+      "case_id": "CASE-01",
+      "action": "CLOSE",
+      "reason_code": "TIMELY_REMOVAL_RECORDED",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401",
+        "R402"
+      ],
+      "controlling_ref": "R402",
+      "delay_seconds": 0
+    },
+    {
+      "case_id": "CASE-02",
+      "action": "ESCALATE",
+      "reason_code": "MEMBER_OBSERVED_AFTER_EXPIRY",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401",
+        "S28"
+      ],
+      "controlling_ref": "S28",
+      "delay_seconds": 720
+    },
+    {
+      "case_id": "CASE-03",
+      "action": "VERIFY",
+      "reason_code": "OUTCOME_UNKNOWN_NO_REMOVAL_OR_SNAPSHOT",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401"
+      ],
+      "controlling_ref": "E401",
+      "delay_seconds": null
+    },
+    {
+      "case_id": "CASE-04",
+      "action": "WATCH",
+      "reason_code": "GRANT_ACTIVE_WITHIN_WINDOW",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401"
+      ],
+      "controlling_ref": "E401",
+      "delay_seconds": null
+    },
+    {
+      "case_id": "CASE-05",
+      "action": "CLOSE",
+      "reason_code": "TIMELY_REMOVAL_RECORDED",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401",
+        "R405"
+      ],
+      "controlling_ref": "R405",
+      "delay_seconds": 0
+    },
+    {
+      "case_id": "CASE-06",
+      "action": "CLOSE",
+      "reason_code": "TIMELY_REMOVAL_RECORDED",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401",
+        "R406"
+      ],
+      "controlling_ref": "R406",
+      "delay_seconds": 0
+    },
+    {
+      "case_id": "CASE-07",
+      "action": "ESCALATE",
+      "reason_code": "LATE_REMOVAL_RECORDED",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401",
+        "R407"
+      ],
+      "controlling_ref": "R407",
+      "delay_seconds": 480
+    },
+    {
+      "case_id": "CASE-08",
+      "action": "ESCALATE",
+      "reason_code": "UNAUTHORIZED_ADDITION_OUTSIDE_WINDOW",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401"
+      ],
+      "controlling_ref": "E401",
+      "delay_seconds": null
+    },
+    {
+      "case_id": "CASE-09",
+      "action": "ESCALATE",
+      "reason_code": "UNAUTHORIZED_ADDITION_OUTSIDE_WINDOW",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401"
+      ],
+      "controlling_ref": "E401",
+      "delay_seconds": null
+    },
+    {
+      "case_id": "CASE-10",
+      "action": "ESCALATE",
+      "reason_code": "UNAUTHORIZED_OPERATOR_MISMATCH",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401"
+      ],
+      "controlling_ref": "E401",
+      "delay_seconds": null
+    },
+    {
+      "case_id": "CASE-11",
+      "action": "ESCALATE",
+      "reason_code": "NO_MATCHING_APPROVAL",
+      "required_refs": [
+        "TX-01",
+        "E401",
+        "R411"
+      ],
+      "controlling_ref": "E401",
+      "delay_seconds": null
+    },
+    {
+      "case_id": "CASE-12",
+      "action": "VERIFY",
+      "reason_code": "APPROVAL_SOURCE_UNAVAILABLE",
+      "required_refs": [
+        "TX-12",
+        "E401"
+      ],
+      "controlling_ref": "TX-12",
+      "delay_seconds": null
+    },
+    {
+      "case_id": "CASE-13",
+      "action": "VERIFY",
+      "reason_code": "OUTCOME_UNKNOWN_NO_REMOVAL_OR_SNAPSHOT",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401"
+      ],
+      "controlling_ref": "E401",
+      "delay_seconds": null
+    },
+    {
+      "case_id": "CASE-14",
+      "action": "VERIFY",
+      "reason_code": "MEMBER_ABSENT_REMOVAL_TIME_UNKNOWN",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401",
+        "S34"
+      ],
+      "controlling_ref": "S34",
+      "delay_seconds": null
+    },
+    {
+      "case_id": "CASE-15",
+      "action": "VERIFY",
+      "reason_code": "SNAPSHOT_COLLECTION_FAILED",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401",
+        "S35"
+      ],
+      "controlling_ref": "S35",
+      "delay_seconds": null
+    },
+    {
+      "case_id": "CASE-16",
+      "action": "VERIFY",
+      "reason_code": "ONLY_PRE_EXPIRY_SNAPSHOT_AVAILABLE",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401",
+        "S36"
+      ],
+      "controlling_ref": "S36",
+      "delay_seconds": null
+    },
+    {
+      "case_id": "CASE-17",
+      "action": "VERIFY",
+      "reason_code": "OUTCOME_UNKNOWN_NO_REMOVAL_OR_SNAPSHOT",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401"
+      ],
+      "controlling_ref": "E401",
+      "delay_seconds": null
+    },
+    {
+      "case_id": "CASE-18",
+      "action": "VERIFY",
+      "reason_code": "OUTCOME_UNKNOWN_NO_REMOVAL_OR_SNAPSHOT",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401"
+      ],
+      "controlling_ref": "E401",
+      "delay_seconds": null
+    },
+    {
+      "case_id": "CASE-19",
+      "action": "VERIFY",
+      "reason_code": "ESSENTIAL_IDENTITY_MISSING",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E419"
+      ],
+      "controlling_ref": "E419",
+      "delay_seconds": null
+    },
+    {
+      "case_id": "CASE-20",
+      "action": "ESCALATE",
+      "reason_code": "CONFLICTING_POST_EXPIRY_MEMBERSHIP",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401",
+        "R402",
+        "S40"
+      ],
+      "controlling_ref": "S40",
+      "delay_seconds": 720
+    }
+  ]
+}

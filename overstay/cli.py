@@ -1,0 +1,95 @@
+"""Command line interface. Reads files, prints results, changes nothing else."""
+
+import argparse
+import sys
+
+from . import __version__
+from .errors import InputError
+from .loader import load_case_file
+from .model import ADDED, REMOVED
+from .timeutil import format_time, parse_timestamp
+from .visibility import View, build_view
+
+EXIT_OK = 0
+EXIT_MISMATCH = 1
+EXIT_INPUT_ERROR = 2
+
+
+def _load_view(args: argparse.Namespace) -> View:
+    case = load_case_file(args.case, args.events_csv)
+    as_of = parse_timestamp(args.as_of, "--as-of") if args.as_of else None
+    return build_view(case, as_of)
+
+
+def printable(text: str) -> str:
+    """Keep untrusted text from sending control sequences to the terminal."""
+    return "".join(char if char.isprintable() else "?" for char in text)
+
+
+def describe_view(view: View) -> str:
+    case, zone = view.case, view.case.zone
+    lines = [
+        f"Case:  {case.case_id}",
+        f"Title: {printable(case.title)}",
+        f"As of: {format_time(view.as_of, zone)}",
+        "Sources:",
+    ]
+    if view.export is None:
+        lines.append("  ticket export: not available at this time")
+    else:
+        lines.append(f"  ticket export {view.export.ref}: {view.export.collection_status}")
+    lines += [f"  snapshot {s.ref}: {s.collection_status}" for s in view.snapshots]
+
+    additions = sum(e.event_id == ADDED for e in view.events)
+    removals = sum(e.event_id == REMOVED for e in view.events)
+    lines.append(
+        f"Visible records: {len(view.tickets)} ticket revision(s), "
+        f"{additions} addition(s), {removals} removal(s), {len(view.snapshots)} snapshot(s)"
+    )
+
+    records = []
+    if view.export is not None:
+        records.append((view.export.collected_at, view.export.ref, "ticket export collected"))
+    records += [(t.available_at, t.ref, f"ticket revision ({t.status})") for t in view.tickets]
+    records += [(e.occurred_at, e.ref, f"event {e.event_id}") for e in view.events]
+    records += [(s.collected_at, s.ref, "membership snapshot") for s in view.snapshots]
+    lines.append("Ordered records:")
+    lines += [f"  {format_time(at, zone)}  {ref:<14} {kind}" for at, ref, kind in sorted(records)]
+
+    lines += [f"Exact duplicate {dup} collapsed into {kept}" for kept, dup in view.duplicates]
+    lines += [f"Contradictory records: {', '.join(refs)}" for refs in view.contradictions]
+    return "\n".join(lines) + "\n"
+
+
+def cmd_validate(args: argparse.Namespace) -> int:
+    sys.stdout.write(describe_view(_load_view(args)))
+    return EXIT_OK
+
+
+def _add_case_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("case", help="path to a case JSON file")
+    parser.add_argument("--events-csv", help="add normalized group events from a CSV file")
+    parser.add_argument("--as-of", help="review cutoff, for example 2026-12-10T09:45:00+05:00")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="overstay",
+        description="Offline, read-only review of temporary Windows administrator grants.",
+    )
+    parser.add_argument("--version", action="version", version=f"overstay {__version__}")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    validate = commands.add_parser("validate", help="check one case and list visible records")
+    _add_case_arguments(validate)
+    validate.set_defaults(handler=cmd_validate)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        return args.handler(args)
+    except InputError as error:
+        print(f"INPUT_ERROR: {printable(str(error))}", file=sys.stderr)
+        return EXIT_INPUT_ERROR

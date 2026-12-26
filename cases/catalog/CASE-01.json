@@ -1,0 +1,73 @@
+{
+  "schema_version": "0.1",
+  "case_id": "CASE-01",
+  "title": "BRANCH-PC07 — Temporary administrator grant",
+  "focal_host": "BRANCH-PC07",
+  "focal_group_sid": "S-1-5-32-544",
+  "focal_member_sid": "S-1-5-21-3623811015-3361044348-30300820-1128",
+  "as_of": "2026-12-10T09:45:00+05:00",
+  "display_timezone": "+05:00",
+  "aliases": {
+    "S-1-5-21-3623811015-3361044348-30300820-1104": "helpdesk.04",
+    "S-1-5-21-3623811015-3361044348-30300820-1128": "field.tech",
+    "S-1-5-21-3623811015-3361044348-30300820-1109": "helpdesk.09",
+    "S-1-5-21-3623811015-3361044348-30300820-500": "local.admin"
+  },
+  "ticket_export": {
+    "ref": "TX-01",
+    "source": "itsm_change_export",
+    "collected_at": "2026-12-10T08:55:00+05:00",
+    "available_at": "2026-12-10T08:55:00+05:00",
+    "collection_status": "complete",
+    "error_detail": null,
+    "tickets": [
+      {
+        "ticket_id": "CHG-184",
+        "revision_id": "CHG-184-r1",
+        "supersedes_revision_id": null,
+        "status": "approved",
+        "host": "BRANCH-PC07",
+        "actor_sid": "S-1-5-21-3623811015-3361044348-30300820-1104",
+        "member_sid": "S-1-5-21-3623811015-3361044348-30300820-1128",
+        "group_sid": "S-1-5-32-544",
+        "approved_start": "2026-12-10T09:00:00+05:00",
+        "approved_end": "2026-12-10T09:30:00+05:00",
+        "available_at": "2026-12-10T08:55:00+05:00",
+        "effective_at": "2026-12-10T08:55:00+05:00",
+        "reason": "Printer repair on BRANCH-PC07"
+      }
+    ]
+  },
+  "group_events": [
+    {
+      "ref": "E401",
+      "source": "windows_security_evtx_normalized",
+      "host": "BRANCH-PC07",
+      "channel": "Security",
+      "capture_id": "CAP-PC07-20261210",
+      "event_record_id": 174856,
+      "event_id": 4732,
+      "occurred_at": "2026-12-10T09:04:00+05:00",
+      "actor_sid": "S-1-5-21-3623811015-3361044348-30300820-1104",
+      "member_sid": "S-1-5-21-3623811015-3361044348-30300820-1128",
+      "group_sid": "S-1-5-32-544",
+      "member_name_raw": "-",
+      "available_at": "2026-12-10T09:04:05+05:00"
+    },
+    {
+      "ref": "R402",
+      "source": "windows_security_evtx_normalized",
+      "host": "BRANCH-PC07",
+      "channel": "Security",
+      "capture_id": "CAP-PC07-20261210",
+      "event_record_id": 174902,
+      "event_id": 4733,
+      "occurred_at": "2026-12-10T09:26:00+05:00",
+      "actor_sid": "S-1-5-21-3623811015-3361044348-30300820-1104",
+      "member_sid": "S-1-5-21-3623811015-3361044348-30300820-1128",
+      "group_sid": "S-1-5-32-544",
+      "member_name_raw": "-"
+    }
+  ],
+  "snapshots": []
+}

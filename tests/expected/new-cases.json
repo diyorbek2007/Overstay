@@ -1,0 +1,20 @@
+{
+  "description": "Boundary case added during implementation, reported separately.",
+  "policy_version": "lab-policy-1.1",
+  "cases": [
+    {
+      "case_id": "NEW-01",
+      "action": "VERIFY",
+      "reason_code": "CONFLICTING_POST_REMOVAL_OBSERVATION",
+      "required_refs": [
+        "TX-01",
+        "CHG-184-r1",
+        "E401",
+        "R402",
+        "S41"
+      ],
+      "controlling_ref": "S41",
+      "delay_seconds": null
+    }
+  ]
+}
