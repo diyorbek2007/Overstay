@@ -8,10 +8,10 @@ import sys
 from pathlib import Path
 
 from . import __version__, evaluate, report, service, storage
-from .correlate import Evidence, correlate
 from .capacity import commands as capacity_commands
 from .capture.manifest import MANIFEST, capture_text
 from .capture.text import capture_summary, trace
+from .correlate import Evidence, correlate
 from .errors import InputError
 from .experiment import commands as experiment_commands
 from .lifecycle import records as life_records

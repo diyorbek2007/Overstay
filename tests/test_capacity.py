@@ -9,10 +9,9 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-from overstay.capacity import catalog
+from overstay.capacity import catalog, text
 from overstay.capacity import compare as c
 from overstay.capacity import stream as st
-from overstay.capacity import text
 from overstay.capacity.queue import FIFO, PRIORITY, Request, simulate
 from overstay.capacity.settings import DAY, EXERCISE, due, make, shifts
 from overstay.cli import main

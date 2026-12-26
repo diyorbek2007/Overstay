@@ -6,6 +6,7 @@ import io
 import json
 import re
 import shutil
+import sqlite3
 import tempfile
 import unittest
 from datetime import datetime
@@ -185,7 +186,7 @@ class EventXmlTests(CaptureCase):
     def test_an_event_outside_the_stated_period_points_at_the_clock(self):
         for change in ({"collected_at": when("05:40:00")}, {"covers_from": when("10:05:00")},
                        {"covers_until": when("10:20:00")}):
-            folder = self.manifest(self.copy(), lambda d: d["event_exports"][0].update(change))
+            folder = self.manifest(self.copy(), lambda d, change=change: d["event_exports"][0].update(change))
             self.refused(folder, "check the clock")
         folder = self.manifest(
             self.copy(), lambda d: d["event_exports"][0].update(event_ids=[4732]))
@@ -239,9 +240,9 @@ class ScopeTests(CaptureCase):
     def test_a_mistyped_computer_or_group_cannot_drop_a_warning(self):
         """An export of "another" computer would be ignored together with its filter."""
         for name in ("LAB-PC1.lab.example", "LAB-PC01"):
-            self.refused(self.manifest(self.copy("LAB-03"), lambda d: d["event_exports"][0].update(
+            self.refused(self.manifest(self.copy("LAB-03"), lambda d, name=name: d["event_exports"][0].update(
                 computer=name)), r"event_exports\[0\].computer.*not the computer of the case")
-            self.refused(self.manifest(self.copy("LAB-02"), lambda d: d["membership_lists"][1].update(
+            self.refused(self.manifest(self.copy("LAB-02"), lambda d, name=name: d["membership_lists"][1].update(
                 computer=name)), r"membership_lists\[1\].computer.*not the computer of the case")
         self.refused(self.manifest(self.copy("LAB-02"), lambda d: d["membership_lists"][1].update(
             group_sid="S-1-5-32-545")), "not the group of the case")
@@ -382,7 +383,7 @@ class ScopeTests(CaptureCase):
 
     def test_statements_about_coverage_are_required(self):
         for name in ("event_ids", "other_filter", "covers_from", "collected_at", "capture_id"):
-            folder = self.manifest(self.copy(), lambda d: d["event_exports"][0].pop(name))
+            folder = self.manifest(self.copy(), lambda d, name=name: d["event_exports"][0].pop(name))
             self.refused(folder, f"{name}.*required field is missing")
         self.refused(self.manifest(self.copy(), lambda d: d.update(event_exports=[])), "missing")
 
@@ -441,7 +442,7 @@ class MemberListTests(CaptureCase):
 class ManifestTests(CaptureCase):
     def test_files_stay_inside_the_folder(self):
         for name in ("../secret.xml", "/etc/passwd", "a/b.xml", "..", "", "C:\\x.xml", None, 5):
-            folder = self.manifest(self.copy(), lambda d: d.update(approvals=name))
+            folder = self.manifest(self.copy(), lambda d, name=name: d.update(approvals=name))
             self.refused(folder, "plain file name")
         folder = self.copy()
         (folder / "approvals.json").unlink()
@@ -509,7 +510,7 @@ class StorageTests(CaptureCase):
             same = ("recommendation", "reason_code", "supporting_refs", "delay_seconds")
             self.assertEqual([old[k] for k in same], [new[k] for k in same])
             self.assertEqual(db.execute("SELECT count(*) FROM source_files").fetchone()[0], 6)
-            with self.assertRaises(Exception):
+            with self.assertRaisesRegex(sqlite3.IntegrityError, "immutable"):
                 db.execute("DELETE FROM source_files")
 
     def test_a_changed_export_is_different_evidence_even_with_the_same_events(self):

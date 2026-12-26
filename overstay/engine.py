@@ -14,7 +14,7 @@ from .correlate import Evidence, correlate
 from .explain import LIMITATIONS, NEXT_ACTIONS, open_questions, summarize
 from .lifecycle.engine import LifecycleDecision, assess_lifecycle
 from .model import Case
-from .policy import Finding, rule
+from .policy import rule
 from .records import describe_records, group, identity
 from .timeutil import format_delay, format_time
 from .visibility import LifecycleView, View, build_view

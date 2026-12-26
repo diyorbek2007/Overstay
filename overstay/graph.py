@@ -220,7 +220,7 @@ def _admin(view: View, g: _Graph) -> str:
         times = {"at": ticket.available_at, "arrived": ticket.available_at,
                  "valid_from": ticket.approved_start, "valid_until": ticket.approved_end}
 
-        def certain(value, what):
+        def certain(value, what, state=state):
             return state if value else (UNCERTAIN, f"the ticket does not identify the {what}")
 
         g.link(g.account(ticket.actor_sid, ticket.ref, "operator"), node,
@@ -261,7 +261,7 @@ def _admin(view: View, g: _Graph) -> str:
         times = {"at": event.occurred_at, "arrived": event.available_at}
         newest = latest(group, event.member_sid)
 
-        def seen(value, what):
+        def seen(value, what, event=event, newest=newest):
             return g.observed(event.ref, event.occurred_at, newest=newest,
                               doubt="" if value else f"the event does not identify the {what}")
 

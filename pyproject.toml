@@ -24,3 +24,17 @@ packages = [
 
 [tool.setuptools.dynamic]
 version = { attr = "overstay.__version__" }
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+# Rules that find mistakes, and the order of imports. Layout is not checked: the code is laid out by
+# hand, and reformatting all of it would hide real changes in the history.
+select = [
+    "E4", "E7", "E9", "F",  # broken or unused names and imports
+    "B",                    # likely bugs, such as a closure that sees a later loop value
+    "BLE",                  # catching every exception
+    "I",                    # import order
+]

@@ -113,7 +113,7 @@ export function QueueView({ search, returnTo, scroll }: QueueProps) {
       window.scrollTo(0, scroll.page);
     }
     (link ?? heading.current)?.focus();
-  }, [queue.data, returnTo]);
+  }, [queue.data, returnTo, scroll, search]);
 
   const change = (name: string, value: string) => {
     const next = new URLSearchParams(search);

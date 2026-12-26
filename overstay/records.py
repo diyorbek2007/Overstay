@@ -7,7 +7,14 @@ safe to show a reviewer before the recommendation.
 from datetime import datetime
 
 from .model import (
-    ADDED, ADMINISTRATORS_SID, Case, EventSource, GroupEvent, Snapshot, Ticket, same_host,
+    ADDED,
+    ADMINISTRATORS_SID,
+    Case,
+    EventSource,
+    GroupEvent,
+    Snapshot,
+    Ticket,
+    same_host,
 )
 from .timeutil import format_time
 from .visibility import View

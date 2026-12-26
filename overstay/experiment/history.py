@@ -103,7 +103,7 @@ def _collected(seen: Seen) -> dict:
 def _label(case_id: str, kind: str, eligible: datetime, started: datetime | None,
            ended: datetime | None, proofs: list[datetime], horizon: tuple) -> dict:
     """``proofs`` are the arrivals of records that show access after the violation began."""
-    start, end = horizon
+    _, end = horizon
     if started is not None and started >= end:
         started = ended = None
     if ended is not None and ended >= end:
@@ -229,7 +229,7 @@ def change_case(case_id: str, change: Change, trail: ChangeTrail, horizon: tuple
             "account_sid": sid, "link_status": "confirmed", "valid_from": begun,
             "valid_until": None, "available_at": stamp(trail.links[i])})
 
-        def active(moment: datetime) -> bool:
+        def active(moment: datetime, account=account) -> bool:
             return account.ended_at is None or moment < account.ended_at
 
         statuses += [{

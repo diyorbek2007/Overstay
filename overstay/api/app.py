@@ -5,7 +5,6 @@ the service listens on loopback only and refuses requests that a web page on
 another origin could make on the user's behalf.
 """
 
-import json
 import logging
 import re
 from pathlib import Path
@@ -118,7 +117,7 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
     async def guard(request: Request, call_next):
         try:
             response = refusal(request) or await call_next(request)
-        except Exception as error:  # never return a traceback or internal path
+        except Exception as error:  # noqa: BLE001 - never return a traceback or internal path
             log.error("request failed: %s", type(error).__name__)
             response = problem(500, "internal_error", "the request could not be completed")
         for name, value in SECURITY_HEADERS.items():

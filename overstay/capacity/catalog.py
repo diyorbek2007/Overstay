@@ -2,8 +2,8 @@
 
 from functools import lru_cache
 
-from ..experiment.catalog import options as experiment_options
 from ..experiment.catalog import open_experiment
+from ..experiment.catalog import options as experiment_options
 from .compare import LIMITATIONS, ORDERS, RULES, compare
 from .settings import BOUNDS, EXERCISE, Settings, as_dict, make
 from .stream import SOURCES, Stream, from_experiment, tiny

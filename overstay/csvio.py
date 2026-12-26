@@ -40,7 +40,7 @@ def parse_events_csv(text: str) -> list[dict]:
                 raise InputError("wrong number of columns", where)
             if len(rows) >= MAX_EVENTS:
                 raise InputError(f"more than {MAX_EVENTS} events", where)
-            row = _convert(dict(zip(header, values)), where)
+            row = _convert(dict(zip(header, values, strict=True)), where)
             parse_event(row, where)
             rows.append(row)
     except csv.Error:

@@ -32,6 +32,9 @@ def at(day: int, clock: str = "09:00:00") -> str:
     return f"2026-12-{day:02d}T{clock}+05:00"
 
 
+NOON = at(12, "12:00:00")
+
+
 def decide(data: dict, as_of: str | None = None):
     return assess(parse_case(data), parse_timestamp(as_of, "t") if as_of else None)
 
@@ -191,7 +194,7 @@ class DepartureTests(unittest.TestCase):
             with self.subTest(change):
                 self.assertEqual(answer(changed)[1], reason)
 
-    def revoked(self, arrival=at(12, "12:00:00"), **changes) -> dict:
+    def revoked(self, arrival=NOON, **changes) -> dict:
         """DEP-03 with its exception revoked. The account was last seen enabled at 08:00."""
         data = document("DEP-03")
         exceptions = data["exception_export"]["exceptions"]
@@ -481,7 +484,7 @@ class SurfaceTests(unittest.TestCase):
                     for surface in surfaces:
                         self.assertNotIn(ref, surface, f"{name} at {cutoff}")
             # Between two steps nothing changes, so stepping shows every answer there is.
-            for start, end, reason in zip(steps, steps[1:], answers):
+            for start, end, reason in zip(steps, steps[1:], answers, strict=False):
                 first, last = (parse_timestamp(x, "t") for x in (start, end))
                 middle = first + (last - first) / 2
                 self.assertEqual(assess(case, middle).reason_code, reason, f"{name} {start}")
@@ -497,7 +500,7 @@ class SurfaceTests(unittest.TestCase):
     def test_reviews_cite_visible_lifecycle_records(self):
         body = {"request_id": "life-0001", "action": "ESCALATE", "rationale": "Still enabled.",
                 "cited_refs": ["ST-2"], "evidence_version": 1, "as_of": at(12)}
-        saved, created = service.add_review(self.db, "DEP-02", json.dumps(body))
+        _, created = service.add_review(self.db, "DEP-02", json.dumps(body))
         self.assertTrue(created)
         self.assertIn("Still enabled", service.export_report(self.db, "DEP-02", "markdown"))
         with self.assertRaises(InputError):
