@@ -636,6 +636,174 @@ pre {
   white-space: pre-wrap;
 }
 
+.panel + .panel {
+  margin-top: 1rem;
+}
+
+.panel-stack .panel + .panel,
+.columns .panel + .panel {
+  margin-top: 0;
+}
+
+.panel + .actions {
+  margin-top: 1rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+  font-size: 0.85rem;
+}
+
+.legend svg {
+  margin-right: 0.4rem;
+  vertical-align: middle;
+}
+
+/* The diagram scrolls inside its own box, never the page. */
+.diagram {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.diagram text {
+  fill: var(--text);
+  font-size: 13px;
+}
+
+.diagram .kind,
+.diagram .heading {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.diagram .heading {
+  font-weight: 700;
+}
+
+.diagram .divider {
+  stroke: var(--border);
+}
+
+.node rect {
+  fill: var(--surface);
+  stroke: var(--control-border);
+}
+
+.node.unknown rect {
+  stroke-dasharray: 4 3;
+}
+
+.node.focal rect,
+.node.lit rect {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.edge-observed {
+  stroke: var(--accent);
+  stroke-width: 2.25;
+}
+
+.edge-approved {
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-dasharray: 12 4;
+}
+
+.edge-expected {
+  stroke-dasharray: 2 4;
+  stroke-width: 2;
+}
+
+.edge-inferred {
+  stroke: var(--warn);
+  stroke-width: 2;
+  stroke-dasharray: 7 4 2 4;
+}
+
+.edge.lit {
+  stroke-width: 4.5;
+}
+
+.arrow-observed {
+  fill: var(--accent);
+}
+
+.arrow-approved {
+  fill: var(--text);
+}
+
+.arrow-recorded,
+.arrow-expected {
+  fill: var(--muted);
+}
+
+.arrow-inferred {
+  fill: var(--warn);
+}
+
+.badge {
+  cursor: pointer;
+}
+
+.badge .hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+}
+
+.badge rect {
+  fill: var(--surface);
+  stroke: var(--control-border);
+}
+
+.badge.doubt rect {
+  stroke: var(--warn);
+  stroke-width: 2;
+}
+
+.badge:hover rect {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.badge.lit rect {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.badge.lit text {
+  fill: var(--accent-text);
+  font-weight: 700;
+}
+
+.links .chips a {
+  white-space: nowrap;
+}
+
+.links tr[aria-current] {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+button.chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
 @media (max-width: 58rem) {
   .columns,
   .columns.even {

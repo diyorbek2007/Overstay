@@ -15,6 +15,7 @@ from pathlib import Path
 from overstay import report
 from overstay.engine import assess
 from overstay.loader import MAX_BYTES, load_case_file
+from overstay.visibility import build_view
 
 from . import support as s
 
@@ -66,7 +67,8 @@ class OperationTests(ApiCase):
         for number in range(1, 21):
             self.assertEqual(self.load(number).status_code, 201)
             case_id = f"CASE-{number:02d}"
-            expected = assess(load_case_file(s.CATALOG / f"{case_id}.json"))
+            case = load_case_file(s.CATALOG / f"{case_id}.json")
+            expected = assess(case)
             with self.subTest(case_id):
                 got = self.client.post(f"/api/cases/{case_id}/evaluations", headers=HEADERS,
                                        content=b"{}")
@@ -74,7 +76,7 @@ class OperationTests(ApiCase):
                 self.assertEqual(got.json()["decision"], expected.to_dict())
                 for name in report.FORMATS:
                     exported = self.client.get(f"/api/cases/{case_id}/report?format={name}")
-                    self.assertEqual(exported.text, report.render(expected, name), name)
+                    self.assertEqual(exported.text, report.render(build_view(case), name), name)
 
     def load_lifecycle(self):
         folder = s.CATALOG.parent / "lifecycle"
@@ -86,7 +88,8 @@ class OperationTests(ApiCase):
 
     def test_cli_and_api_agree_on_lifecycle_cases(self):
         for path in self.load_lifecycle():
-            expected = assess(load_case_file(path))
+            case = load_case_file(path)
+            expected = assess(case)
             with self.subTest(path.stem):
                 got = self.client.post(f"/api/cases/{path.stem}/evaluations", headers=HEADERS,
                                        content=b"{}").json()["decision"]
@@ -94,7 +97,7 @@ class OperationTests(ApiCase):
                 self.assertEqual(got["policy_version"], "lifecycle-policy-1.0")
                 for name in report.FORMATS:
                     exported = self.client.get(f"/api/cases/{path.stem}/report?format={name}")
-                    self.assertEqual(exported.text, report.render(expected, name), name)
+                    self.assertEqual(exported.text, report.render(build_view(case), name), name)
 
     def test_queue_and_evidence_carry_no_judgment(self):
         for number in range(1, 21):
@@ -108,6 +111,22 @@ class OperationTests(ApiCase):
             for word in ("ESCALATE", "VERIFY", "WATCH", "CLOSE", "reason_code", "recommendation",
                          "delay", "summary"):
                 self.assertNotIn(word, page)
+
+    def test_relationships_follow_the_cutoff_in_every_format(self):
+        self.load(2)
+        early = "2026-12-10T09:20:00%2B05:00"
+        now = self.client.get("/api/cases/CASE-02/relationships").json()
+        then = self.client.get(f"/api/cases/CASE-02/relationships?as_of={early}").json()
+        refs = [{ref for k in data["links"] for ref in k["refs"]} for data in (now, then)]
+        self.assertEqual(refs[0] - refs[1], {"S28"})
+        case = build_view(load_case_file(s.CATALOG / "CASE-02.json"))
+        for name in report.GRAPH_FORMATS:
+            sent = self.client.get(f"/api/cases/CASE-02/relationships?format={name}")
+            self.assertEqual(sent.text, report.render_relationships(case, name))
+            self.assertIn("CASE-02-relationships", sent.headers["content-disposition"])
+        self.assertEqual(
+            self.client.get("/api/cases/CASE-02/relationships?format=html").status_code, 422)
+        self.assertEqual(self.client.get("/api/cases/NONE/relationships").status_code, 404)
 
     def test_history_and_report_with_analyst_judgment(self):
         self.load(1)

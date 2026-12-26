@@ -15,6 +15,7 @@ from . import records as admin_records
 from . import report
 from .engine import assess_view
 from .errors import InputError
+from .graph import relationships
 from .lifecycle import records as lifecycle_records
 from .lifecycle.model import LifecycleCase
 from .loader import Fields, check_ref, parse_case, parse_json
@@ -22,7 +23,7 @@ from .model import ADMIN_GRANT, Case
 from .policy import CLOSE, ESCALATE, VERIFY, WATCH
 from .storage import transaction
 from .timeutil import format_time, parse_timestamp
-from .visibility import LifecycleView, View, build_view
+from .visibility import AnyView, build_view
 
 ACTIONS = (CLOSE, WATCH, VERIFY, ESCALATE)
 MAX_RATIONALE = 2000
@@ -40,7 +41,6 @@ class Conflict(Exception):
 
 
 AnyCase = Case | LifecycleCase
-AnyView = View | LifecycleView
 
 
 def _describer(case: AnyCase):
@@ -391,11 +391,27 @@ def export_report(
     if output_format not in report.FORMATS:
         raise InputError(f"format must be one of: {', '.join(report.FORMATS)}", "format")
     evidence = load_evidence(db, case_id, version)
-    decision = assess_view(build_view(evidence.case, as_of))
-    if output_format == "markdown":
-        reviews = list_reviews(db, case_id, as_of or evidence.case.as_of)
-        return report.to_markdown(decision, reviews)
-    return report.render(decision, output_format)
+    reviews = (list_reviews(db, case_id, as_of or evidence.case.as_of)
+               if output_format == "markdown" else None)
+    return report.render(build_view(evidence.case, as_of), output_format, reviews)
+
+
+def case_relationships(
+    db: sqlite3.Connection, case_id: str, as_of: datetime | None = None,
+    version: int | None = None,
+) -> dict:
+    """Who and what the visible records connect, without any judgment about it."""
+    return relationships(build_view(load_evidence(db, case_id, version).case, as_of))
+
+
+def export_relationships(
+    db: sqlite3.Connection, case_id: str, output_format: str, as_of: datetime | None = None,
+    version: int | None = None,
+) -> str:
+    if output_format not in report.GRAPH_FORMATS:
+        raise InputError(f"format must be one of: {', '.join(report.GRAPH_FORMATS)}", "format")
+    view = build_view(load_evidence(db, case_id, version).case, as_of)
+    return report.render_relationships(view, output_format)
 
 
 def parse_as_of(value: str | None) -> datetime | None:

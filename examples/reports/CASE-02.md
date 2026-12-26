@@ -70,6 +70,27 @@ Time past approved end: 12m 00s
 - members: `local.admin (S-1-5-21-3623811015-3361044348-30300820-500), field.tech (S-1-5-21-3623811015-3361044348-30300820-1128)`
 - source: `powershell_get_localgroupmember`
 
+## Relationships
+
+| From | Relationship | To | Basis | How current | Time | Records |
+| --- | --- | --- | --- | --- | --- | --- |
+| helpdesk.04 (S-1-5-21-3623811015-3361044348-30300820-1104) | performed | Event 4732 (E401) | observed | earlier: a later record about the same link is S28 | 2026-12-10T09:04:00+05:00 | E401 |
+| field.tech (S-1-5-21-3623811015-3361044348-30300820-1128) | was the member in | Event 4732 (E401) | observed | earlier: a later record about the same link is S28 | 2026-12-10T09:04:00+05:00 | E401 |
+| Event 4732 (E401) | added the member to | local Administrators on BRANCH-PC07 (BRANCH-PC07 · S-1-5-32-544) | observed | earlier: a later record about the same link is S28 | 2026-12-10T09:04:00+05:00 | E401 |
+| field.tech (S-1-5-21-3623811015-3361044348-30300820-1128) | is listed in | Membership snapshot (S28) | observed | latest: 3m 00s before the review time | 2026-12-10T09:42:00+05:00 | S28 |
+| local.admin (S-1-5-21-3623811015-3361044348-30300820-500) | is listed in | Membership snapshot (S28) | observed | latest: 3m 00s before the review time | 2026-12-10T09:42:00+05:00 | S28 |
+| Membership snapshot (S28) | lists direct members of | local Administrators on BRANCH-PC07 (BRANCH-PC07 · S-1-5-32-544) | observed | latest: 3m 00s before the review time | 2026-12-10T09:42:00+05:00 | S28 |
+| helpdesk.04 (S-1-5-21-3623811015-3361044348-30300820-1104) | is named as operator in | Ticket CHG-184 (CHG-184-r1) | approved | ended: 15m 00s before the review time | 2026-12-10T09:00:00+05:00 to 2026-12-10T09:30:00+05:00 | CHG-184-r1 |
+| field.tech (S-1-5-21-3623811015-3361044348-30300820-1128) | is named as member in | Ticket CHG-184 (CHG-184-r1) | approved | ended: 15m 00s before the review time | 2026-12-10T09:00:00+05:00 to 2026-12-10T09:30:00+05:00 | CHG-184-r1 |
+| Ticket CHG-184 (CHG-184-r1) | approves temporary membership of | local Administrators on BRANCH-PC07 (BRANCH-PC07 · S-1-5-32-544) | approved | ended: 15m 00s before the review time | 2026-12-10T09:00:00+05:00 to 2026-12-10T09:30:00+05:00 | CHG-184-r1 |
+| local Administrators on BRANCH-PC07 (BRANCH-PC07 · S-1-5-32-544) | is a local group on | BRANCH-PC07 | recorded | within its dates: stated by each record | 2026-12-10T09:42:00+05:00 | CHG-184-r1, E401, S28 |
+| field.tech (S-1-5-21-3623811015-3361044348-30300820-1128) | has an inferred path through local Administrators on BRANCH-PC07 to | BRANCH-PC07 | inferred | latest: 3m 00s before the review time | 2026-12-10T09:42:00+05:00 | S28 |
+
+- Joins separate records. It does not prove effective permission or use.
+- Each link repeats what one record says at one time. The space between records is unknown.
+- No path here proves effective permission, a current sign-in token or that access was used.
+- Nested groups, other systems and records that had not arrived are not shown.
+
 ## Open questions
 
 - Ticket export TX-01 was collected at 08:55. Was an extension approved after that?

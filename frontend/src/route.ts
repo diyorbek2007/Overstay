@@ -4,16 +4,18 @@ import { useEffect, useState } from "react";
 export type Route =
   | { view: "queue"; search: URLSearchParams }
   | { view: "case"; caseId: string; search: URLSearchParams }
+  | { view: "relationships"; caseId: string; search: URLSearchParams }
   | { view: "compare"; search: URLSearchParams };
 
 export function parseRoute(hash: string): Route {
   const [path = "", query = ""] = hash.replace(/^#/, "").split("?");
   const search = new URLSearchParams(query);
   if (path === "/compare") return { view: "compare", search };
-  const match = /^\/cases\/([^/]+)$/.exec(path);
+  const match = /^\/cases\/([^/]+)(\/relationships)?$/.exec(path);
   if (match) {
     try {
-      return { view: "case", caseId: decodeURIComponent(match[1]!), search };
+      const view = match[2] ? "relationships" : "case";
+      return { view, caseId: decodeURIComponent(match[1]!), search };
     } catch {
       return { view: "queue", search };
     }
@@ -26,10 +28,19 @@ export function queueHref(search: URLSearchParams): string {
   return text ? `#/?${text}` : "#/";
 }
 
-export function caseHref(caseId: string, asOf?: string | null): string {
-  const query = asOf ? `?${new URLSearchParams({ as_of: asOf })}` : "";
-  return `#/cases/${encodeURIComponent(caseId)}${query}`;
+function withQuery(path: string, values: Record<string, string | null | undefined>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(values)) if (value) search.set(key, value);
+  const text = search.toString();
+  return text ? `${path}?${text}` : path;
 }
+
+/** A case at a cutoff. `record` asks the page to move to that record. */
+export const caseHref = (caseId: string, asOf?: string | null, record?: string) =>
+  withQuery(`#/cases/${encodeURIComponent(caseId)}`, { as_of: asOf, record });
+
+export const relationshipsHref = (caseId: string, asOf?: string | null, link?: string | null) =>
+  withQuery(`#/cases/${encodeURIComponent(caseId)}/relationships`, { as_of: asOf, link });
 
 export function compareHref(a: string | null, b: string | null, asOf?: string | null): string {
   const search = new URLSearchParams();
@@ -37,6 +48,12 @@ export function compareHref(a: string | null, b: string | null, asOf?: string | 
   if (b) search.set("b", b);
   if (asOf) search.set("as_of", asOf);
   return `#/compare?${search}`;
+}
+
+/** Change the address without adding a step to the browser's history. */
+export function replaceHash(hash: string) {
+  window.history.replaceState(null, "", hash);
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
 
 export function useHash(): string {

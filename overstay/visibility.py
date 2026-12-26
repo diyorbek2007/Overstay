@@ -115,8 +115,8 @@ def _visible_tickets(export: TicketExport, as_of: datetime) -> tuple[Ticket, ...
 
 
 def build_view(
-    case: "Case | life.LifecycleCase", as_of: datetime | None = None
-) -> "View | LifecycleView":
+    case: Case | life.LifecycleCase, as_of: datetime | None = None
+) -> "AnyView":
     """Keep only evidence that had both happened and arrived by ``as_of``."""
     as_of = case.as_of if as_of is None else as_of
     if isinstance(case, life.LifecycleCase):
@@ -177,6 +177,9 @@ class LifecycleView:
         if identifier is None:
             return "an unknown account"
         return self.names.get(identifier, identifier)
+
+
+AnyView = View | LifecycleView
 
 
 def _content(record: Any) -> tuple:

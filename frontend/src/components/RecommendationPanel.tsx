@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
+import { download } from "../download";
 import { printable, when } from "../format";
 import type { CaseEvidence, Check, Decision, Review } from "../types";
 import { recordId } from "./EvidenceList";
@@ -54,15 +55,6 @@ function Checks({ checks }: { checks: Check[] }) {
       </ul>
     </>
   );
-}
-
-function download(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: "text/markdown;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function RecommendationPanel({ data, decision, onReveal, reviews, earlier }: Props) {

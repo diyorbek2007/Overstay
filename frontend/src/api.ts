@@ -1,4 +1,11 @@
-import type { CaseEvidence, Evaluation, QueueCase, Review, ReviewRequest } from "./types";
+import type {
+  CaseEvidence,
+  Evaluation,
+  QueueCase,
+  Relationships,
+  Review,
+  ReviewRequest,
+} from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -90,6 +97,14 @@ export const api = {
 
   evaluate: (id: string, asOf: string, version: number) =>
     json<Evaluation>(`${casePath(id)}/evaluations${query({ as_of: asOf, version })}`, post({})),
+
+  relationships: (id: string, asOf: string | null, signal?: AbortSignal) =>
+    json<Relationships>(`${casePath(id)}/relationships${query({ as_of: asOf })}`, undefined, signal),
+
+  relationshipsReport: (id: string, asOf: string) =>
+    send(`${casePath(id)}/relationships${query({ format: "markdown", as_of: asOf })}`).then((r) =>
+      r.text(),
+    ),
 
   report: (id: string, asOf: string, version: number) =>
     send(`${casePath(id)}/report${query({ format: "markdown", as_of: asOf, version })}`).then((r) =>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { draftKey, useDraft } from "../drafts";
 import { clock, day, printable, when, zoneLabel } from "../format";
-import { caseHref, compareHref } from "../route";
+import { caseHref, compareHref, relationshipsHref } from "../route";
 import { CASE_TYPES } from "../subject";
 import type { CaseEvidence, Decision } from "../types";
 import { useResource } from "../useResource";
@@ -10,7 +10,7 @@ import { ApprovalPanel } from "./ApprovalPanel";
 import { ChangePanel } from "./ChangePanel";
 import { EvidenceList } from "./EvidenceList";
 import { Identity } from "./Identity";
-import { RecommendationPanel, type Earlier } from "./RecommendationPanel";
+import { RecommendationPanel, showRecord, type Earlier } from "./RecommendationPanel";
 import { ReplayBar } from "./ReplayBar";
 import { ReviewPanel } from "./ReviewPanel";
 import { Failure, Loading } from "./Status";
@@ -18,6 +18,8 @@ import { Failure, Loading } from "./Status";
 interface Props {
   caseId: string;
   asOf: string | null;
+  /** Move to this record once it is on the page. */
+  record?: string | null;
   backHref: string;
 }
 
@@ -26,7 +28,7 @@ interface Viewed {
   refs: Set<string>;
 }
 
-export function CaseView({ caseId, asOf, backHref }: Props) {
+export function CaseView({ caseId, asOf, record, backHref }: Props) {
   const evidence = useResource(`${caseId}@${asOf ?? ""}`, (signal) =>
     api.evidence(caseId, asOf, signal),
   );
@@ -53,6 +55,11 @@ export function CaseView({ caseId, asOf, backHref }: Props) {
     window.scrollTo?.(0, 0);
   }, []);
 
+  const ready = data !== undefined;
+  useEffect(() => {
+    if (ready && record) showRecord(record);
+  }, [ready, record]);
+
   const go = (target: string | null) => {
     window.location.hash = caseHref(caseId, target);
   };
@@ -64,6 +71,7 @@ export function CaseView({ caseId, asOf, backHref }: Props) {
         <a href={backHref}>
           <span aria-hidden="true">← </span>Back to queue
         </a>
+        <a href={relationshipsHref(caseId, cutoff)}>Relationships at this time</a>
         <a href={compareHref(caseId, null, cutoff)}>Compare with another timeline</a>
       </p>
       <h1 id="case-heading" ref={heading} tabIndex={-1}>

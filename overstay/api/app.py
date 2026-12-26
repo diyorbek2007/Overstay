@@ -175,6 +175,18 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
         review, created = service.add_review(connection, case_id, body)
         return JSONResponse(review, status_code=201 if created else 200)
 
+    @app.get("/api/cases/{case_id}/relationships")
+    def relationships(connection: Database, case_id: str, format: str | None = None,
+                      as_of: str | None = None, version: int | None = None):
+        moment = service.parse_as_of(as_of)
+        if format is None:
+            return service.case_relationships(connection, case_id, moment, version)
+        text = service.export_relationships(connection, case_id, format, moment, version)
+        media_type, extension = REPORT_TYPES[format]
+        name = f"{case_id}-relationships.{extension}"
+        return Response(text.encode("utf-8"), media_type=media_type,
+                        headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
     @app.get("/api/cases/{case_id}/report")
     def export(connection: Database, case_id: str, format: str = "markdown",
                as_of: str | None = None, version: int | None = None):

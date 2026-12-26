@@ -9,10 +9,13 @@ import json
 import re
 import unicodedata
 
-from .engine import AnyDecision
+from .engine import AnyDecision, assess_view
+from .graph import INFERRED, relationships
 from .lifecycle.engine import LifecycleDecision
+from .visibility import AnyView
 
 FORMATS = ("text", "json", "markdown", "html")
+GRAPH_FORMATS = ("text", "json", "markdown")
 
 
 def printable(text: str) -> str:
@@ -25,7 +28,11 @@ _DELAY = ("Time past approved end", "Time past the limit")
 
 
 def to_json(decision: AnyDecision) -> str:
-    text = json.dumps(decision.to_dict(), indent=2, ensure_ascii=False)
+    return _json(decision.to_dict())
+
+
+def _json(data: dict) -> str:
+    text = json.dumps(data, indent=2, ensure_ascii=False)
     # Control characters can only occur inside JSON strings, where \uXXXX is equivalent.
     return "".join(
         json.dumps(char)[1:-1]
@@ -218,7 +225,78 @@ def md_code(value: object) -> str:
     return f"{fence}{pad}{text}{pad}{fence}"
 
 
-def to_markdown(decision: AnyDecision, reviews: list[dict] | None = None) -> str:
+STATE_NAMES = {
+    "latest": "latest", "earlier": "earlier", "old": "over 24 hours old",
+    "within_dates": "within its dates", "not_started": "not started", "ended": "ended",
+    "uncertain": "uncertain", "conflicting": "conflicting", "not_approved": "not approved",
+}
+
+
+def _node_name(node: dict) -> str:
+    """The label with its full identifier, so equal display names stay apart."""
+    name, identifier = node["label"], node["ref"] or node["identifier"]
+    return name if identifier == name else f"{name} ({identifier})"
+
+
+def _link_time(link: dict) -> str:
+    """The period a link covers, or the moment it was observed."""
+    if link["valid_from"]:
+        end = f" to {link['valid_until']}" if link["valid_until"] else ", no end recorded"
+        return link["valid_from"] + end
+    return link["at"] or "case scope"
+
+
+def relationship_rows(graph: dict) -> list[tuple[str, ...]]:
+    """From, relationship, to, basis, how current, time, records: one row per link."""
+    nodes = {node["id"]: node for node in graph["nodes"]}
+    return [(
+        _node_name(nodes[k["source"]]), k["meaning"], _node_name(nodes[k["target"]]), k["basis"],
+        f"{STATE_NAMES[k['state']]}: {k['note']}", _link_time(k),
+        ", ".join(k["refs"]) or "case scope",
+    ) for k in graph["links"]]
+
+
+_RELATIONSHIP_HEADINGS = ("From", "Relationship", "To", "Basis", "How current", "Time", "Records")
+
+
+def _relationship_notes(graph: dict) -> list[str]:
+    apart = [_node_name(n) for n in graph["nodes"] if n["distance"] is None]
+    notes = [f"Not connected to the subject of this case: {', '.join(apart)}."] if apart else []
+    omitted = graph["omitted"]
+    if omitted["nodes"] or omitted["links"]:
+        notes.append(f"Too large to list in full: {omitted['nodes']} items and "
+                     f"{omitted['links']} relationships are left out.")
+    notes += sorted({k["limit"] for k in graph["links"] if k["basis"] == INFERRED})
+    return notes + graph["limitations"]
+
+
+def _relationships_markdown(graph: dict) -> list[str]:
+    lines = [f"| {' | '.join(_RELATIONSHIP_HEADINGS)} |",
+             "| --- " * len(_RELATIONSHIP_HEADINGS) + "|"]
+    lines += [f"| {' | '.join(md(cell) for cell in row)} |" for row in relationship_rows(graph)]
+    return lines + ["", *(f"- {md(note)}" for note in _relationship_notes(graph)), ""]
+
+
+def render_relationships(view: AnyView, output_format: str) -> str:
+    """The relationships on their own. No recommendation is computed or included."""
+    graph = relationships(view)
+    if output_format == "json":
+        return _json(graph)
+    if output_format == "markdown":
+        return "\n".join([
+            f"# {md(graph['case_id'])} · Relationships", "",
+            f"Review cutoff: {md(graph['as_of'])}. Synthetic lab case. No recommendation is "
+            "included.", "", *_relationships_markdown(graph)]).rstrip() + "\n"
+    lines = [f"{graph['case_id']} — relationships as of {graph['as_of']}", ""]
+    for start, meaning, end, basis, current, moment, refs in relationship_rows(graph):
+        lines += [f"[{basis}] {start}", f"    {meaning} -> {end}",
+                  f"    {current}; {moment}; records: {refs}"]
+    lines += ["", *(f"Note: {note}" for note in _relationship_notes(graph))]
+    return "\n".join(printable(line) for line in lines) + "\n"
+
+
+def to_markdown(decision: AnyDecision, reviews: list[dict] | None = None,
+                graph: dict | None = None) -> str:
     lifecycle = isinstance(decision, LifecycleDecision)
     lines = [
         f"# {md(decision.case_id)} · {md(decision.title)}",
@@ -269,6 +347,8 @@ def to_markdown(decision: AnyDecision, reviews: list[dict] | None = None) -> str
                      + (" (assumed immediate)" if record["arrival_assumed"] else ""))
         lines += [f"- {label}: {md_code(value)}" for label, value in _record_facts(record)]
         lines.append("")
+    if graph:
+        lines += ["## Relationships", "", *_relationships_markdown(graph)]
     if decision.exclusions:
         lines += ["## Records not used", ""]
         lines += [f"- {md(x['ref'])}: {md(x['reason'])}" for x in decision.exclusions]
@@ -322,7 +402,15 @@ def _list(items: list[str]) -> str:
     return "<ul>" + "".join(f"<li>{h(item)}</li>" for item in items) + "</ul>"
 
 
-def to_html(decision: AnyDecision) -> str:
+def _relationships_html(graph: dict) -> str:
+    head = "".join(f'<th scope="col">{name}</th>' for name in _RELATIONSHIP_HEADINGS)
+    body = "".join("<tr>" + "".join(f"<td>{h(cell)}</td>" for cell in row) + "</tr>"
+                   for row in relationship_rows(graph))
+    return (f"<h2>Relationships</h2>\n<table>\n<thead><tr>{head}</tr></thead>\n"
+            f"<tbody>{body}</tbody>\n</table>\n{_list(_relationship_notes(graph))}\n\n")
+
+
+def to_html(decision: AnyDecision, graph: dict | None = None) -> str:
     """A self-contained page: evidence first, recommendation behind a disclosure."""
     lifecycle = isinstance(decision, LifecycleDecision)
     about = "\n".join(f"{h(label)} <code>{h(value)}</code>." for label, value in _case_facts(decision))
@@ -383,7 +471,7 @@ recommendation.</p>
 <tbody>{records}</tbody>
 </table>
 
-<h2>Program recommendation</h2>
+{_relationships_html(graph) if graph else ""}<h2>Program recommendation</h2>
 <details>
 <summary>Show the recommendation and its reasons</summary>
 <h3>{h(decision.recommendation)} · <code>{h(decision.reason_code)}</code></h3>
@@ -407,6 +495,13 @@ Controlling record: {h(decision.controlling_evidence_ref or 'none')}.</p>
 """
 
 
-def render(decision: AnyDecision, output_format: str) -> str:
-    renderers = {"text": to_text, "json": to_json, "markdown": to_markdown, "html": to_html}
-    return renderers[output_format](decision)
+def render(view: AnyView, output_format: str, reviews: list[dict] | None = None) -> str:
+    """One report. The recommendation and the relationships come from the same view."""
+    decision = assess_view(view)
+    if output_format == "text":
+        return to_text(decision)
+    if output_format == "json":
+        return to_json(decision)
+    if output_format == "markdown":
+        return to_markdown(decision, reviews, relationships(view))
+    return to_html(decision, relationships(view))

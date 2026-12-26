@@ -170,14 +170,14 @@ def connect(path: str | Path) -> Iterator[sqlite3.Connection]:
         yield connection
 
 
-def _validate_source(path: Path) -> None:
+def _validate_source(path: Path, *, newer_is_fine: bool = False) -> None:
     if not path.is_file():
         raise StorageError("the source file does not exist")
     try:
         with contextlib.closing(sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)) as c:
             if _pragma(c, "application_id") != APPLICATION_ID:
                 raise StorageError("the source is not an Overstay database")
-            if _pragma(c, "user_version") > len(MIGRATIONS):
+            if _pragma(c, "user_version") > len(MIGRATIONS) and not newer_is_fine:
                 raise StorageError("the source was written by a newer version of Overstay")
             if c.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                 raise StorageError("the source failed its integrity check")
@@ -217,6 +217,8 @@ def restore(source: str | Path, database: str | Path, *, force: bool = False) ->
             raise StorageError("the database already exists (use --force to replace it)")
         if os.path.samefile(source, database):
             raise StorageError("the source and the database are the same file")
-        _validate_source(database)  # never replace a file that is not ours
+        # Never replace a file that is not ours. One written by a newer version is ours:
+        # replacing it with an older backup is how a rollback works.
+        _validate_source(database, newer_is_fine=True)
     _copy(source, database)
     initialize(database)

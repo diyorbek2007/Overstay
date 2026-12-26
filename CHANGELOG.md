@@ -2,13 +2,17 @@
 
 All versions are local, unpublished candidates.
 
-## Unreleased
+## 0.3.0
 
+- Relationship view: a diagram and an equivalent table for one case at one review time, the
+  `relationships` command, an API operation and a Markdown export. Reports in Markdown and HTML
+  list the same relationships.
 - Departure, transfer and contract-end cases with their own policy, `lifecycle-policy-1.0`.
   The administrator policy and its answers are unchanged.
 - 17 synthetic lifecycle cases with designed answers.
 - Database schema 3 records the case type. Existing databases upgrade when the
   service or a `db` command starts.
+- `db restore --force` can replace a database written by a newer version, so a rollback works.
 
 ## 0.2.0
 

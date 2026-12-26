@@ -217,6 +217,68 @@ export type CaseEvidence = CaseHeader & {
   contradictions: string[][];
 };
 
+export type NodeKind =
+  | "person"
+  | "account"
+  | "role"
+  | "approval"
+  | "observation"
+  | "group"
+  | "resource"
+  | "workstation";
+export type Basis = "observed" | "approved" | "recorded" | "expected" | "inferred";
+export type LinkState =
+  | "latest"
+  | "earlier"
+  | "old"
+  | "within_dates"
+  | "not_started"
+  | "ended"
+  | "uncertain"
+  | "conflicting"
+  | "not_approved";
+
+export interface GraphNode {
+  id: string;
+  kind: NodeKind;
+  label: string;
+  identifier: string;
+  ref: string | null;
+  detail: string;
+  focal: boolean;
+  /** Steps from the subject of the case, or null when nothing connects them. */
+  distance: number | null;
+}
+
+export interface GraphLink {
+  id: string;
+  source: string;
+  target: string;
+  meaning: string;
+  basis: Basis;
+  state: LinkState;
+  note: string;
+  refs: string[];
+  at: string | null;
+  arrived_at: string | null;
+  valid_from: string | null;
+  valid_until: string | null;
+  limit: string | null;
+}
+
+export interface Relationships {
+  case_id: string;
+  title: string;
+  as_of: string;
+  default_as_of: string;
+  display_timezone: string;
+  focal: string;
+  nodes: GraphNode[];
+  links: GraphLink[];
+  omitted: { nodes: number; links: number };
+  limitations: string[];
+}
+
 export interface Review {
   review_id: number;
   case_id: string;

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { CaseView } from "./components/CaseView";
 import { CompareView } from "./components/CompareView";
 import { QueueView } from "./components/QueueView";
+import { RelationshipsView } from "./components/RelationshipsView";
 import { parseRoute, queueHref, useHash } from "./route";
 
 export function App() {
@@ -11,10 +12,14 @@ export function App() {
   const queue = useRef(new URLSearchParams());
   const opened = useRef<string | null>(null);
   if (route.view === "queue") queue.current = route.search;
-  else if (route.view === "case") opened.current = route.caseId;
+  else if (route.view !== "compare") opened.current = route.caseId;
 
-  const title =
-    route.view === "case" ? route.caseId : route.view === "compare" ? "Compare" : "Queue";
+  const title = {
+    queue: () => "Queue",
+    compare: () => "Compare",
+    case: () => opened.current,
+    relationships: () => `${opened.current} relationships`,
+  }[route.view]();
   useEffect(() => {
     document.title = `${title} · Overstay`;
   }, [title]);
@@ -36,6 +41,15 @@ export function App() {
             key={route.caseId}
             caseId={route.caseId}
             asOf={route.search.get("as_of")}
+            record={route.search.get("record")}
+            backHref={queueHref(queue.current)}
+          />
+        ) : route.view === "relationships" ? (
+          <RelationshipsView
+            key={route.caseId}
+            caseId={route.caseId}
+            asOf={route.search.get("as_of")}
+            selected={route.search.get("link")}
             backHref={queueHref(queue.current)}
           />
         ) : route.view === "compare" ? (

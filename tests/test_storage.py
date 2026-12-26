@@ -230,6 +230,18 @@ class MigrationAndRecoveryTests(DatabaseCase):
             self.assertEqual(len(service.list_reviews(db, "CASE-01")), 1)
         self.assertEqual(list(self.folder.glob("*.partial")), [])
 
+    def test_an_older_backup_replaces_a_newer_database(self):
+        """The rollback path: the newer file is refused everywhere except as the target."""
+        service.import_case(self.db, case_text())
+        copy = self.folder / "before.db"
+        storage.backup(self.path, copy)
+        self.db.execute("PRAGMA user_version = 99")
+        with self.assertRaisesRegex(storage.StorageError, "newer version"):
+            storage.restore(self.path, self.folder / "other.db")
+        storage.restore(copy, self.path, force=True)
+        with storage.connect(self.path) as db:
+            self.assertEqual(len(service.list_cases(db)), 1)
+
     def test_restore_rejects_a_bad_source_and_keeps_the_target(self):
         junk = self.folder / "junk.db"
         junk.write_text("junk" * 100)

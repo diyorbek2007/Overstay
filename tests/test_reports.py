@@ -15,6 +15,7 @@ from overstay.cli import main
 from overstay.engine import assess
 from overstay.evaluate import evaluate
 from overstay.loader import load_case_file, parse_case
+from overstay.visibility import build_view
 
 from . import support as s
 
@@ -58,18 +59,25 @@ def parse_html(text: str) -> Tags:
 
 class HostileTextTests(unittest.TestCase):
     def setUp(self):
-        self.decision = assess(parse_case(hostile_case()))
+        case = parse_case(hostile_case())
+        self.decision, self.view = assess(case), build_view(case)
+
+    def outputs(self) -> dict[str, str]:
+        """Every output a person can open, with and without the recommendation."""
+        found = {name: report.render(self.view, name) for name in report.FORMATS}
+        for name in report.GRAPH_FORMATS:
+            found[f"relationships {name}"] = report.render_relationships(self.view, name)
+        return found
 
     def test_html_stays_inert(self):
-        page = parse_html(report.to_html(self.decision))
+        page = parse_html(self.outputs()["html"])
         self.assertFalse({"script", "img", "a", "b", "iframe"} & set(page.tags))
         self.assertFalse([a for a in page.attributes if a.startswith("on") or a in ("href", "src")])
         self.assertEqual(page.tags.count("details"), 1)
-        self.assertIn("default-src 'none'", report.to_html(self.decision))
+        self.assertIn("default-src 'none'", self.outputs()["html"])
 
     def test_no_control_or_bidi_characters_in_any_output(self):
-        for name in report.FORMATS:
-            text = report.render(self.decision, name)
+        for name, text in self.outputs().items():
             with self.subTest(name):
                 self.assertNotIn("\x1b", text)
                 self.assertNotIn("\u202e", text)
@@ -80,13 +88,14 @@ class HostileTextTests(unittest.TestCase):
         self.assertEqual(ticket["reason_text"], HOSTILE)
 
     def test_markdown_has_no_live_markup_outside_code_spans(self):
-        text = report.to_markdown(self.decision)
-        without_code = re.sub(r"(`+)(?:(?!\1).)+?\1", "", text)
-        self.assertNotRegex(without_code, r"(?<!\\)<")
-        self.assertNotRegex(without_code, r"(?<!\\)\]\(")
-        for line in text.splitlines():
-            if line.startswith("#"):
-                self.assertNotIn("<script", line.replace("\\<", ""))
+        for name in ("markdown", "relationships markdown"):
+            text = self.outputs()[name]
+            without_code = re.sub(r"(`+)(?:(?!\1).)+?\1", "", text)
+            self.assertNotRegex(without_code, r"(?<!\\)<")
+            self.assertNotRegex(without_code, r"(?<!\\)\]\(")
+            for line in text.splitlines():
+                if line.startswith("#"):
+                    self.assertNotIn("<script", line.replace("\\<", ""))
 
 
 class ReportContentTests(unittest.TestCase):
@@ -107,12 +116,14 @@ class ReportContentTests(unittest.TestCase):
     def test_output_is_reproducible(self):
         case = load_case_file(s.CATALOG / "CASE-20.json")
         for name in report.FORMATS:
-            self.assertEqual(report.render(assess(case), name), report.render(assess(case), name))
+            self.assertEqual(report.render(build_view(case), name),
+                             report.render(build_view(case), name))
 
     def test_html_hides_the_recommendation_until_opened(self):
         for number in range(1, 21):
-            decision = assess(load_case_file(s.CATALOG / f"CASE-{number:02d}.json"))
-            visible = "".join(parse_html(report.to_html(decision)).outside_details)
+            case = load_case_file(s.CATALOG / f"CASE-{number:02d}.json")
+            decision = assess(case)
+            visible = "".join(parse_html(report.render(build_view(case), "html")).outside_details)
             with self.subTest(number):
                 self.assertNotRegex(visible, r"\b(CLOSE|WATCH|VERIFY|ESCALATE)\b")
                 self.assertNotIn(decision.reason_code, visible)

@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT))
 from overstay import report  # noqa: E402
 from overstay.engine import assess  # noqa: E402
 from overstay.loader import load_case_file  # noqa: E402
+from overstay.visibility import build_view  # noqa: E402
 
 
 def handoff(decision) -> str:
@@ -41,11 +42,14 @@ def handoff(decision) -> str:
 def build() -> dict[str, str]:
     files = {}
     for number in (1, 2, 3):
-        decision = assess(load_case_file(ROOT / "cases/catalog" / f"CASE-{number:02d}.json"))
+        case = load_case_file(ROOT / "cases/catalog" / f"CASE-{number:02d}.json")
+        decision = assess(case)
         files[f"handoffs/{decision.case_id}.md"] = handoff(decision)
         if number == 2:
             for name, extension in (("markdown", "md"), ("html", "html"), ("json", "json")):
-                files[f"reports/{decision.case_id}.{extension}"] = report.render(decision, name)
+                files[f"reports/{decision.case_id}.{extension}"] = report.render(build_view(case), name)
+    transfer = build_view(load_case_file(ROOT / "cases/lifecycle/TRN-03.json"))
+    files["relationships/TRN-03.md"] = report.render_relationships(transfer, "markdown")
     return files
 
 

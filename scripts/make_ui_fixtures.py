@@ -36,7 +36,7 @@ def build() -> str:
     with tempfile.TemporaryDirectory() as folder:
         database = Path(folder) / "fixtures.db"
         storage.initialize(database)
-        data: dict = {"queue": None, "evidence": {}, "steps": {}, "decision": {}}
+        data: dict = {"queue": None, "evidence": {}, "steps": {}, "decision": {}, "relationships": {}}
         with storage.connect(database) as db:
             for case_id in CASES:
                 folder_name = "catalog" if case_id.startswith("CASE") else "lifecycle"
@@ -56,6 +56,7 @@ def build() -> str:
                         direction: service.step_cutoff(db, case_id, moment, direction)
                         for direction in ("start", "previous", "next")
                     }
+                    data["relationships"][key] = service.case_relationships(db, case_id, moment)
                     data["decision"][key] = service.evaluate_case(db, case_id, moment)["decision"]
     return json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
 

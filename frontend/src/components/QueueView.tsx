@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { api } from "../api";
 import { clock, printable, when, zoneLabel } from "../format";
-import { caseHref, queueHref } from "../route";
+import { caseHref, queueHref, replaceHash } from "../route";
 import { CASE_TYPES, setting, underReview } from "../subject";
 import type { QueueCase } from "../types";
 import { useResource } from "../useResource";
@@ -64,8 +64,7 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
     const next = new URLSearchParams(search);
     if (value && value !== "all") next.set(name, value);
     else next.delete(name);
-    window.history.replaceState(null, "", queueHref(next));
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    replaceHash(queueHref(next));
   };
 
   const shown = queue.data ? filterCases(queue.data, search) : [];

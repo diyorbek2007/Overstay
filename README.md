@@ -8,7 +8,7 @@ and states what was approved, what was observed by a chosen time, what is still 
 a human should do next. It also reviews remaining access after a departure, a transfer or a
 contract end, under separate policies. It never changes an account.
 
-> **Status: v0.2.0 local candidate.** Synthetic data only. Not published, not independently
+> **Status: v0.3.0 local candidate.** Synthetic data only. Not published, not independently
 > reviewed, no licence chosen.
 
 ## Try it (Python 3.11+, nothing to install)
@@ -63,12 +63,23 @@ A clerk moved to sales. After the seven-day overlap one finance permission is go
 still listed, so the case is `ESCALATE`: someone must remove it. That is not evidence of misuse,
 and the report says so. The rules are in [docs/lifecycle-policy.md](docs/lifecycle-policy.md).
 
+## Who is connected to what
+
+```bash
+python3 -m overstay relationships cases/lifecycle/TRN-03.json
+```
+
+Every link names its record, says whether it was observed, approved, recorded, expected or
+inferred, and how current it is. The workspace draws the same links. See
+[docs/relationships.md](docs/relationships.md).
+
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
 | `validate <case>` | Check a case and list the records visible at the cutoff. |
 | `inspect <case>` | Show which records were matched or excluded, and why. |
+| `relationships <case>` | People, accounts, approvals and observations that the records connect. `--format text\|json\|markdown`. |
 | `review <case>` | Recommendation. `--format text\|json\|markdown\|html`, `--output`, `--as-of`. |
 | `evaluate <dir> --expected <file>` | Compare cases with designed answers. |
 | `db init\|load-samples\|import\|backup\|restore` | Manage the local database. |
@@ -83,6 +94,7 @@ Exit codes: `0` success, `1` evaluation mismatch, `2` invalid input.
 | [docs/evidence-schema.md](docs/evidence-schema.md) | Record formats and processing rules |
 | [docs/policy-table.md](docs/policy-table.md) | Ordered policy and the 20 scenarios |
 | [docs/lifecycle-policy.md](docs/lifecycle-policy.md) | Departure, transfer and contract-end policies |
+| [docs/relationships.md](docs/relationships.md) | How to read the relationship view |
 | [docs/windows-evidence-research.md](docs/windows-evidence-research.md) | What the Windows sources do and do not show |
 | [docs/workspace.md](docs/workspace.md) | Browser workspace |
 | [docs/api.md](docs/api.md) | Local HTTP service and storage |

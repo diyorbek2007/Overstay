@@ -28,11 +28,15 @@ Needs Python 3.11 or newer and Node 22.12 or newer. `PORT` and `OVERSTAY_DB` cha
    cutoff. A record appears only once it had both happened and arrived. Drafts and judgments stay
    with their time.
 6. **Compare.** Two timelines at the same cutoff, side by side, with differing records marked.
-7. **Export.** "Download Markdown report" includes the recommendation and your judgments up to
+7. **Relationships.** "Relationships at this time" draws who and what the records connect. Each
+   number in the diagram is a row in the table below it; every row links back to its record at
+   the same time. Large cases draw only the nearest items; the table lists the rest.
+8. **Export.** "Download Markdown report" includes the recommendation and your judgments up to
    the same time.
 
 Everything works from the keyboard: Tab between controls, Space to cite, arrow keys between the
-four calls, Enter to open a case or save.
+four calls, Enter to open a case or save. The diagram is for pointing devices; its table offers the
+same links and details from the keyboard.
 
 ## Develop
 

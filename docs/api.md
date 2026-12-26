@@ -67,6 +67,7 @@ keeps its type across versions.
 | `GET /api/cases/{id}/evaluations?as_of=` | Stored answers up to the cutoff |
 | `POST /api/cases/{id}/reviews` | Append an analyst judgment (`after_reveal` marks one saved after an answer for that time or later) |
 | `GET /api/cases/{id}/reviews?as_of=` | Judgments recorded at or before the cutoff |
+| `GET /api/cases/{id}/relationships?as_of=&format=` | Nodes and links as JSON, or `format=markdown\|text\|json` as a download |
 | `GET /api/cases/{id}/report?format=&as_of=` | `markdown`, `html`, `json` or `text` |
 
 ## Walkthrough
@@ -116,7 +117,8 @@ Every error has the same shape:
 
 - A changed case is rejected unless imported with `new_version=true`; earlier versions remain.
 - Evidence, evaluations and reviews cannot be updated or deleted (database triggers).
-- Schema upgrades run automatically at start and keep data.
+- Schema upgrades run automatically at start and keep data. An older version refuses a newer
+  database, so back up first; to go back, restore that backup with the older version.
 
 Back up to a new file (safe while the service runs):
 

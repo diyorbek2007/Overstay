@@ -8,7 +8,6 @@ from pathlib import Path
 
 from . import __version__, evaluate, report, service, storage
 from .correlate import Evidence, correlate
-from .engine import assess_view
 from .errors import InputError
 from .lifecycle import records as life_records
 from .lifecycle.engine import assess_lifecycle
@@ -162,8 +161,13 @@ def write_output(text: str, output: str | None, *, force: bool, inputs: tuple = 
 
 
 def cmd_review(args: argparse.Namespace) -> int:
-    decision = assess_view(_load_view(args))
-    write_output(report.render(decision, args.format), args.output,
+    write_output(report.render(_load_view(args), args.format), args.output,
+                 force=args.force, inputs=(args.case, args.events_csv))
+    return EXIT_OK
+
+
+def cmd_relationships(args: argparse.Namespace) -> int:
+    write_output(report.render_relationships(_load_view(args), args.format), args.output,
                  force=args.force, inputs=(args.case, args.events_csv))
     return EXIT_OK
 
@@ -261,12 +265,17 @@ def build_parser() -> argparse.ArgumentParser:
     inspect = commands.add_parser("inspect", help="show matched records, checks and exclusions")
     _add_case_arguments(inspect)
     inspect.set_defaults(handler=cmd_inspect)
-    review = commands.add_parser("review", help="recommend an action for one case")
-    _add_case_arguments(review)
-    review.add_argument("--format", choices=report.FORMATS, default="text")
-    review.add_argument("--output", help="write to this file instead of the terminal")
-    review.add_argument("--force", action="store_true", help="replace an existing output file")
-    review.set_defaults(handler=cmd_review)
+    for name, help_text, formats, handler in (
+        ("relationships", "list who and what the records connect", report.GRAPH_FORMATS,
+         cmd_relationships),
+        ("review", "recommend an action for one case", report.FORMATS, cmd_review),
+    ):
+        parser_ = commands.add_parser(name, help=help_text)
+        _add_case_arguments(parser_)
+        parser_.add_argument("--format", choices=formats, default="text")
+        parser_.add_argument("--output", help="write to this file instead of the terminal")
+        parser_.add_argument("--force", action="store_true", help="replace an existing output file")
+        parser_.set_defaults(handler=handler)
 
     check = commands.add_parser(
         "evaluate", help="compare every case with separately stored expected answers")

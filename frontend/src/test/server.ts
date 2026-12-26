@@ -1,11 +1,20 @@
 /** A small stand-in for the local API, answering with fixtures taken from the real service. */
 import { vi } from "vitest";
-import type { CaseEvidence, Decision, QueueCase, Review, ReviewRequest } from "../types";
+import type {
+  CaseEvidence,
+  Decision,
+  QueueCase,
+  Relationships,
+  Review,
+  ReviewRequest,
+} from "../types";
 import fixtures from "./fixtures.json";
 
 export const queue = fixtures.queue as unknown as QueueCase[];
 export const evidence = fixtures.evidence as unknown as Record<string, CaseEvidence>;
 export const decisions = fixtures.decision as unknown as Record<string, Decision>;
+
+export const relationships = fixtures.relationships as unknown as Record<string, Relationships>;
 
 export const steps = fixtures.steps as unknown as Record<string, Record<string, string | null>>;
 
@@ -55,6 +64,10 @@ export function fakeServer() {
         recorded_at: "2026-01-01T00:00:00Z",
         decision: decisions[key],
       });
+    if (operation === "relationships")
+      return call.params.get("format")
+        ? new Response(`# Relationships ${key}\n`)
+        : reply(relationships[key]);
     if (operation === "report") return new Response(`# Report ${key}\n`);
     if (operation === "reviews" && call.method === "GET")
       return reply({
