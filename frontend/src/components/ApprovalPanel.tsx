@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { RecordLink } from "./RecordLink";
 import { printable, when } from "../format";
 import type { CaseEvidence, TicketRecord } from "../types";
@@ -38,7 +39,7 @@ export function describeGaps(data: CaseEvidence): string[] {
   return [...gaps, ...commonGaps(data)];
 }
 
-export function ApprovalPanel({ data }: { data: CaseEvidence }) {
+export const ApprovalPanel = memo(function ApprovalPanel({ data }: { data: CaseEvidence }) {
   const tickets = data.records.filter((r): r is TicketRecord => r.kind === "ticket");
   const gaps = describeGaps(data);
 
@@ -99,4 +100,4 @@ export function ApprovalPanel({ data }: { data: CaseEvidence }) {
       <SourcesPanel data={data} gaps={gaps} />
     </div>
   );
-}
+});

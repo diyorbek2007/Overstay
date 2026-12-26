@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { compareTime, printable, when, zoneLabel } from "../format";
 import { caseHref, compareHref } from "../route";
@@ -167,6 +167,7 @@ function Timeline({ name, data, other }: { name: string; data: CaseEvidence; oth
   const reviews = useResource(`reviews ${data.case_id}@${data.as_of}`, (signal) =>
     api.reviews(data.case_id, data.as_of, signal),
   );
+  const notes = useMemo(() => data.records.map((r) => difference(r, other)), [data, other]);
   const [decision, setDecision] = useState<Decision>();
   const [error, setError] = useState<Error>();
   const mine = reviews.data?.at(-1);
@@ -193,7 +194,7 @@ function Timeline({ name, data, other }: { name: string; data: CaseEvidence; oth
       <p className="muted">{data.as_of.slice(0, 10)} · {zoneLabel(data.display_timezone)}</p>
       <ol className="evidence">
         {data.records.map((record, index) => {
-          const note = difference(record, other);
+          const note = notes[index];
           return (
             <li className="record" key={`${record.ref} ${index}`}>
               <header>

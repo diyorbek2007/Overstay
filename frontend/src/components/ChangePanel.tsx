@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { RecordLink } from "./RecordLink";
 import { printable, when } from "../format";
 import type {
@@ -72,7 +73,7 @@ function RoleTable({ from, to }: { from?: RoleRecord; to?: RoleRecord }) {
   );
 }
 
-export function ChangePanel({ data }: { data: LifecycleEvidence }) {
+export const ChangePanel = memo(function ChangePanel({ data }: { data: LifecycleEvidence }) {
   const changes = data.records.filter(
     (r): r is HrRecord => r.kind === "hr_record" && r.person.id === data.person.id,
   );
@@ -171,4 +172,4 @@ export function ChangePanel({ data }: { data: LifecycleEvidence }) {
       <SourcesPanel data={data} gaps={describeLifecycleGaps(data)} />
     </div>
   );
-}
+});

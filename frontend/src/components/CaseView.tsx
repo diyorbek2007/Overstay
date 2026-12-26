@@ -1,7 +1,7 @@
 import { Chronology } from "./Chronology";
 import { showRecord } from "./RecordLink";
 import { Icon } from "./Icon";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { draftKey, useDraft } from "../drafts";
 import { clock, compareTime, day, printable, when, zoneLabel } from "../format";
@@ -130,11 +130,14 @@ function Workspace({
     api.reviews(data.case_id, data.as_of, signal),
   );
 
-  const cite = (ref: string, cited: boolean) =>
-    update((old) => ({
-      ...old,
-      cited: cited ? [...old.cited.filter((r) => r !== ref), ref] : old.cited.filter((r) => r !== ref),
-    }));
+  const cite = useCallback(
+    (ref: string, cited: boolean) =>
+      update((old) => {
+        const others = old.cited.filter((r) => r !== ref);
+        return { ...old, cited: cited ? [...others, ref] : others };
+      }),
+    [update],
+  );
 
   // Only ever compare with the past: nothing from a later cutoff is carried back.
   const fresh =

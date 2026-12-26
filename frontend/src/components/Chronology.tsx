@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { compareTime, when, zoneLabel } from "../format";
 import type { CaseEvidence, EvidenceRecord } from "../types";
 import { showRecord } from "./RecordLink";
@@ -47,7 +47,8 @@ export function moments(data: CaseEvidence) {
   return { points, interval };
 }
 
-export function Chronology({ data }: { data: CaseEvidence }) {
+/** Depends on the evidence only, not on the judgment that is being written below it. */
+export const Chronology = memo(function Chronology({ data }: { data: CaseEvidence }) {
   const { points, interval } = moments(data);
   const [active, pointAt] = useState<number>();
   const first = points[0]!.time;
@@ -121,4 +122,4 @@ export function Chronology({ data }: { data: CaseEvidence }) {
       </div>
     </section>
   );
-}
+});

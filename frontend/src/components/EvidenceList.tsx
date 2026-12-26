@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { printable, when } from "../format";
 import type {
   CaseEvidence,
@@ -230,11 +231,68 @@ const HAPPENED: Record<EvidenceRecord["kind"], string> = {
   exception: "Recorded",
 };
 
+interface ItemProps {
+  record: EvidenceRecord;
+  data: CaseEvidence;
+  id?: string;
+  cited: boolean;
+  fresh: boolean;
+  controlling: boolean;
+  supporting: boolean;
+  onCite: (ref: string, cited: boolean) => void;
+}
+
+/**
+ * One record. A case can hold thousands, and every letter of the rationale renders the page,
+ * so a record is only rendered again when something about it changed.
+ */
+const Item = memo(function Item({
+  record, data, id, cited, fresh, controlling, supporting, onCite,
+}: ItemProps) {
+  return (
+    <li id={id} tabIndex={-1} className={`record kind-${record.kind}${cited ? " is-cited" : ""}`}>
+      <header>
+        <time dateTime={record.at}>{when(record.at, data.as_of)}</time>
+        <h3>{recordTitle(record)}</h3>
+        <code className="ref">{record.ref}</code>
+        <label className="cite">
+          <input
+            type="checkbox"
+            checked={cited}
+            aria-label={`Cite ${record.ref}`}
+            onChange={(event) => onCite(record.ref, event.target.checked)}
+          />
+          Cite
+        </label>
+      </header>
+      {fresh && <span className="tag program">New</span>}
+      {differences(record, data).map((note) => (
+        <span className="tag warn" key={note}>
+          {note}
+        </span>
+      ))}
+      {controlling && <span className="tag program">Controlling record</span>}
+      {supporting && <span className="tag program">Cited by program</span>}
+      <Details record={record} data={data} />
+      <p className="arrived">
+        {HAPPENED[record.kind]} {when(record.at, data.as_of)} · arrived{" "}
+        {when(record.arrived_at, data.as_of)}
+        {record.arrival_assumed && " (assumed: not recorded)"}
+      </p>
+      {record.origin && <SourceFile recordRef={record.ref} origin={record.origin} />}
+    </li>
+  );
+});
+
+/** From this length on, the browser lays out only the records near the visible part. */
+const LONG = 100;
+
 interface Props {
   data: CaseEvidence;
   /** Records that were not visible at the earlier cutoff the reviewer just came from. */
   fresh?: { since: string; refs: string[] };
   cited: string[];
+  /** Has to stay the same function between renders. */
   onCite: (ref: string, cited: boolean) => void;
   /** Present only after the reviewer asked to see the recommendation. */
   decision?: Decision;
@@ -247,6 +305,9 @@ export function EvidenceList({ data, cited, onCite, decision, fresh }: Props) {
     seen.add(ref);
     return recordId(ref);
   });
+  const chosen = new Set(cited);
+  const arrived = new Set(fresh?.refs);
+  const supporting = new Set(decision?.supporting_refs);
   return (
     <section className="panel" aria-labelledby="evidence-heading">
       <h2 id="evidence-heading" tabIndex={-1}>Evidence in time order</h2>
@@ -259,49 +320,20 @@ export function EvidenceList({ data, cited, onCite, decision, fresh }: Props) {
         </p>
       )}
       {data.records.length === 0 && <p>Nothing had arrived by this time.</p>}
-      <ol className="evidence">
+      <ol className={data.records.length > LONG ? "evidence long" : "evidence"}>
         {data.records.map((record, index) => (
           // Contradictory records can share a reference. Links then lead to the first of them.
-          <li
+          <Item
             key={`${record.ref} ${index}`}
             id={ids[index]}
-            tabIndex={-1}
-            className={`record kind-${record.kind}${cited.includes(record.ref) ? " is-cited" : ""}`}
-          >
-            <header>
-              <time dateTime={record.at}>{when(record.at, data.as_of)}</time>
-              <h3>{recordTitle(record)}</h3>
-              <code className="ref">{record.ref}</code>
-              <label className="cite">
-                <input
-                  type="checkbox"
-                  checked={cited.includes(record.ref)}
-                  aria-label={`Cite ${record.ref}`}
-                  onChange={(event) => onCite(record.ref, event.target.checked)}
-                />
-                Cite
-              </label>
-            </header>
-            {fresh?.refs.includes(record.ref) && <span className="tag program">New</span>}
-            {differences(record, data).map((note) => (
-              <span className="tag warn" key={note}>
-                {note}
-              </span>
-            ))}
-            {decision?.controlling_evidence_ref === record.ref && (
-              <span className="tag program">Controlling record</span>
-            )}
-            {decision?.supporting_refs.includes(record.ref) && (
-              <span className="tag program">Cited by program</span>
-            )}
-            <Details record={record} data={data} />
-            <p className="arrived">
-              {HAPPENED[record.kind]} {when(record.at, data.as_of)} · arrived{" "}
-              {when(record.arrived_at, data.as_of)}
-              {record.arrival_assumed && " (assumed: not recorded)"}
-            </p>
-            {record.origin && <SourceFile recordRef={record.ref} origin={record.origin} />}
-          </li>
+            record={record}
+            data={data}
+            cited={chosen.has(record.ref)}
+            fresh={arrived.has(record.ref)}
+            controlling={decision?.controlling_evidence_ref === record.ref}
+            supporting={supporting.has(record.ref)}
+            onCite={onCite}
+          />
         ))}
       </ol>
     </section>
