@@ -86,7 +86,7 @@ const casePath = (id: string) => `/api/cases/${encodeURIComponent(id)}`;
 
 export const api = {
   queue: (signal?: AbortSignal) =>
-    json<{ cases: QueueCase[] }>("/api/cases", undefined, signal).then((r) => r.cases),
+    json<{ cases: QueueCase[]; unreadable: string[] }>("/api/cases", undefined, signal),
 
   evidence: (id: string, asOf: string | null, signal?: AbortSignal) =>
     json<CaseEvidence>(casePath(id) + query({ as_of: asOf }), undefined, signal),

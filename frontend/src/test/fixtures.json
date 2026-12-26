@@ -117,7 +117,7 @@
       "priority"
      ],
      "better": "higher",
-     "definition": "The row above divided by urgent cases whose target time fell inside the period. Empty when there are none.",
+     "definition": "Of the urgent cases whose target time fell inside the period, those reviewed in time. Empty when there are none.",
      "id": "urgent_share",
      "label": "Share of urgent cases reviewed in time",
      "tie": false,
@@ -340,7 +340,7 @@
     "urgent_target": 30,
     "waiting_limit": 4320
    },
-   "simulation_version": "analyst-queue-1.0",
+   "simulation_version": "analyst-queue-1.1",
    "sweeps": [],
    "timeline": {
     "fifo": [
@@ -512,7 +512,7 @@
      "description": "The policies used in this product, asked again whenever a record arrives or a visible deadline passes. It reports only when its answer changes.",
      "id": "evidence-aware",
      "name": "Evidence-aware review",
-     "version": "lab-policy-1.1 + lifecycle-policy-1.0"
+     "version": "lab-policy-1.1 + lifecycle-policy-1.1"
     },
     {
      "assumption": false,
@@ -629,7 +629,7 @@
    "approach": {
     "id": "evidence-aware",
     "name": "Evidence-aware review",
-    "version": "lab-policy-1.1 + lifecycle-policy-1.0"
+    "version": "lab-policy-1.1 + lifecycle-policy-1.1"
    },
    "cases": [
     {
@@ -778,7 +778,7 @@
     {
      "best": [],
      "better": "higher",
-     "definition": "The row above divided by urgent cases whose target time fell inside the period. Empty when there are none.",
+     "definition": "Of the urgent cases whose target time fell inside the period, those reviewed in time. Empty when there are none.",
      "id": "urgent_share",
      "label": "Share of urgent cases reviewed in time",
      "tie": true,
@@ -988,7 +988,7 @@
     "urgent_target": 120,
     "waiting_limit": 4320
    },
-   "simulation_version": "analyst-queue-1.0",
+   "simulation_version": "analyst-queue-1.1",
    "sweeps": [
     {
      "input": "analysts",
@@ -3623,7 +3623,7 @@
     "id": "P-1005",
     "name": "Kamola R."
    },
-   "policy_version": "lifecycle-policy-1.0",
+   "policy_version": "lifecycle-policy-1.1",
    "reason_code": "ACCESS_ENDED",
    "recommendation": "CLOSE",
    "records": [
@@ -4486,7 +4486,7 @@
     "id": "P-2003",
     "name": "Rustam E."
    },
-   "policy_version": "lifecycle-policy-1.0",
+   "policy_version": "lifecycle-policy-1.1",
    "reason_code": "CHANGE_NOT_YET_EFFECTIVE",
    "recommendation": "WATCH",
    "records": [
@@ -4730,7 +4730,7 @@
     "id": "P-2003",
     "name": "Rustam E."
    },
-   "policy_version": "lifecycle-policy-1.0",
+   "policy_version": "lifecycle-policy-1.1",
    "reason_code": "OVERLAP_PERIOD_ACTIVE",
    "recommendation": "WATCH",
    "records": [
@@ -4979,7 +4979,7 @@
     "id": "P-2003",
     "name": "Rustam E."
    },
-   "policy_version": "lifecycle-policy-1.0",
+   "policy_version": "lifecycle-policy-1.1",
    "reason_code": "NO_OBSERVATION",
    "recommendation": "VERIFY",
    "records": [
@@ -5230,7 +5230,7 @@
     "id": "P-2003",
     "name": "Rustam E."
    },
-   "policy_version": "lifecycle-policy-1.0",
+   "policy_version": "lifecycle-policy-1.1",
    "reason_code": "EXCEPTION_SOURCE_UNAVAILABLE",
    "recommendation": "VERIFY",
    "records": [
@@ -5529,7 +5529,7 @@
     "id": "P-2003",
     "name": "Rustam E."
    },
-   "policy_version": "lifecycle-policy-1.0",
+   "policy_version": "lifecycle-policy-1.1",
    "reason_code": "ACCESS_REMAINS_AFTER_DEADLINE",
    "recommendation": "ESCALATE",
    "records": [
@@ -5840,7 +5840,7 @@
     "id": "P-2003",
     "name": "Rustam E."
    },
-   "policy_version": "lifecycle-policy-1.0",
+   "policy_version": "lifecycle-policy-1.1",
    "reason_code": "ACCESS_REMAINS_AFTER_DEADLINE",
    "recommendation": "ESCALATE",
    "records": [
@@ -9391,7 +9391,7 @@
      "description": "The policies used in this product, asked again whenever a record arrives or a visible deadline passes. It reports only when its answer changes.",
      "id": "evidence-aware",
      "name": "Evidence-aware review",
-     "version": "lab-policy-1.1 + lifecycle-policy-1.0"
+     "version": "lab-policy-1.1 + lifecycle-policy-1.1"
     }
    ],
    "assumptions": [
@@ -10197,7 +10197,7 @@
      "description": "The policies used in this product, asked again whenever a record arrives or a visible deadline passes. It reports only when its answer changes.",
      "id": "evidence-aware",
      "name": "Evidence-aware review",
-     "version": "lab-policy-1.1 + lifecycle-policy-1.0"
+     "version": "lab-policy-1.1 + lifecycle-policy-1.1"
     }
    ],
    "assumptions": [

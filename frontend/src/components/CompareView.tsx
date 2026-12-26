@@ -49,7 +49,8 @@ export function CompareView({ search, backHref }: { search: URLSearchParams; bac
 
   const a = search.get("a");
   const b = search.get("b");
-  const first = queue.data?.find((item) => item.case_id === a);
+  const cases = queue.data?.cases;
+  const first = cases?.find((item) => item.case_id === a);
   const asOf = search.get("as_of") ?? first?.default_as_of ?? null;
   const go = (target: string | null) => {
     window.location.hash = compareHref(a, b, target);
@@ -74,10 +75,10 @@ export function CompareView({ search, backHref }: { search: URLSearchParams; bac
       {queue.error && (
         <Failure title="The case list could not be loaded." error={queue.error} onRetry={queue.reload} />
       )}
-      {queue.data && (
+      {cases && (
         <form className="filters" onSubmit={(event) => event.preventDefault()}>
-          <CasePicker label="Timeline A" value={a} cases={queue.data} onPick={(id) => pick(id, b)} />
-          <CasePicker label="Timeline B" value={b} cases={queue.data} onPick={(id) => pick(a, id)} />
+          <CasePicker label="Timeline A" value={a} cases={cases} onPick={(id) => pick(id, b)} />
+          <CasePicker label="Timeline B" value={b} cases={cases} onPick={(id) => pick(a, id)} />
         </form>
       )}
       {a && b && first && asOf ? (
@@ -97,7 +98,7 @@ export function CompareView({ search, backHref }: { search: URLSearchParams; bac
           <Timelines key={`${a} ${b} ${asOf}`} a={a} b={b} asOf={asOf} />
         </>
       ) : (
-        queue.data && <p>Choose both timelines.</p>
+        cases && <p>Choose both timelines.</p>
       )}
     </article>
   );
@@ -183,10 +184,10 @@ function Timeline({ name, data, other }: { name: string; data: CaseEvidence; oth
         Timeline {name} · {data.case_id}
       </h2>
       <ol className="evidence">
-        {data.records.map((record) => {
+        {data.records.map((record, index) => {
           const note = difference(record, other);
           return (
-            <li className="record" key={record.ref}>
+            <li className="record" key={`${record.ref} ${index}`}>
               <header>
                 <time dateTime={record.at}>{when(record.at, data.as_of)}</time>
                 <h3>{recordTitle(record)}</h3>

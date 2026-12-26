@@ -112,7 +112,8 @@ export interface TicketRecord extends RecordBase {
   revision_id: string;
   supersedes_revision_id: string | null;
   status: string;
-  host: string;
+  /** Null when the ticket does not name a computer. */
+  host: string | null;
   operator: Identity;
   member: Identity;
   group: Identity;

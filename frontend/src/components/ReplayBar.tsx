@@ -62,7 +62,8 @@ export function ReplayBar({ asOf, zone, isDefault, step, onGo }: Props) {
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    const target = toCutoff(value, zone);
+    // The input holds whole seconds. Left as it is, it means the cutoff being shown.
+    const target = value === localValue(asOf) ? asOf : toCutoff(value, zone);
     if (!target) return setMessage("Enter a full date and time.");
     setMessage("");
     onGo(target);

@@ -26,6 +26,7 @@ export function describeGaps(data: CaseEvidence): string[] {
       !record.operator.sid && "operator",
       !record.member.sid && "member",
       !record.group.sid && "group",
+      !record.host && "host",
     ].filter(Boolean);
     if (missing.length) gaps.push(`${record.ref} does not identify the ${missing.join(" or ")}.`);
   }
@@ -77,7 +78,13 @@ export function ApprovalPanel({ data }: { data: CaseEvidence }) {
                   <Identity value={ticket.group} />
                 </dd>
                 <dt>Host</dt>
-                <dd>{printable(ticket.host)}</dd>
+                <dd>
+                  {ticket.host ? (
+                    printable(ticket.host)
+                  ) : (
+                    <span className="unknown">Not identified in the record</span>
+                  )}
+                </dd>
                 <dt>Stated reason</dt>
                 <dd className="untrusted">{printable(ticket.reason_text ?? "None given")}</dd>
                 <dt>Arrived</dt>

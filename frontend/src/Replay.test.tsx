@@ -1,10 +1,11 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { difference, nearest } from "./components/CompareView";
-import { toCutoff } from "./components/ReplayBar";
+import { ReplayBar, toCutoff } from "./components/ReplayBar";
+import { clock, zoneLabel } from "./format";
 import { AT_0920, AT_0945, AT_0951, evidence, fakeServer, reply } from "./test/server";
 
 const hashFor = (asOf: string) => `#/cases/CASE-18?as_of=${encodeURIComponent(asOf)}`;
@@ -37,6 +38,24 @@ async function reveal(user: ReturnType<typeof userEvent.setup>) {
 const verdict = () => document.querySelector(".verdict")!.textContent;
 
 describe("replay helpers", () => {
+  it("shows a fraction of a second only when there is one", () => {
+    expect(clock("2026-12-10T09:42:02+05:00")).toBe("09:42:02");
+    expect(clock("2026-12-10T09:42:02.750000+05:00")).toBe("09:42:02.75");
+    expect(clock("2026-12-10T09:42:02.000001Z")).toBe("09:42:02.000001");
+    expect(zoneLabel("Z")).toBe("UTC");
+    expect(zoneLabel("+05:00")).toBe("UTC+05:00");
+  });
+
+  it("does not move to an earlier cutoff when Go is pressed unchanged", async () => {
+    const exact = "2026-12-10T09:42:02.750000+05:00";
+    const onGo = vi.fn();
+    const user = userEvent.setup();
+    render(<ReplayBar asOf={exact} zone="+05:00" isDefault={false} step={async () => null} onGo={onGo} />);
+    expect(document.querySelector(".cutoff")!.textContent).toContain("09:42:02.75");
+    await user.click(button("Go"));
+    expect(onGo).toHaveBeenCalledWith(exact);
+  });
+
   it("builds a cutoff in the case's time zone", () => {
     expect(toCutoff("2026-12-10T09:45", "+05:00")).toBe(AT_0945);
     expect(toCutoff("2026-12-10T09:45:00", "Z")).toBe("2026-12-10T09:45:00Z");

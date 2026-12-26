@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "./App";
-import { AT_0942, AT_0945, evidence, failure, fakeServer, reply } from "./test/server";
+import { AT_0942, AT_0945, evidence, failure, fakeServer, queue, reply } from "./test/server";
 
 const PROGRAM_WORDS = /ESCALATE|MEMBER_OBSERVED|recommended|Controlling record/;
 
@@ -70,6 +70,15 @@ describe("queue", () => {
     start();
     expect(await screen.findByText("No cases yet")).toBeTruthy();
     expect(screen.getByText(/db load-samples/)).toBeTruthy();
+  });
+
+  it("names stored cases it cannot read and still lists the others", async () => {
+    fakeServer().override((call) =>
+      call.path === "/api/cases" ? reply({ cases: queue, unreadable: ["OLD-1"] }) : undefined,
+    );
+    start();
+    expect(await screen.findByText(/cannot read the stored evidence: OLD-1/)).toBeTruthy();
+    expect(screen.getByText("7 of 7 cases")).toBeTruthy();
   });
 
   it("says when the service is unavailable and recovers on retry", async () => {
@@ -262,6 +271,31 @@ describe("case view", () => {
     expect(call.params.get("format")).toBe("markdown");
     expect(call.params.get("as_of")).toBe(AT_0945);
     clicked.mockRestore();
+  });
+
+  it("shows a ticket that names no host, and says so", async () => {
+    const data = structuredClone(evidence[`CASE-02@${AT_0945}`]!);
+    for (const record of data.records) if (record.kind === "ticket") record.host = null;
+    fakeServer().override((call) => (call.path === "/api/cases/CASE-02" ? reply(data) : undefined));
+    start("#/cases/CASE-02");
+    await caseReady();
+    expect(screen.getByText("CHG-184-r1 does not identify the host.")).toBeTruthy();
+    expect(screen.getByText("Not identified in the record")).toBeTruthy();
+    expect(screen.queryByText("Different host")).toBeNull();
+  });
+
+  it("keeps two contradictory records that share a reference apart", async () => {
+    const data = structuredClone(evidence[`CASE-02@${AT_0945}`]!);
+    data.records.push(structuredClone(data.records.at(-1)!));
+    fakeServer().override((call) => (call.path === "/api/cases/CASE-02" ? reply(data) : undefined));
+    const complaint = vi.spyOn(console, "error").mockImplementation(() => {});
+    start("#/cases/CASE-02");
+    await caseReady();
+    const ref = data.records.at(-1)!.ref;
+    expect(document.querySelectorAll(`[id="record-${ref}"]`)).toHaveLength(1);
+    expect(screen.getAllByRole("checkbox", { name: `Cite ${ref}` })).toHaveLength(2);
+    expect(complaint).not.toHaveBeenCalled();
+    complaint.mockRestore();
   });
 
   it("renders record text as text, with control characters removed", async () => {

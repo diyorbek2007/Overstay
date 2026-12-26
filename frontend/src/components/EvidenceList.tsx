@@ -39,7 +39,8 @@ function differences(record: EvidenceRecord, data: CaseEvidence): string[] {
     return record.host.toLowerCase() === data.host.toLowerCase() ? [] : ["Different host"];
   if (record.kind !== "ticket" && record.kind !== "event" && record.kind !== "snapshot") return [];
   const notes: string[] = [];
-  if (record.host.toLowerCase() !== data.host.toLowerCase()) notes.push("Different host");
+  if (record.host && record.host.toLowerCase() !== data.host.toLowerCase())
+    notes.push("Different host");
   const other = (value: IdentityValue, expected: IdentityValue) =>
     value.sid !== null && value.sid !== expected.sid;
   if (other(record.group, data.group)) notes.push("Different group");
@@ -246,10 +247,11 @@ export function EvidenceList({ data, cited, onCite, decision, fresh }: Props) {
       )}
       {data.records.length === 0 && <p>Nothing had arrived by this time.</p>}
       <ol className="evidence">
-        {data.records.map((record) => (
+        {data.records.map((record, index) => (
+          // Contradictory records can share a reference. Links then lead to the first of them.
           <li
-            key={record.ref}
-            id={recordId(record.ref)}
+            key={`${record.ref} ${index}`}
+            id={data.records.findIndex((r) => r.ref === record.ref) === index ? recordId(record.ref) : undefined}
             tabIndex={-1}
             className={`record kind-${record.kind}${cited.includes(record.ref) ? " is-cited" : ""}`}
           >

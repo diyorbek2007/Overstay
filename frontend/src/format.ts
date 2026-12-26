@@ -3,7 +3,9 @@
  * are cut as text: converting through Date would move them to the browser's zone.
  */
 
-export const clock = (stamp: string) => stamp.slice(11, 19);
+/** With a fraction of a second only when there is one: two cutoffs must not look the same. */
+export const clock = (stamp: string) =>
+  stamp.slice(11, 19) + (/^\.\d*[1-9]/.exec(stamp.slice(19))?.[0] ?? "");
 export const day = (stamp: string) => stamp.slice(0, 10);
 
 /** The time, with the date only when it is not the reference day. */
@@ -11,7 +13,7 @@ export function when(stamp: string, reference: string): string {
   return day(stamp) === day(reference) ? clock(stamp) : `${day(stamp)} ${clock(stamp)}`;
 }
 
-export const zoneLabel = (offset: string) => `UTC${offset}`;
+export const zoneLabel = (offset: string) => (offset === "Z" ? "UTC" : `UTC${offset}`);
 
 /** Replace control and formatting characters (including bidi overrides) in record text. */
 export function printable(text: string): string {

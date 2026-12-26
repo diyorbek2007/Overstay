@@ -67,7 +67,9 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
     replaceHash(queueHref(next));
   };
 
-  const shown = queue.data ? filterCases(queue.data, search) : [];
+  const cases = queue.data?.cases;
+  const unreadable = queue.data?.unreadable ?? [];
+  const shown = cases ? filterCases(cases, search) : [];
 
   return (
     <section aria-labelledby="queue-heading">
@@ -134,7 +136,14 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
         <Failure title="The queue could not be loaded." error={queue.error} onRetry={queue.reload} />
       )}
 
-      {queue.data && queue.data.length === 0 && (
+      {unreadable.length > 0 && (
+        <p className="notice" role="status">
+          Not shown, because this version of Overstay cannot read the stored evidence:{" "}
+          {unreadable.join(", ")}. Nothing was changed. Import a corrected file as a new version.
+        </p>
+      )}
+
+      {cases && cases.length === 0 && unreadable.length === 0 && (
         <div className="empty">
           <h2>No cases yet</h2>
           <p>Load the synthetic samples from the project folder, then reload this page:</p>
@@ -147,10 +156,10 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
         </div>
       )}
 
-      {queue.data && queue.data.length > 0 && (
+      {cases && cases.length > 0 && (
         <>
           <p role="status" className="count">
-            {shown.length} of {queue.data.length} cases
+            {shown.length} of {cases.length} cases
           </p>
           {shown.length === 0 ? (
             <div className="empty">
