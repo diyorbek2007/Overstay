@@ -19,3 +19,9 @@ export const zoneLabel = (offset: string) => (offset === "Z" ? "UTC" : `UTC${off
 export function printable(text: string): string {
   return text.replace(/\p{C}/gu, "?");
 }
+
+/** Compare API timestamps across offsets without rounding sub-millisecond cutoffs. */
+export function compareTime(a: string, b: string): number {
+  const micros = (stamp: string) => Number((/\.(\d+)/.exec(stamp)?.[1] ?? "").padEnd(6, "0").slice(3, 6));
+  return Date.parse(a) - Date.parse(b) || micros(a) - micros(b);
+}

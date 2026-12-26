@@ -20,7 +20,7 @@ function ratio(a: string, b: string): number {
   return (high! + 0.05) / (low! + 0.05);
 }
 
-const [light, dark] = css.split("@media (prefers-color-scheme: dark)");
+const [light, dark] = css.split("\n:root {");
 const TEXT = ["text", "muted", "accent", "close", "watch", "verify", "escalate", "warn"];
 
 describe.each([

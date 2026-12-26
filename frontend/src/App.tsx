@@ -1,13 +1,22 @@
-import { useEffect, useRef } from "react";
+import { Navigation } from "./components/Navigation";
+import { Icon } from "./components/Icon";
+import { ImportView } from "./components/ImportView";
+import { useEffect, useRef, useState } from "react";
 import { CapacityView } from "./components/CapacityView";
 import { CaseView } from "./components/CaseView";
 import { CompareView } from "./components/CompareView";
 import { ExperimentsView } from "./components/ExperimentsView";
 import { QueueView } from "./components/QueueView";
 import { RelationshipsView } from "./components/RelationshipsView";
-import { capacityHref, experimentsHref, parseRoute, queueHref, useHash } from "./route";
+import { parseRoute, queueHref, useHash } from "./route";
 
 export function App() {
+  const [light, setLight] = useState(false);
+  useEffect(() => {
+    document.documentElement.dataset.theme = light ? "light" : "dark";
+    return () => { delete document.documentElement.dataset.theme; };
+  }, [light]);
+  const [compact, setCompact] = useState(false);
   const hash = useHash();
   const route = parseRoute(hash);
   // Remember the queue's search and filters, and which case was opened from it.
@@ -17,6 +26,7 @@ export function App() {
   else if ("caseId" in route) opened.current = route.caseId;
 
   const title = {
+    import: () => "Evidence import",
     queue: () => "Queue",
     compare: () => "Compare",
     experiments: () => "Policy experiments",
@@ -33,25 +43,25 @@ export function App() {
       <a className="skip" href="#main" onClick={skipToMain}>
         Skip to content
       </a>
-      <header className="top">
-        <a className="brand" href={queueHref(queue.current)}>
-          Overstay
-        </a>
-        <span className="tag">Temporary access review · read-only · offline lab data</span>
-        <nav aria-label="Main">
-          <a href={queueHref(queue.current)} aria-current={route.view === "queue" ? "page" : undefined}>
-            Queue
-          </a>
-          <a href={experimentsHref()} aria-current={route.view === "experiments" ? "page" : undefined}>
-            Experiments
-          </a>
-          <a href={capacityHref()} aria-current={route.view === "capacity" ? "page" : undefined}>
-            Capacity
-          </a>
-        </nav>
-      </header>
-      <main id="main" tabIndex={-1}>
-        {route.view === "case" ? (
+      <div className={compact ? "workspace compact" : "workspace"}>
+        <Navigation view={route.view} queue={queueHref(queue.current)} />
+        <div className="canvas">
+          <div className="context">
+            <button className="collapse" aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+              onClick={() => setCompact(!compact)}><Icon name="panel" /></button>
+            <span>Identity &amp; Access Risk Simulator</span>
+            <span className="mode">Offline lab</span>
+            <button className="theme" onClick={() => setLight(!light)} aria-label="Light theme" aria-pressed={light}>
+              <svg className="icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <circle cx="10" cy="10" r="8" stroke="currentColor" fill="none" />
+                <path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+          <main id="main" tabIndex={-1}>
+        {route.view === "import" ? (
+          <ImportView />
+        ) : route.view === "case" ? (
           <CaseView
             key={route.caseId}
             caseId={route.caseId}
@@ -76,7 +86,9 @@ export function App() {
         ) : (
           <QueueView search={route.search} returnTo={opened.current} />
         )}
-      </main>
+          </main>
+        </div>
+      </div>
     </>
   );
 }

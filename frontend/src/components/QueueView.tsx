@@ -1,6 +1,8 @@
+import { Overview } from "./Overview";
+import { Icon } from "./Icon";
 import { useEffect, useRef } from "react";
 import { api } from "../api";
-import { clock, printable, when, zoneLabel } from "../format";
+import { clock, compareTime, day, printable, zoneLabel } from "../format";
 import { caseHref, queueHref, replaceHash } from "../route";
 import { CASE_TYPES, setting, underReview } from "../subject";
 import type { QueueCase } from "../types";
@@ -23,7 +25,7 @@ const DEADLINE_FILTERS = {
 
 export function deadlineState(item: QueueCase): "passed" | "ahead" | "unknown" {
   if (!item.deadline) return "unknown";
-  return Date.parse(item.as_of) >= Date.parse(item.deadline) ? "passed" : "ahead";
+  return compareTime(item.as_of, item.deadline) >= 0 ? "passed" : "ahead";
 }
 
 export function filterCases(cases: QueueCase[], search: URLSearchParams): QueueCase[] {
@@ -32,7 +34,8 @@ export function filterCases(cases: QueueCase[], search: URLSearchParams): QueueC
   const deadline = search.get("deadline") ?? "all";
   const type = search.get("type") ?? "all";
   return cases.filter((item) => {
-    const text = [item.case_id, item.title, CASE_TYPES[item.case_type], setting(item), underReview(item)]
+    const text = [item.case_id, item.title, CASE_TYPES[item.case_type], setting(item), underReview(item),
+      item.case_type === "admin_grant" ? item.member.sid : item.person.id]
       .join(" ")
       .toLowerCase();
     return (
@@ -42,6 +45,41 @@ export function filterCases(cases: QueueCase[], search: URLSearchParams): QueueC
       (type === "all" || item.case_type === type)
     );
   });
+}
+
+const columns = [
+  ["id", "Case"], ["type", "Type"], ["account", "Account or person"],
+  ["host", "Host or change"], ["deadline", "Deadline"], ["latest", "Latest record"], ["review", "Review"],
+] as const;
+
+const pageSize = 50;
+
+function sorted(cases: QueueCase[], sort: string, descending: boolean) {
+  function value(item: QueueCase) {
+    switch (sort) {
+      case "deadline": return item.deadline;
+      case "latest": return item.latest_record_at;
+      case "account": return underReview(item);
+      case "type": return CASE_TYPES[item.case_type];
+      case "host": return setting(item);
+      case "review": return item.review.state;
+      default: return item.case_id;
+    }
+  }
+  return cases.sort((a, b) => {
+    const x = value(a), y = value(b);
+    if (x === null || y === null) return Number(x === null) - Number(y === null);
+    const delta = sort === "deadline" || sort === "latest"
+      ? compareTime(x, y) : x.localeCompare(y, "en", { numeric: true });
+    return descending ? -delta : delta;
+  });
+}
+
+function Stamp({ at, item }: { at: string; item: QueueCase }) {
+  return <time dateTime={at}>
+    {clock(at)}
+    <span className="sub">{day(at)} · {zoneLabel(item.display_timezone)}</span>
+  </time>;
 }
 
 export function QueueView({ search, returnTo }: { search: URLSearchParams; returnTo: string | null }) {
@@ -62,6 +100,7 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
 
   const change = (name: string, value: string) => {
     const next = new URLSearchParams(search);
+    if (name !== "page") next.delete("page");
     if (value && value !== "all") next.set(name, value);
     else next.delete(name);
     replaceHash(queueHref(next));
@@ -69,22 +108,33 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
 
   const cases = queue.data?.cases;
   const unreadable = queue.data?.unreadable ?? [];
-  const shown = cases ? filterCases(cases, search) : [];
+  const sort = search.get("sort") || "id";
+  const descending = sort.startsWith("-");
+  const column = descending ? sort.slice(1) : sort;
+  const shown = cases ? sorted(filterCases(cases, search), column, descending) : [];
+  const pages = Math.ceil(shown.length / pageSize);
+  const page = Math.max(1, Math.min(pages, Math.trunc(Number(search.get("page"))) || 1));
+  const active = ["q", "type", "review", "deadline"].filter((name) => search.has(name)).length;
+  const demo = cases?.find((item) => item.case_id === "CASE-02");
 
   return (
     <section aria-labelledby="queue-heading">
-      <h1 id="queue-heading" ref={heading} tabIndex={-1}>
-        Case queue
-      </h1>
-      <p className="muted">
-        Each case is shown as of its own review time. No program recommendation appears here.
-      </p>
-
+      <div className="page-head">
+        <div>
+          <h1 id="queue-heading" ref={heading} tabIndex={-1}>Case queue</h1>
+          <p className="muted">Who still has access, and should they? Review each case at its own cutoff.</p>
+        </div>
+        {demo && <a className="button" href={caseHref(demo.case_id)}>Investigate CASE-02 <Icon name="next" /></a>}
+      </div>
+      {cases && cases.length > 0 && <Overview cases={cases}
+        onFilter={(review) => replaceHash(queueHref(new URLSearchParams({review})))} />}
+      <div className="queue-tools">
       <form className="filters" role="search" onSubmit={(event) => event.preventDefault()}>
         <label>
-          Search case, host, account or person
+          Search cases
           <input
             type="search"
+            placeholder="Case, host, identity or SID"
             value={search.get("q") ?? ""}
             onChange={(event) => change("q", event.target.value)}
           />
@@ -129,7 +179,21 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
             ))}
           </select>
         </label>
+        <label className="mobile-sort">
+          Sort by
+          <select value={sort} onChange={(e) => change("sort", e.target.value)}>
+            {columns.flatMap(([id, label]) => [
+              <option key={id} value={id}>{label} ↑</option>,
+              <option key={"-" + id} value={"-" + id}>{label} ↓</option>,
+            ])}
+          </select>
+        </label>
       </form>
+      <div className="results-line">
+        {cases && <span role="status">{shown.length} of {cases.length} cases</span>}
+        {active > 0 && <a href="#/">Clear search and filters ({active})</a>}
+      </div>
+      </div>
 
       {queue.loading && <Loading what="the queue" />}
       {queue.error && (
@@ -158,36 +222,37 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
 
       {cases && cases.length > 0 && (
         <>
-          <p role="status" className="count">
-            {shown.length} of {cases.length} cases
-          </p>
           {shown.length === 0 ? (
             <div className="empty">
               <p>No case matches this search and these filters.</p>
-              <a href="#/">Clear search and filters</a>
+              <p>Try a shorter identifier or clear the active filters.</p>
             </div>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap case-table">
               <table className="queue">
                 <thead>
                   <tr>
-                    <th scope="col">Case</th>
-                    <th scope="col">Type</th>
-                    <th scope="col">Account or person</th>
-                    <th scope="col">Host or change</th>
-                    <th scope="col">Deadline</th>
-                    <th scope="col">Latest record</th>
-                    <th scope="col">Review</th>
+                    {columns.map(([id, label]) => (
+                      <th key={id} scope="col" aria-sort={column === id ? descending ? "descending" : "ascending" : undefined}>
+                        <button onClick={() => change("sort", column === id && !descending ? "-" + id : id)}>
+                          {label} <span aria-hidden="true">{column === id ? descending ? "↓" : "↑" : "↕"}</span>
+                        </button>
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {shown.map((item) => (
-                    <tr key={item.case_id}>
+                  {shown.slice((page - 1) * pageSize, page * pageSize).map((item) => (
+                    <tr key={item.case_id} className={item.case_id === returnTo ? "recent" : ""}
+                      onClick={(event) => {
+                        if (!(event.target as Element).closest("a") && !window.getSelection()?.toString())
+                          window.location.hash = caseHref(item.case_id);
+                      }}>
                       <th scope="row">
                         <a href={caseHref(item.case_id)} data-case={item.case_id}>
                           {item.case_id}
                         </a>
-                        <span className="sub">{printable(item.title)}</span>
+                        <span className="sub case-title">{printable(item.title)}</span>
                       </th>
                       <td data-label="Type">{CASE_TYPES[item.case_type]}</td>
                       <td data-label="Account or person">{printable(underReview(item))}</td>
@@ -195,7 +260,7 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
                       <td data-label="Deadline">
                         {item.deadline ? (
                           <>
-                            {when(item.deadline, item.as_of)}
+                            <Stamp at={item.deadline} item={item} />
                             <span className="sub">
                               {deadlineState(item) === "passed" ? "passed" : "not reached"} at{" "}
                               {clock(item.as_of)}
@@ -208,15 +273,14 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
                       <td data-label="Latest record">
                         {item.latest_record_at ? (
                           <>
-                            {when(item.latest_record_at, item.as_of)}
-                            <span className="sub">{zoneLabel(item.display_timezone)}</span>
+                            <Stamp at={item.latest_record_at} item={item} />
                           </>
                         ) : (
                           <span className="muted">None visible</span>
                         )}
                       </td>
                       <td data-label="Review">
-                        <ReviewLabel review={item.review} />
+                        <span className={"workflow " + item.review.state}><ReviewLabel review={item.review} /></span>
                       </td>
                     </tr>
                   ))}
@@ -224,6 +288,11 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
               </table>
             </div>
           )}
+          {pages > 1 && <div className="actions">
+            <button disabled={page === 1} onClick={() => change("page", String(page - 1))}>Previous page</button>
+            <span>Page {page} of {pages}</span>
+            <button disabled={page === pages} onClick={() => change("page", String(page + 1))}>Next page</button>
+          </div>}
         </>
       )}
     </section>

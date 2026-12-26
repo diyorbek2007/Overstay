@@ -7,11 +7,13 @@ export type Route =
   | { view: "relationships"; caseId: string; search: URLSearchParams }
   | { view: "compare"; search: URLSearchParams }
   | { view: "experiments"; search: URLSearchParams }
+  | { view: "import"; search: URLSearchParams }
   | { view: "capacity"; search: URLSearchParams };
 
 export function parseRoute(hash: string): Route {
   const [path = "", query = ""] = hash.replace(/^#/, "").split("?");
   const search = new URLSearchParams(query);
+  if (path === "/import") return { view: "import", search };
   if (path === "/compare") return { view: "compare", search };
   if (path === "/experiments") return { view: "experiments", search };
   if (path === "/capacity") return { view: "capacity", search };

@@ -85,6 +85,11 @@ const capacityPath = (name: string) => `/api/capacity/${encodeURIComponent(name)
 const casePath = (id: string) => `/api/cases/${encodeURIComponent(id)}`;
 
 export const api = {
+  importCase: (file: File, newVersion: boolean) =>
+    json<{ case_id: string; status: string; version: number; sha256: string }>(
+      "/api/cases" + query({ new_version: newVersion ? "true" : null }),
+      { ...post(null), body: file },
+    ),
   queue: (signal?: AbortSignal) =>
     json<{ cases: QueueCase[]; unreadable: string[] }>("/api/cases", undefined, signal),
 
