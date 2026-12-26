@@ -4,8 +4,18 @@ All versions are local, unpublished candidates.
 
 ## Unreleased
 
-Corrections from a security review, a full quality pass, one policy decision, and work on speed and
-upkeep. Every designed answer is unchanged.
+Corrections from a security review, a full quality pass, one policy decision, work on speed and upkeep, and
+new documentation. Every designed answer is unchanged. `--version` still says `0.5.0`.
+
+Documentation:
+
+- Added: a README that starts with one investigation, a [quickstart](docs/quickstart.md) with expected
+  output and troubleshooting, a 60-second walkthrough, one page about [testing](docs/testing.md), and five
+  screenshots of the running program.
+- Fixed: [security.md](docs/security.md) said that unknown identities and failed collections always give
+  `VERIFY`. A recorded removal in time outweighs such a later list; this is now stated as a known limit.
+- Fixed: the 0.5.0 release notes named superseded policy versions, and design documents called finished
+  parts planned.
 
 Speed and upkeep (measured on one laptop with invented cases, see `scripts/benchmark.py`):
 
