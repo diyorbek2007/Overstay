@@ -2,6 +2,17 @@
 
 All versions are local, unpublished candidates.
 
+## 0.5.0
+
+- Offline lab import: a folder with Security events as XML, member lists as CSV, approvals and a
+  manifest becomes a case that follows the same rules. `capture` lists files and gaps, `trace`
+  leads from a record to its source fields. The workspace shows both.
+- Cases can describe their event exports. A removal is not enough for `CLOSE` if the exports leave
+  a hole before the deadline (`EVENT_SOURCE_INCOMPLETE`). Existing cases are unaffected.
+- Database schema 4 records the source files of an imported version.
+- Fixed: an installed package lacked the experiment and capacity modules.
+- Contributor, security and third-party documents.
+
 ## 0.4.0
 
 - Analyst capacity simulation: the frozen requests of an experiment in a bounded queue, first come

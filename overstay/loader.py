@@ -16,9 +16,11 @@ from .lifecycle.model import LifecycleCase
 from .model import (
     ADDED,
     COLLECTION_STATUSES,
+    DATA_KINDS,
     REMOVED,
     TICKET_STATUSES,
     Case,
+    EventSource,
     GroupEvent,
     Snapshot,
     Ticket,
@@ -31,27 +33,34 @@ SCHEMA_VERSION = "0.1"
 MAX_BYTES = 1_048_576
 MAX_EVENTS = 2000
 MAX_SNAPSHOTS = 500
+MAX_EVENT_SOURCES = 50
 MAX_TICKETS = 500
 MAX_MEMBERS = 2000
 MAX_ALIASES = 500
 MAX_TEXT = 500
 MAX_RECORD_ID = 2**63 - 1
 
+_FILE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
+_SHA256 = re.compile(r"[0-9a-f]{64}")
 _REF = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,63}")
 _REQUIRED = object()
 
 
 def read_bounded(path: str | Path, limit: int = MAX_BYTES) -> str:
     """Read at most ``limit`` bytes of UTF-8 text from a regular file."""
+    return decode(read_bytes(path, limit), Path(path).name, limit)
+
+
+def read_bytes(path: str | Path, limit: int = MAX_BYTES) -> bytes:
+    """At most one byte more than ``limit``, so that the caller can refuse a larger file."""
     path = Path(path)
     try:
         if not path.is_file():
             raise InputError("not a readable regular file", path.name)
         with path.open("rb") as handle:
-            data = handle.read(limit + 1)
+            return handle.read(limit + 1)
     except OSError:
         raise InputError("could not read the file", path.name) from None
-    return decode(data, path.name, limit)
 
 
 def decode(data: bytes, where: str, limit: int = MAX_BYTES) -> str:
@@ -184,6 +193,81 @@ def check_ref(value: Any, where: str) -> str:
     return value
 
 
+def check_file_name(value: Any, where: str) -> str:
+    """A plain name inside one folder, never a path."""
+    if not isinstance(value, str) or not _FILE_NAME.fullmatch(value) or ".." in value:
+        raise InputError("must be a plain file name of letters, digits, '.', '_' or '-'", where)
+    return value
+
+
+def _origin(fields: Fields) -> dict | None:
+    """Where an imported record was read from. Shown to a reviewer, never used by the policy."""
+    value = fields.get("origin", None)
+    if value is None:
+        return None
+    inner = Fields(value, fields.path("origin"))
+    sha256 = inner.get("sha256")
+    if not isinstance(sha256, str) or not _SHA256.fullmatch(sha256):
+        raise InputError("must be a lower-case SHA-256 value", inner.path("sha256"))
+    rows = inner.items("fields", MAX_MEMBERS) if "fields" in inner.data else []
+    for index, row in enumerate(rows):
+        where = f"{inner.path('fields')}[{index}]"
+        if not isinstance(row, list) or len(row) != 3:
+            raise InputError("must hold a field, its source and the source value", where)
+        check_text(row[0], where)
+        check_text(row[1], where)
+        if row[2]:
+            check_text(row[2], where)
+        elif row[2] not in (None, ""):
+            raise InputError("must be text or null", where)
+    notes = inner.items("notes", 50) if "notes" in inner.data else []
+    origin = {
+        "file": check_file_name(inner.get("file"), inner.path("file")),
+        "sha256": sha256,
+        "data": inner.choice("data", DATA_KINDS),
+        "position": inner.integer("position") if "position" in inner.data else None,
+        "fields": [list(row) for row in rows],
+        "notes": [check_text(note, inner.path("notes")) for note in notes],
+    }
+    inner.done()
+    return origin
+
+
+def parse_event_source(data: Any, where: str) -> EventSource:
+    """What must be stated is required: an unmentioned filter would look like full coverage."""
+    fields = Fields(data, where)
+    collected = fields.time("collected_at")
+    available, defaulted = fields.optional_time("available_at", collected)
+    until, _ = fields.optional_time("covers_until", collected)
+    start = None if fields.get("covers_from") is None else fields.time("covers_from")
+    if until > collected or (start is not None and start > until):
+        raise InputError("covers_from, covers_until and collected_at are not in order", where)
+    ids = fields.get("event_ids")
+    if ids is not None and (not isinstance(ids, list) or not 1 <= len(ids) <= 100
+                            or any(type(i) is not int or not 0 <= i <= 65535 for i in ids)):
+        raise InputError("must be null (every event) or a list of event IDs",
+                         fields.path("event_ids"))
+    source = EventSource(
+        ref=fields.ref("ref"),
+        source=fields.text("source"),
+        host=fields.text("host"),
+        channel=fields.choice("channel", ("Security",)),
+        capture_id=fields.ref("capture_id"),
+        collected_at=collected,
+        available_at=available,
+        collection_status=fields.choice("collection_status", COLLECTION_STATUSES),
+        covers_from=start,
+        covers_until=until,
+        event_ids=None if ids is None else tuple(sorted(set(ids))),
+        other_filter=fields.text("other_filter", nullable=True),
+        error_detail=fields.text("error_detail", None),
+        available_at_defaulted=defaulted,
+        origin=_origin(fields),
+    )
+    fields.done()
+    return source
+
+
 def parse_ticket(data: Any, where: str, export_available: datetime) -> Ticket:
     fields = Fields(data, where)
     ticket_id = fields.ref("ticket_id")
@@ -236,6 +320,7 @@ def parse_export(data: Any) -> TicketExport:
             for index, entry in enumerate(entries)
         ),
         available_at_defaulted=defaulted,
+        origin=_origin(fields),
     )
     fields.done()
     return export
@@ -263,6 +348,7 @@ def parse_event(data: Any, where: str) -> GroupEvent:
         group_sid=fields.identity("group_sid"),
         member_name_raw=_optional_raw_name(fields),
         available_at_defaulted=defaulted,
+        origin=_origin(fields),
         raw=dict(data),
     )
     fields.done()
@@ -299,6 +385,7 @@ def parse_snapshot(data: Any, where: str) -> Snapshot:
         ),
         error_detail=fields.text("error_detail", None),
         available_at_defaulted=defaulted,
+        origin=_origin(fields),
         raw=dict(data),
     )
     fields.done()
@@ -323,12 +410,18 @@ def _check_references(case: Case) -> None:
         "ticket revision": {t.revision_id for t in case.ticket_export.tickets},
         "group event": {e.ref for e in case.group_events},
         "snapshot": {s.ref for s in case.snapshots},
+        "event export": {s.ref for s in case.event_sources},
     }
     seen: set[str] = set()
     for refs in groups.values():
         if seen & refs:
             raise InputError("one reference is used by two different kinds of record", "ref")
         seen |= refs
+    if len({s.ref for s in case.event_sources}) < len(case.event_sources):
+        raise InputError("two event exports share a reference", "event_sources")
+    captures = {(s.channel, s.capture_id) for s in case.event_sources}
+    if captures and any((e.channel, e.capture_id) not in captures for e in case.group_events):
+        raise InputError("an event belongs to a capture without an event export", "group_events")
 
 
 def _ticket_payload(ticket: Ticket) -> tuple:
@@ -408,6 +501,12 @@ def _parse_admin_case(data: Any) -> Case:
             parse_snapshot(entry, f"snapshots[{index}]")
             for index, entry in enumerate(fields.items("snapshots", MAX_SNAPSHOTS))
         ),
+        event_sources=tuple(
+            parse_event_source(entry, f"event_sources[{index}]")
+            for index, entry in enumerate(
+                fields.items("event_sources", MAX_EVENT_SOURCES)
+                if "event_sources" in fields.data else ())
+        ),
     )
     fields.done()
     _check_references(case)
@@ -422,8 +521,13 @@ def load_case_text(text: str) -> "Case | LifecycleCase":
 def load_case_file(
     path: str | Path, events_csv: str | Path | None = None
 ) -> "Case | LifecycleCase":
-    """Load a case from disk, optionally adding group events from a CSV file."""
-    data = parse_json(read_bounded(path))
+    """Load a case file or a capture folder, optionally adding group events from a CSV file."""
+    if Path(path).is_dir():
+        from .capture.manifest import load_capture
+
+        data = load_capture(path)
+    else:
+        data = parse_json(read_bounded(path))
     if events_csv is not None:
         from .csvio import parse_events_csv
 

@@ -126,10 +126,29 @@ def import_case(db: sqlite3.Connection, text: str, *, new_version: bool = False)
             raise Conflict(
                 f"case {case.case_id} already holds different evidence (version {latest}); "
                 "nothing was changed. Import as a new version to keep both.")
-        db.execute(
+        cursor = db.execute(
             "INSERT INTO evidence_versions (case_id, version, sha256, document, imported_at) "
             "VALUES (?, ?, ?, ?, ?)", (case.case_id, version, digest, text, _now()))
-    return {"status": status, "case_id": case.case_id, "version": version, "sha256": digest}
+        shared = _record_files(db, cursor.lastrowid, case)
+    return {"status": status, "case_id": case.case_id, "version": version, "sha256": digest,
+            **({"files_also_in": shared} if shared else {})}
+
+
+def _record_files(db: sqlite3.Connection, evidence_id: int, case: AnyCase) -> list[str]:
+    """Remember the source files of an imported case. Returns other cases that used one."""
+    if isinstance(case, LifecycleCase):
+        return []
+    records = [r for r in (case.ticket_export, *case.event_sources, *case.snapshots) if r.origin]
+    db.executemany(
+        "INSERT INTO source_files VALUES (?, ?, ?, ?, ?)",
+        [(evidence_id, position, r.ref, r.origin["file"], r.origin["sha256"])
+         for position, r in enumerate(records)])
+    return [row["case_id"] for row in db.execute(
+        "SELECT DISTINCT v.case_id FROM source_files mine "
+        "JOIN source_files other ON other.sha256 = mine.sha256 "
+        "JOIN evidence_versions v ON v.id = other.evidence_id "
+        "WHERE mine.evidence_id = ? AND v.case_id <> ? ORDER BY v.case_id",
+        (evidence_id, case.case_id))]
 
 
 def _latest_visible_record(view: AnyView) -> str | None:

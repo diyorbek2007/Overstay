@@ -66,3 +66,40 @@ Start with `scripts/start.sh` and open `http://127.0.0.1:8000`. Use synthetic da
 
 The lesson: a timely action can be invisible to an earlier reviewer. A judgment is measured
 against what had arrived, not against what had happened.
+
+---
+
+# Three-minute walkthrough: an offline lab capture
+
+`cases/lab/LAB-02` is a synthetic capture: two log exports, two member lists (one failed) and one
+approval until 10:30. It is 10:45.
+
+1. What was collected, and what is missing? No recommendation yet.
+
+   ```bash
+   python3 -m overstay capture cases/lab/LAB-02
+   ```
+
+2. Decide. Then compare:
+
+   ```bash
+   python3 -m overstay review cases/lab/LAB-02
+   ```
+
+   `ESCALATE`: the list from 10:41 still names the member. The failed list from 10:35 proves nothing.
+
+3. Do not take the addition on trust. Follow it to the file:
+
+   ```bash
+   python3 -m overstay trace cases/lab/LAB-02 SEC-1010:5121
+   ```
+
+   Open `security-1010.xml`, find entry 2 and compare the values. `sha256sum` gives the same hash.
+
+4. Now the same question with a removal on record, but a filtered export:
+
+   ```bash
+   python3 -m overstay review cases/lab/LAB-03
+   ```
+
+   `VERIFY`. The removal is real. What the filter left out is unknown.

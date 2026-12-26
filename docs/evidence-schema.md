@@ -3,7 +3,9 @@
 > **Status:** Phase 00 Design Specification (normalized JSON contract for planned Phases 01–03).
 >
 > **Later additions:** departure, transfer and contract-end cases use a separate format, described
-> in [lifecycle-policy.md](lifecycle-policy.md). The format below is unchanged.
+> in [lifecycle-policy.md](lifecycle-policy.md). Since 0.5.0 a case may also hold `event_sources`
+> (what each log export was meant to contain) and an `origin` on a record (the file it was read
+> from). Both are optional and described in [lab-import.md](lab-import.md). Nothing else changed.
 >
 > **Scope:** One focal workstation and one focal subject membership per case. Unrelated hosts, groups, or members may be present in the same input bundle and must be preserved as context without corrupting focal matching.
 
@@ -397,3 +399,4 @@ These rules close gaps found while checking the design before implementation. Th
 | `SNAPSHOT_COLLECTION_FAILED` | `VERIFY` | Only a `failed` or `partial` post-expiry snapshot exists (even if its member list is `[]`), with no independent complete evidence resolving the case. |
 | `ONLY_PRE_EXPIRY_SNAPSHOT_AVAILABLE` | `VERIFY` | Only pre-expiry (`collected_at < approved_end`) snapshot evidence exists after the deadline has passed. |
 | `NO_FOCAL_GRANT_OBSERVED` | `VERIFY` | No available focal `4732` grant exists for `(focal_host, focal_group_sid, focal_member_sid)` at `as_of`. |
+| `EVENT_SOURCE_INCOMPLETE` | `VERIFY` | A timely removal was recorded, but the described Security log exports do not completely cover the time from that removal to `approved_end`, so a later addition could be missing (see [lab-import.md](lab-import.md)). |

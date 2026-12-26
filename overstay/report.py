@@ -12,7 +12,8 @@ import unicodedata
 from .engine import AnyDecision, assess_view
 from .graph import INFERRED, relationships
 from .lifecycle.engine import LifecycleDecision
-from .visibility import AnyView
+from .records import describe_records
+from .visibility import AnyView, LifecycleView
 
 FORMATS = ("text", "json", "markdown", "html")
 GRAPH_FORMATS = ("text", "json", "markdown")
@@ -67,6 +68,17 @@ def _record_facts(record: dict) -> list[tuple[str, str]]:
             ("record", f"{record['capture_id']} #{record['event_record_id']}"),
             ("source", record["source"]),
         ]
+    elif kind == "event_export":
+        asked = "all" if record["event_ids"] is None else ", ".join(map(str, record["event_ids"]))
+        facts = [
+            ("host", record["host"]), ("collection", record["collection_status"]),
+            ("period", f"{record['covers_from'] or 'oldest event in the log'} to "
+                       f"{record['covers_until']}"),
+            ("event IDs asked for", asked), ("other filter", record["other_filter"] or "none"),
+            ("capture", record["capture_id"]), ("source", record["source"]),
+        ]
+        if record["error_detail"]:
+            facts.append(("error", record["error_detail"]))
     elif kind in _LIFECYCLE_FACTS:
         facts = [(label, value) for label, value in _LIFECYCLE_FACTS[kind](record) if value]
         facts += [("source", record["source"])] if record["source"] else []
@@ -79,7 +91,16 @@ def _record_facts(record: dict) -> list[tuple[str, str]]:
         ]
         if record["error_detail"]:
             facts.append(("error", record["error_detail"]))
-    return facts
+    return facts + _origin_facts(record.get("origin"))
+
+
+def _origin_facts(origin: dict | None) -> list[tuple[str, str]]:
+    """The file an imported record came from. ``overstay trace`` lists the single fields."""
+    if not origin:
+        return []
+    place = f", entry {origin['position']}" if origin["position"] is not None else ""
+    return [("read from", f"{origin['file']}{place}"), ("file SHA-256", origin["sha256"]),
+            *(("import note", note) for note in origin["notes"])]
 
 
 def _who(identity: dict) -> str:
@@ -135,7 +156,7 @@ _LIFECYCLE_FACTS = {
 
 KIND_NAMES = {
     "ticket_export": "Ticket export", "ticket": "Ticket revision",
-    "event": "Security event", "snapshot": "Membership snapshot",
+    "event": "Security event", "event_export": "Event export", "snapshot": "Membership snapshot",
     "hr_record": "HR record", "role_definition": "Role definition",
     "account_link": "Account link", "account_status": "Account status",
     "access_list": "Access list", "activity": "Account activity",
@@ -159,6 +180,17 @@ def _case_facts(decision: AnyDecision) -> list[tuple[str, str]]:
         facts.append(("Access should end by", decision.deadline))
     facts.append(("Responsible reviewer", decision.responsible_reviewer))
     return facts
+
+
+def _data_kind(decision: AnyDecision) -> str:
+    """What the records are, as their owner declared it. The program cannot verify this."""
+    return _kind_of_data(decision.records)
+
+
+def _kind_of_data(records: list[dict]) -> str:
+    kinds = {r["origin"]["data"] for r in records if r.get("origin")}
+    return "Sanitized lab export, as declared by its owner." if "sanitized_lab" in kinds \
+        else "Synthetic lab case."
 
 
 def _follow_up(decision: AnyDecision) -> list[str]:
@@ -277,6 +309,11 @@ def _relationships_markdown(graph: dict) -> list[str]:
     return lines + ["", *(f"- {md(note)}" for note in _relationship_notes(graph)), ""]
 
 
+def _view_data(view: AnyView) -> str:
+    return "Synthetic lab case." if isinstance(view, LifecycleView) \
+        else _kind_of_data(describe_records(view))
+
+
 def render_relationships(view: AnyView, output_format: str) -> str:
     """The relationships on their own. No recommendation is computed or included."""
     graph = relationships(view)
@@ -285,7 +322,7 @@ def render_relationships(view: AnyView, output_format: str) -> str:
     if output_format == "markdown":
         return "\n".join([
             f"# {md(graph['case_id'])} · Relationships", "",
-            f"Review cutoff: {md(graph['as_of'])}. Synthetic lab case. No recommendation is "
+            f"Review cutoff: {md(graph['as_of'])}. {_view_data(view)} No recommendation is "
             "included.", "", *_relationships_markdown(graph)]).rstrip() + "\n"
     lines = [f"{graph['case_id']} — relationships as of {graph['as_of']}", ""]
     for start, meaning, end, basis, current, moment, refs in relationship_rows(graph):
@@ -301,7 +338,7 @@ def to_markdown(decision: AnyDecision, reviews: list[dict] | None = None,
     lines = [
         f"# {md(decision.case_id)} · {md(decision.title)}",
         "",
-        "Synthetic lab case. The recommendation below comes from the program; the analyst "
+        f"{_data_kind(decision)} The recommendation below comes from the program; the analyst "
         "judgment is separate.",
         "",
         f"- Review cutoff: {md(decision.as_of)} (display zone {md(decision.display_timezone)})",
@@ -455,7 +492,7 @@ def to_html(decision: AnyDecision, graph: dict | None = None) -> str:
 <h1>{h(decision.case_id)} · {h(decision.title)}</h1>
 <p>Review cutoff <strong>{h(decision.as_of)}</strong> (display zone {h(decision.display_timezone)}).
 {about}</p>
-<p class="note">Synthetic lab case. Read the evidence and decide for yourself before opening the
+<p class="note">{_data_kind(decision)} Read the evidence and decide for yourself before opening the
 recommendation.</p>
 
 <h2>Timeline</h2>

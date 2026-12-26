@@ -1,0 +1,47 @@
+{
+  "description": "Designed answers for the synthetic lab captures. Never read at runtime.",
+  "policy_version": "lab-policy-1.1",
+  "cases": [
+    {
+      "case_id": "LAB-01",
+      "action": "CLOSE",
+      "reason_code": "TIMELY_REMOVAL_RECORDED",
+      "required_refs": [
+        "TX-31",
+        "CHG-301-r1",
+        "SEC-1040:5121",
+        "SEC-1040:5188",
+        "MEM-1041"
+      ],
+      "controlling_ref": "SEC-1040:5188",
+      "delay_seconds": 0
+    },
+    {
+      "case_id": "LAB-02",
+      "action": "ESCALATE",
+      "reason_code": "MEMBER_OBSERVED_AFTER_EXPIRY",
+      "required_refs": [
+        "TX-31",
+        "CHG-301-r1",
+        "SEC-1010:5121",
+        "MEM-1041"
+      ],
+      "controlling_ref": "MEM-1041",
+      "delay_seconds": 660
+    },
+    {
+      "case_id": "LAB-03",
+      "action": "VERIFY",
+      "reason_code": "EVENT_SOURCE_INCOMPLETE",
+      "required_refs": [
+        "TX-31",
+        "CHG-301-r1",
+        "SEC-1040:5121",
+        "SEC-1040:5188",
+        "SEC-1040"
+      ],
+      "controlling_ref": "SEC-1040",
+      "delay_seconds": null
+    }
+  ]
+}

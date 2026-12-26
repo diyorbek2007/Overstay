@@ -5,6 +5,7 @@ membership, privilege use, intent or compromise.
 """
 
 from .correlate import Evidence
+from .model import EventSource
 from .policy import ESCALATE, Finding
 from .timeutil import clock, format_delay
 
@@ -72,6 +73,9 @@ NEXT_ACTIONS = {
         "Investigate the collection failure and capture a complete snapshot.",
     "ONLY_PRE_EXPIRY_SNAPSHOT_AVAILABLE":
         "Collect a snapshot taken after the deadline and check removal-event forwarding.",
+    "EVENT_SOURCE_INCOMPLETE":
+        "Export the Security log again for the whole period, without the extra filter, and look "
+        "for a later addition before closing.",
     "NO_FOCAL_GRANT_OBSERVED":
         "Confirm the investigation target and that addition events are being collected.",
 }
@@ -84,12 +88,21 @@ def _join(refs) -> str:
     return f"{', '.join(refs[:-1])} and {refs[-1]}"
 
 
+def export_gap(source: EventSource) -> str:
+    """Why events may be missing from an export, or an empty string."""
+    if source.collection_status != "complete":
+        return {"failed": "failed"}.get(source.collection_status, f"is {source.collection_status}")
+    if source.left_out:
+        return f"left out event {_join(str(i) for i in source.left_out)}"
+    return "used an additional filter" if source.other_filter else ""
+
+
 def summarize(evidence: Evidence, finding: Finding) -> str:
     view, case, zone = evidence.view, evidence.view.case, evidence.view.case.zone
     grant, approval = evidence.grant, evidence.approval
     member = view.name(case.focal_member_sid)
     cutoff = clock(view.as_of, zone)
-    records = {r.ref: r for r in (*view.events, *view.snapshots, *view.tickets)}
+    records = {r.ref: r for r in (*view.events, *view.snapshots, *view.tickets, *view.event_sources)}
     key = records.get(finding.controlling)
     delay = format_delay(finding.delay_seconds) if finding.delay_seconds else ""
 
@@ -113,6 +126,12 @@ def summarize(evidence: Evidence, finding: Finding) -> str:
                     + (f"{delay} after {label} ended at {end}." if delay
                        else f"exactly when {label} ended.")
                     + f" No matching removal is visible by {cutoff}.")
+        case "EVENT_SOURCE_INCOMPLETE":
+            why = export_gap(key) or (
+                f"starts at {clock(key.covers_from, zone)}, and no complete export covers the time "
+                "before" if key.covers_from else "does not cover the whole period")
+            return (f"{removals} records removal of {member} before the {end} end of {label}, but "
+                    f"event export {key.ref} {why}. A later addition could be missing.")
         case "LATE_REMOVAL_RECORDED":
             return (f"{key.ref} records removal of {member} at {clock(key.occurred_at, zone)}, "
                     f"{delay} after {label} ended at {end}.")
@@ -225,6 +244,14 @@ def open_questions(evidence: Evidence, finding: Finding) -> list[str]:
                 questions.append(
                     f"{snapshot.ref} listed {member} at {clock(snapshot.collected_at, zone)}; "
                     "no deadline could be established to judge it against.")
+    for source in evidence.event_sources:
+        if (gap := export_gap(source)) and source.ref not in cited:
+            questions.append(f"Event export {source.ref} {gap}, so events may be missing.")
+    if evidence.event_sources:
+        last = max(s.covers_until for s in evidence.event_sources)
+        if last < view.as_of:
+            questions.append(f"The event exports end at {clock(last, zone)}. Later changes on "
+                             f"{case.focal_host} were not collected.")
     if evidence.earlier_grants:
         refs = _join(e.ref for e in evidence.earlier_grants)
         questions.append(

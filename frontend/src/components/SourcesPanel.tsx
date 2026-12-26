@@ -3,6 +3,7 @@ import type { CaseEvidence } from "../types";
 
 const KIND_NAMES: Record<string, string> = {
   ticket_export: "Ticket export",
+  event_export: "Event export",
   snapshot: "Snapshot",
   exception_export: "Exception list",
   account_status: "Account status",
@@ -15,6 +16,8 @@ export function commonGaps(data: CaseEvidence): string[] {
   for (const source of data.sources) {
     if (source.status === "partial" || source.status === "failed")
       gaps.push(`${KIND_NAMES[source.kind] ?? source.kind} ${source.ref}: collection ${source.status}.`);
+    if (source.status === "filtered")
+      gaps.push(`Event export ${source.ref} was filtered, so changes may be missing from it.`);
   }
   for (const { kept, duplicate } of data.duplicates)
     gaps.push(`${duplicate} repeats ${kept} and is counted once.`);

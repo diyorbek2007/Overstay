@@ -11,6 +11,7 @@ venv/
 # Local environment & private raw exports (never commit raw logs or secrets)
 .env
 .env.*
+captures/
 *.evtx
 *.etl
 *.pcap

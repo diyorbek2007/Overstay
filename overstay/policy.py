@@ -245,6 +245,11 @@ def _with_removals(
     if unscoped:
         return finding(VERIFY, "ESSENTIAL_IDENTITY_MISSING", unscoped[-1], unscoped)
 
+    # An event export with a hole after the removal could hide a new addition.
+    unseen = evidence.unseen_exports(latest.occurred_at, end)
+    if unseen:
+        return finding(VERIFY, "EVENT_SOURCE_INCOMPLETE", unseen[-1], unseen)
+
     # P6.
     return finding(CLOSE, "TIMELY_REMOVAL_RECORDED", latest,
                    delay_seconds=0, expiry_coincided=latest.occurred_at == end)

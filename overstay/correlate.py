@@ -8,7 +8,7 @@ Identity comparisons use full SIDs only, never names.
 from dataclasses import dataclass
 from datetime import datetime
 
-from .model import ADDED, REMOVED, GroupEvent, Snapshot, Ticket, same_host
+from .model import ADDED, REMOVED, EventSource, GroupEvent, Snapshot, Ticket, same_host
 from .visibility import View
 
 # Approval states
@@ -61,9 +61,36 @@ class Evidence:
     #: focal-host snapshots whose group SID is unavailable
     unscoped_snapshots: tuple[Snapshot, ...]
     exclusions: tuple[Exclusion, ...]
+    #: Security log exports of the focal host, oldest first; empty if none were described
+    event_sources: tuple[EventSource, ...] = ()
 
     def lists_member(self, snapshot: Snapshot) -> bool:
         return self.view.case.focal_member_sid in snapshot.direct_member_sids
+
+    def unseen_exports(self, since: datetime, until: datetime) -> tuple[EventSource, ...]:
+        """The exports that leave a hole between ``since`` and ``until``, or nothing.
+
+        A change that happened in such a hole would not be in the evidence. Time after the
+        last export is not a hole: like any later change it is simply not known yet.
+        """
+        if not self.event_sources:
+            return ()
+        until = min(until, max(s.covers_until for s in self.event_sources))
+        known = since
+        while True:
+            reach = [s.covers_until for s in self.event_sources if s.whole
+                     and (s.covers_from is None or s.covers_from <= known) and s.covers_until >= known]
+            if not reach:
+                break
+            if max(reach) >= until:
+                return ()
+            if max(reach) == known:
+                break
+            known = max(reach)
+        return (tuple(s for s in self.event_sources if not s.whole and s.covers_until >= known)
+                or tuple(s for s in self.event_sources
+                         if s.covers_from is not None and s.covers_from > known)
+                or self.event_sources[-1:])
 
     def relevant_contradictions(self) -> tuple[tuple[str, ...], ...]:
         case = self.view.case
@@ -295,4 +322,5 @@ def correlate(view: View) -> Evidence:
         snapshots=tuple(scoped),
         unscoped_snapshots=tuple(unscoped),
         exclusions=tuple(sorted(set(exclusions), key=lambda x: (x.ref, x.reason))),
+        event_sources=tuple(s for s in view.event_sources if same_host(s.host, case.focal_host)),
     )

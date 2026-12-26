@@ -2,44 +2,65 @@
 
 **Who still has access, and should they?**
 
-Overstay is a read-only, offline investigation aid for a junior SOC analyst. It takes an
-approved change ticket, Windows group-change events (`4732` / `4733`) and membership snapshots,
-and states what was approved, what was observed by a chosen time, what is still unknown and what
-a human should do next. It also reviews remaining access after a departure, a transfer or a
-contract end, under separate policies. It never changes an account.
+Someone gets administrator rights on a computer for half an hour. Was the access really removed? An
+analyst has a ticket, some Windows log entries and perhaps a list of members, and has to say what
+these prove. Overstay lines the records up in time, says what was approved, what was seen, what is
+still unknown and what a person should do next.
 
-> **Status: v0.4.0 local candidate.** Synthetic data only. Not published, not independently
-> reviewed, no licence chosen.
+It also reviews access that remains after someone leaves, moves or reaches the end of a contract.
+It only reads files. It never changes an account and never connects to another system.
 
-## Try it (Python 3.11+, nothing to install)
+> **Status: v0.5.0 local candidate.** Synthetic data only; not yet tried with a file from a real
+> Windows computer. Not published, not independently reviewed, no licence chosen.
 
-```bash
-python3 -m overstay review cases/catalog/CASE-02.json
-```
+## Try it: one command
 
-```bash
-python3 -m overstay review cases/catalog/CASE-02.json --format html --output report.html
-```
+You need Python 3.11 or newer. There is nothing to install. In the folder of this README:
 
 ```bash
-python3 -m overstay evaluate cases/catalog --expected tests/expected/catalog.json
+python3 -m overstay review cases/lab/LAB-02
 ```
+
+The answer is `ESCALATE`, one of four:
+
+| Answer | Meaning |
+| --- | --- |
+| `CLOSE` | The records show removal in time. |
+| `WATCH` | The permitted time is still running. |
+| `VERIFY` | The records cannot settle it. Get more evidence. |
+| `ESCALATE` | Someone has to act: for example, still a member after the end. |
+
+It is a recommendation with its reasons and open questions. A person decides. Where does the
+statement come from? Follow one record back to its file:
 
 ```bash
-python3 -m unittest discover -s tests -t .
+python3 -m overstay trace cases/lab/LAB-02 SEC-1010:5121
 ```
 
-A guided version is in [docs/walkthrough.md](docs/walkthrough.md). Sample output:
-[report](examples/reports/CASE-02.md) and [handoffs](examples/handoffs).
+Next: the [walkthroughs](docs/walkthrough.md), a [sample report](examples/reports/LAB-02.md) and
+[sample handoffs](examples/handoffs).
 
 ## Workspace in the browser
+
+Also needs Node 22.12 or newer. The first start downloads packages from PyPI and npm.
 
 ```bash
 scripts/start.sh
 ```
 
-Then open `http://127.0.0.1:8000`. See [docs/workspace.md](docs/workspace.md), and
-[docs/api.md](docs/api.md) for the service, its protections, backup and restore.
+Open `http://127.0.0.1:8000`; stop with Ctrl+C. The evidence comes first and the recommendation stays
+hidden until you ask for it. See [docs/workspace.md](docs/workspace.md), and [docs/api.md](docs/api.md)
+for the service, its protections, backup and restore.
+
+## Where it was tried
+
+| Environment | Command line | Workspace |
+| --- | --- | --- |
+| Linux, Python 3.14.6, Node 24.18, Chromium 150 | tested | tested |
+| Python 3.11, 3.12, 3.13 | intended, **not run** | intended, **not run** |
+| macOS; Windows as the reviewer's computer | not tried | not tried (`start.sh` needs a POSIX shell) |
+| Firefox | | Firefox 140: main pages open without errors; no full walk |
+| Safari, screen readers | | not tried |
 
 ## The demonstration
 
@@ -52,6 +73,28 @@ from 09:00 to 09:30. The addition happens at 09:04; the deadline stays 09:30.
 | Snapshot at 09:42 lists the member | `ESCALATE` | Still a member 12 minutes after it ended. |
 | No removal and no usable snapshot | `VERIFY` | The outcome is unknown. |
 | (At 09:20, still in the window) | `WATCH` | Cleanup is not yet due. |
+
+Check all designed answers, and the tests:
+
+```bash
+python3 -m overstay evaluate cases/catalog --expected tests/expected/catalog.json
+```
+
+```bash
+python3 -m unittest discover -s tests -t .
+```
+
+## Your own lab export
+
+A capture is a folder with a log export as XML, member lists as CSV, the approvals and a short
+description of what was collected. This one has a removal on record, but a filtered export:
+
+```bash
+python3 -m overstay review cases/lab/LAB-03
+```
+
+`VERIFY`: nobody knows what the filter left out. The format, the collection commands and what is
+still untested are in [docs/lab-import.md](docs/lab-import.md). Sanitize files before they leave the lab.
 
 ## Leaving, moving and contract end
 
@@ -97,6 +140,8 @@ two. See [docs/capacity.md](docs/capacity.md).
 | Command | Purpose |
 | --- | --- |
 | `validate <case>` | Check a case and list the records visible at the cutoff. |
+| `capture <folder>` | Check a lab capture: files, periods, gaps. `--output` writes the case document. |
+| `trace <case> <record>` | Follow one record back to its source file and fields. |
 | `inspect <case>` | Show which records were matched or excluded, and why. |
 | `relationships <case>` | People, accounts, approvals and observations that the records connect. `--format text\|json\|markdown`. |
 | `capacity run\|item` | Simulate what a limited team finishes. `--exercise`, `--sample` or `--seed N`; `--analysts`, `--shift-minutes`. |
@@ -105,12 +150,16 @@ two. See [docs/capacity.md](docs/capacity.md).
 | `evaluate <dir> --expected <file>` | Compare cases with designed answers. |
 | `db init\|load-samples\|import\|backup\|restore` | Manage the local database. |
 
+`<case>` is a case file or a capture folder.
+
 Exit codes: `0` success, `1` evaluation mismatch, `2` invalid input.
 
 ## Documentation
 
 | Document | Contents |
 | --- | --- |
+| [docs/walkthrough.md](docs/walkthrough.md) | Guided tours of one to three minutes |
+| [docs/lab-import.md](docs/lab-import.md) | Capture format, field mapping, what is still unknown |
 | [docs/design-note.md](docs/design-note.md) | Problem, boundaries and failure modes |
 | [docs/evidence-schema.md](docs/evidence-schema.md) | Record formats and processing rules |
 | [docs/policy-table.md](docs/policy-table.md) | Ordered policy and the 20 scenarios |
@@ -122,9 +171,17 @@ Exit codes: `0` success, `1` evaluation mismatch, `2` invalid input.
 | [docs/workspace.md](docs/workspace.md) | Browser workspace |
 | [docs/api.md](docs/api.md) | Local HTTP service and storage |
 | [cases/README.md](cases/README.md) | Synthetic data and input formats |
+| [CHANGELOG.md](CHANGELOG.md), [release notes](docs/release-notes/v0.5.0.md) | What changed, what is pending |
+| [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) | How to work on it, how to report a problem |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Packages and sources used |
 
 ## What it cannot tell you
 
 A snapshot shows direct membership at one moment. Nothing here proves continuous membership, use
 of the access, the state of an existing logon session, nested group access, intent or compromise.
-Agreement with the designed cases is not detection accuracy.
+An export shows only what its filter let through. Agreement with the designed cases is not detection
+accuracy.
+
+## Licence
+
+None yet. The owner has not chosen one, so no permission to copy, change or distribute is given.

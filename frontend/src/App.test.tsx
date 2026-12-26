@@ -40,7 +40,7 @@ describe("queue", () => {
     fakeServer();
     start();
     const table = await screen.findByRole("table");
-    expect(within(table).getAllByRole("row")).toHaveLength(6);
+    expect(within(table).getAllByRole("row")).toHaveLength(8);
     const row = within(table).getByRole("row", { name: /CASE-02/ });
     expect(row.textContent).toContain("BRANCH-PC07");
     expect(row.textContent).toContain("field.tech");
@@ -55,14 +55,14 @@ describe("queue", () => {
     const { user } = start();
     await screen.findByRole("table");
     await user.type(screen.getByRole("searchbox"), "case-18");
-    expect(screen.getByText("1 of 5 cases")).toBeTruthy();
+    expect(screen.getByText("1 of 7 cases")).toBeTruthy();
     expect(window.location.hash).toBe("#/?q=case-18");
     await user.type(screen.getByRole("searchbox"), "zzz");
     expect(screen.getByText(/No case matches/)).toBeTruthy();
     await user.click(screen.getByRole("link", { name: /Clear search/ }));
-    await waitFor(() => expect(screen.getByText("5 of 5 cases")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("7 of 7 cases")).toBeTruthy());
     await user.selectOptions(screen.getByLabelText("Review state"), "reviewed");
-    expect(screen.getByText("0 of 5 cases")).toBeTruthy();
+    expect(screen.getByText("0 of 7 cases")).toBeTruthy();
   });
 
   it("explains how to load samples when there are no cases", async () => {

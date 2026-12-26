@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <Provider Name="Microsoft-Windows-Security-Auditing" Guid="{54849625-5478-4994-A5BA-3E3B0328C30D}" />
+      <EventID>4732</EventID>
+      <Version>0</Version>
+      <Level>0</Level>
+      <Task>13826</Task>
+      <Opcode>0</Opcode>
+      <Keywords>0x8020000000000000</Keywords>
+      <TimeCreated SystemTime="2026-12-14T05:03:12.4418290Z" />
+      <EventRecordID>5121</EventRecordID>
+      <Correlation />
+      <Execution ProcessID="668" ThreadID="1092" />
+      <Channel>Security</Channel>
+      <Computer>LAB-PC01.lab.example</Computer>
+      <Security />
+    </System>
+    <EventData>
+      <Data Name="MemberName">-</Data>
+      <Data Name="MemberSid">S-1-5-21-1004336348-1177238915-682003330-1128</Data>
+      <Data Name="TargetUserName">Administrators</Data>
+      <Data Name="TargetDomainName">Builtin</Data>
+      <Data Name="TargetSid">S-1-5-32-544</Data>
+      <Data Name="SubjectUserSid">S-1-5-21-1004336348-1177238915-682003330-1104</Data>
+      <Data Name="SubjectUserName">lab.helpdesk</Data>
+      <Data Name="SubjectDomainName">LAB</Data>
+      <Data Name="SubjectLogonId">0x3e7a1</Data>
+      <Data Name="PrivilegeList">-</Data>
+    </EventData>
+  </Event>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <Provider Name="Microsoft-Windows-Security-Auditing" Guid="{54849625-5478-4994-A5BA-3E3B0328C30D}" />
+      <EventID>4733</EventID>
+      <Version>0</Version>
+      <Level>0</Level>
+      <Task>13826</Task>
+      <Opcode>0</Opcode>
+      <Keywords>0x8020000000000000</Keywords>
+      <TimeCreated SystemTime="2026-12-14T05:24:40.0172310Z" />
+      <EventRecordID>5188</EventRecordID>
+      <Correlation />
+      <Execution ProcessID="668" ThreadID="1092" />
+      <Channel>Security</Channel>
+      <Computer>LAB-PC01.lab.example</Computer>
+      <Security />
+    </System>
+    <EventData>
+      <Data Name="MemberName">-</Data>
+      <Data Name="MemberSid">S-1-5-21-1004336348-1177238915-682003330-1128</Data>
+      <Data Name="TargetUserName">Administrators</Data>
+      <Data Name="TargetDomainName">Builtin</Data>
+      <Data Name="TargetSid">S-1-5-32-544</Data>
+      <Data Name="SubjectUserSid">S-1-5-21-1004336348-1177238915-682003330-1104</Data>
+      <Data Name="SubjectUserName">lab.helpdesk</Data>
+      <Data Name="SubjectDomainName">LAB</Data>
+      <Data Name="SubjectLogonId">0x3e7a1</Data>
+      <Data Name="PrivilegeList">-</Data>
+    </EventData>
+  </Event>
+</Events>

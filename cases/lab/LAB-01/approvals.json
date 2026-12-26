@@ -1,0 +1,22 @@
+{
+  "ref": "TX-31",
+  "source": "lab_change_register",
+  "collected_at": "2026-12-14T09:58:00+05:00",
+  "collection_status": "complete",
+  "error_detail": null,
+  "tickets": [
+    {
+      "ticket_id": "CHG-301",
+      "revision_id": "CHG-301-r1",
+      "status": "approved",
+      "host": "LAB-PC01.lab.example",
+      "actor_sid": "S-1-5-21-1004336348-1177238915-682003330-1104",
+      "member_sid": "S-1-5-21-1004336348-1177238915-682003330-1128",
+      "group_sid": "S-1-5-32-544",
+      "approved_start": "2026-12-14T10:00:00+05:00",
+      "approved_end": "2026-12-14T10:30:00+05:00",
+      "available_at": "2026-12-14T09:55:00+05:00",
+      "reason": "Driver update on the lab workstation"
+    }
+  ]
+}

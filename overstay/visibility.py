@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import Any, Callable, Iterable, TypeVar
 
 from .lifecycle import model as life
-from .model import Case, GroupEvent, Snapshot, Ticket, TicketExport
+from .model import Case, EventSource, GroupEvent, Snapshot, Ticket, TicketExport
 
 Record = TypeVar("Record")
 
@@ -28,6 +28,7 @@ class View:
     #: references that share a source identity but disagree
     contradictions: tuple[tuple[str, ...], ...]
     aliases: dict[str, str]
+    event_sources: tuple[EventSource, ...] = ()
 
     def name(self, sid: str | None) -> str:
         """Display label for a SID. Never used for matching."""
@@ -153,6 +154,9 @@ def build_view(
         duplicates=tuple(event_duplicates + snapshot_duplicates),
         contradictions=tuple(event_conflicts + snapshot_conflicts),
         aliases={sid: label for sid, label in case.aliases.items() if sid in referenced},
+        event_sources=tuple(sorted(
+            (s for s in case.event_sources if s.collected_at <= as_of and s.available_at <= as_of),
+            key=lambda s: (s.collected_at, s.ref))),
     )
 
 

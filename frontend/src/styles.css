@@ -972,6 +972,31 @@ ol.lane {
   color: var(--text);
 }
 
+/* Where an imported record was read from. Long hashes and values may break anywhere. */
+.origin {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.origin summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.origin code {
+  overflow-wrap: anywhere;
+}
+
+/* Field names stay in one piece; on a narrow screen the table scrolls inside its box. */
+.origin tbody th,
+.origin tbody td:nth-child(2) {
+  white-space: nowrap;
+}
+
+.origin tbody td:last-child {
+  min-width: 9rem;
+}
+
 .measures .value {
   font-variant-numeric: tabular-nums;
   font-weight: 600;

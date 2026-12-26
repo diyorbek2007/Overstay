@@ -1,5 +1,11 @@
 import { printable, when } from "../format";
-import type { CaseEvidence, Decision, EvidenceRecord, Identity as IdentityValue } from "../types";
+import type {
+  CaseEvidence,
+  Decision,
+  EvidenceRecord,
+  Identity as IdentityValue,
+  Origin,
+} from "../types";
 import { Identity } from "./Identity";
 import { LifecycleDetails, lifecycleTitle } from "./LifecycleDetails";
 
@@ -17,6 +23,8 @@ export function recordTitle(record: EvidenceRecord): string {
       return `Ticket revision · ${record.status}`;
     case "ticket_export":
       return `Ticket export · ${record.collection_status}`;
+    case "event_export":
+      return `Event export · ${record.collection_status}`;
     default:
       return lifecycleTitle(record);
   }
@@ -27,6 +35,8 @@ function differences(record: EvidenceRecord, data: CaseEvidence): string[] {
     const person = "person" in record ? record.person : null;
     return person && person.id !== data.person.id ? ["Different person"] : [];
   }
+  if (record.kind === "event_export")
+    return record.host.toLowerCase() === data.host.toLowerCase() ? [] : ["Different host"];
   if (record.kind !== "ticket" && record.kind !== "event" && record.kind !== "snapshot") return [];
   const notes: string[] = [];
   if (record.host.toLowerCase() !== data.host.toLowerCase()) notes.push("Different host");
@@ -121,15 +131,86 @@ function Details({ record, data }: { record: EvidenceRecord; data: CaseEvidence 
           {record.error_detail && ` Error: ${printable(record.error_detail)}`}
         </p>
       );
+    case "event_export":
+      return (
+        <dl>
+          <dt>Period</dt>
+          <dd>
+            {record.covers_from ? when(record.covers_from, data.as_of) : "Oldest event in the log"} to{" "}
+            {when(record.covers_until, data.as_of)}
+          </dd>
+          <dt>Event IDs asked for</dt>
+          <dd>{record.event_ids ? record.event_ids.join(", ") : "All"}</dd>
+          <dt>Other filter</dt>
+          <dd className="untrusted">{record.other_filter ? printable(record.other_filter) : "None"}</dd>
+          <dt>Host</dt>
+          <dd>{printable(record.host)}</dd>
+          {record.error_detail && (
+            <>
+              <dt>Collection error</dt>
+              <dd className="untrusted">{printable(record.error_detail)}</dd>
+            </>
+          )}
+        </dl>
+      );
     default:
       return <LifecycleDetails record={record} data={data} />;
   }
+}
+
+/** From the record back to the file it was read from, for imported cases. */
+function SourceFile({ recordRef, origin }: { recordRef: string; origin: Origin }) {
+  return (
+    <details className="origin">
+      <summary>
+        Source file of {recordRef}: {origin.file}
+        {origin.position !== null && `, entry ${origin.position}`}
+      </summary>
+      <p>
+        {origin.data === "synthetic"
+          ? "Synthetic data."
+          : "Sanitized lab export, as declared by its owner."}{" "}
+        SHA-256 <code>{origin.sha256}</code>
+      </p>
+      {origin.notes.length > 0 && (
+        <ul>
+          {origin.notes.map((note) => (
+            <li key={note}>{printable(note)}</li>
+          ))}
+        </ul>
+      )}
+      {origin.fields.length > 0 && (
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={`Fields of ${recordRef}`}>
+          <table className="plain">
+            <caption>Fields as they stand in the file</caption>
+            <thead>
+              <tr>
+                <th scope="col">Field here</th>
+                <th scope="col">Place in the file</th>
+                <th scope="col">Value in the file</th>
+              </tr>
+            </thead>
+            <tbody>
+              {origin.fields.map(([name, path, value]) => (
+                <tr key={name}>
+                  <th scope="row">{name}</th>
+                  <td>{path}</td>
+                  <td>{value === null ? <em>not in the file</em> : <code>{printable(value)}</code>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </details>
+  );
 }
 
 const HAPPENED: Record<EvidenceRecord["kind"], string> = {
   event: "Happened",
   snapshot: "Collected",
   ticket_export: "Collected",
+  event_export: "Collected",
   ticket: "Available",
   hr_record: "Recorded",
   role_definition: "Recorded",
@@ -204,6 +285,7 @@ export function EvidenceList({ data, cited, onCite, decision, fresh }: Props) {
               {when(record.arrived_at, data.as_of)}
               {record.arrival_assumed && " (assumed: not recorded)"}
             </p>
+            {record.origin && <SourceFile recordRef={record.ref} origin={record.origin} />}
           </li>
         ))}
       </ol>

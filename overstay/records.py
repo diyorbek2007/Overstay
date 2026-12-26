@@ -6,7 +6,9 @@ safe to show a reviewer before the recommendation.
 
 from datetime import datetime
 
-from .model import ADDED, ADMINISTRATORS_SID, Case, GroupEvent, Snapshot, Ticket, same_host
+from .model import (
+    ADDED, ADMINISTRATORS_SID, Case, EventSource, GroupEvent, Snapshot, Ticket, same_host,
+)
 from .timeutil import format_time
 from .visibility import View
 
@@ -34,18 +36,18 @@ def describe_records(view: View) -> list[dict]:
     def when(moment):
         return format_time(moment, zone)
 
-    def record(ref, kind, at, arrived, assumed, **details):
-        return (at, ref, {
-            "ref": ref, "kind": kind, "at": when(at), "arrived_at": when(arrived),
-            "arrival_assumed": assumed, **details,
-        })
+    def record(ref, kind, at, arrived, assumed, origin=None, **details):
+        row = {"ref": ref, "kind": kind, "at": when(at), "arrived_at": when(arrived),
+               "arrival_assumed": assumed, **details}
+        # Only imported records have a source file.
+        return (at, ref, {**row, "origin": dict(origin)} if origin else row)
 
     rows = []
     export = view.export
     if export is not None:
         rows.append(record(
             export.ref, "ticket_export", export.collected_at, export.available_at,
-            export.available_at_defaulted, source=export.source,
+            export.available_at_defaulted, export.origin, source=export.source,
             collection_status=export.collection_status, error_detail=export.error_detail,
         ))
     ticket: Ticket
@@ -64,7 +66,7 @@ def describe_records(view: View) -> list[dict]:
     for event in view.events:
         rows.append(record(
             event.ref, "event", event.occurred_at, event.available_at,
-            event.available_at_defaulted,
+            event.available_at_defaulted, event.origin,
             event_id=event.event_id, action="added" if event.event_id == ADDED else "removed",
             host=event.host, operator=identity(view, event.actor_sid),
             member=identity(view, event.member_sid), group=group(view, event.group_sid),
@@ -75,12 +77,24 @@ def describe_records(view: View) -> list[dict]:
     for snapshot in view.snapshots:
         rows.append(record(
             snapshot.ref, "snapshot", snapshot.collected_at, snapshot.available_at,
-            snapshot.available_at_defaulted,
+            snapshot.available_at_defaulted, snapshot.origin,
             host=snapshot.host, group=group(view, snapshot.group_sid),
             collection_status=snapshot.collection_status,
             members=[identity(view, sid) for sid in snapshot.direct_member_sids],
             source=snapshot.source, capture_id=snapshot.capture_id,
             error_detail=snapshot.error_detail,
+        ))
+    source: EventSource
+    for source in view.event_sources:
+        rows.append(record(
+            source.ref, "event_export", source.collected_at, source.available_at,
+            source.available_at_defaulted, source.origin,
+            source=source.source, host=source.host, channel=source.channel,
+            capture_id=source.capture_id, collection_status=source.collection_status,
+            covers_from=when(source.covers_from) if source.covers_from else None,
+            covers_until=when(source.covers_until),
+            event_ids=None if source.event_ids is None else list(source.event_ids),
+            other_filter=source.other_filter, error_detail=source.error_detail,
         ))
     return [row for _, _, row in sorted(rows, key=lambda r: (r[0], r[1], str(r[2])))]
 
@@ -100,12 +114,16 @@ def sources(view: View) -> list[dict]:
     export = view.export
     rows = [{"ref": export.ref if export else None, "kind": "ticket_export",
              "status": export.collection_status if export else "not_available"}]
+    rows += [{"ref": s.ref, "kind": "event_export", "status":
+              "filtered" if s.collection_status == "complete" and not s.whole
+              else s.collection_status} for s in view.event_sources]
     return rows + [{"ref": s.ref, "kind": "snapshot", "status": s.collection_status}
                    for s in view.snapshots]
 
 
 def observation_times(view: View) -> list[datetime]:
-    times = [e.occurred_at for e in view.events] + [s.collected_at for s in view.snapshots]
+    times = [e.occurred_at for e in view.events]
+    times += [s.collected_at for s in (*view.snapshots, *view.event_sources)]
     return times + ([view.export.collected_at] if view.export else [])
 
 
@@ -115,7 +133,8 @@ def arrival_moments(case: Case) -> set[datetime]:
     exported = max(export.collected_at, export.available_at)
     moments = {exported}
     moments.update(max(e.occurred_at, e.available_at) for e in case.group_events)
-    moments.update(max(s.collected_at, s.available_at) for s in case.snapshots)
+    moments.update(max(s.collected_at, s.available_at)
+                   for s in (*case.snapshots, *case.event_sources))
     moments.update(max(exported, t.available_at, t.effective_at) for t in export.tickets)
     return moments
 

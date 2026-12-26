@@ -64,11 +64,38 @@ export interface ReviewState {
 
 export type QueueCase = CaseHeader & { review: ReviewState };
 
+/** Where an imported record was read from. */
+export interface Origin {
+  file: string;
+  sha256: string;
+  /** As declared by the owner of the capture. */
+  data: "synthetic" | "sanitized_lab";
+  position: number | null;
+  /** Overstay field, place in the source, value in the source. */
+  fields: [string, string, string | null][];
+  notes: string[];
+}
+
 interface RecordBase {
   ref: string;
   at: string;
   arrived_at: string;
   arrival_assumed: boolean;
+  origin?: Origin;
+}
+
+export interface EventExportRecord extends RecordBase {
+  kind: "event_export";
+  source: string;
+  host: string;
+  channel: string;
+  capture_id: string;
+  collection_status: string;
+  covers_from: string | null;
+  covers_until: string;
+  event_ids: number[] | null;
+  other_filter: string | null;
+  error_detail: string | null;
 }
 
 export interface TicketExportRecord extends RecordBase {
@@ -195,7 +222,7 @@ export interface ExceptionRecord extends RecordBase {
   supersedes_ref: string | null;
 }
 
-export type AdminRecord = TicketExportRecord | TicketRecord | EventRecord | SnapshotRecord;
+export type AdminRecord = TicketExportRecord | TicketRecord | EventRecord | SnapshotRecord | EventExportRecord;
 export type LifecycleRecord =
   | HrRecord
   | RoleRecord

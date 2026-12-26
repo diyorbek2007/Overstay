@@ -54,7 +54,9 @@ def evaluate(cases_dir: str | Path, manifest_path: str | Path) -> dict:
         raise InputError("not a directory", "cases_dir")
     entries = load_manifest(manifest_path)
     by_id = {}
-    for path in sorted(directory.glob("*.json")):
+    # A case is a file, or a folder that holds a lab capture.
+    for path in sorted([*directory.glob("*.json"),
+                        *(m.parent for m in directory.glob("*/capture.json"))]):
         case = load_case_file(path)
         if case.case_id in by_id:
             raise InputError("two case files share a case_id", path.name)

@@ -26,7 +26,7 @@ describe("lifecycle cases", () => {
     expect(row.textContent).toContain("Rustam E.");
     expect(row.textContent).toContain("Finance clerk → Sales representative");
     await user.selectOptions(screen.getByLabelText("Case type"), "departure");
-    expect(screen.getByText("1 of 5 cases")).toBeTruthy();
+    expect(screen.getByText("1 of 7 cases")).toBeTruthy();
     expect(screen.getByRole("link", { name: "DEP-05" })).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/ESCALATE|VERIFY|WATCH|CLOSE/);
   });

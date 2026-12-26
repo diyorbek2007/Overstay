@@ -52,6 +52,8 @@ def build() -> dict[str, str]:
         if number == 2:
             for name, extension in (("markdown", "md"), ("html", "html"), ("json", "json")):
                 files[f"reports/{decision.case_id}.{extension}"] = report.render(build_view(case), name)
+    lab = build_view(load_case_file(ROOT / "cases/lab/LAB-02"))
+    files["reports/LAB-02.md"] = report.render(lab, "markdown")
     transfer = build_view(load_case_file(ROOT / "cases/lifecycle/TRN-03.json"))
     files["experiments/sample.md"] = comparison_markdown(comparison("sample"))
     files["experiments/seeds.md"] = seeds_markdown([comparison(f"seed-{s}") for s in SEEDS])

@@ -17,7 +17,10 @@ api = ["fastapi==0.168.5", "uvicorn==0.58.0"]
 overstay = "overstay.cli:main"
 
 [tool.setuptools]
-packages = ["overstay", "overstay.api", "overstay.lifecycle"]
+packages = [
+    "overstay", "overstay.api", "overstay.capacity", "overstay.capture", "overstay.experiment",
+    "overstay.lifecycle",
+]
 
 [tool.setuptools.dynamic]
 version = { attr = "overstay.__version__" }

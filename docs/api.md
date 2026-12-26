@@ -48,6 +48,10 @@ There is no login. Anyone who can run programs as you can use the service, so:
   refused and no CORS access is granted, so another website cannot write through your browser;
 - request bodies are limited to 1 MiB; errors never include tracebacks, paths or record contents.
 
+An imported capture is an ordinary case document (`overstay capture <folder> --output case.json`).
+Its records carry an `origin` with file, SHA-256, position and source fields, and importing it
+returns `files_also_in` when another case used the same file.
+
 Do not put it behind a proxy or expose the port.
 
 ## Operations

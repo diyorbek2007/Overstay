@@ -1,0 +1,45 @@
+{
+  "format": "overstay-lab-capture-0.1",
+  "data": "synthetic",
+  "case": {
+    "case_id": "LAB-01",
+    "computer": "LAB-PC01.lab.example",
+    "member_sid": "S-1-5-21-1004336348-1177238915-682003330-1128",
+    "as_of": "2026-12-14T10:45:00+05:00",
+    "display_timezone": "+05:00",
+    "aliases": {
+      "S-1-5-21-1004336348-1177238915-682003330-1104": "lab.helpdesk",
+      "S-1-5-21-1004336348-1177238915-682003330-1128": "field.tech",
+      "S-1-5-21-1004336348-1177238915-682003330-500": "labadmin"
+    }
+  },
+  "approvals": "approvals.json",
+  "event_exports": [
+    {
+      "ref": "SEC-1040",
+      "file": "security-1040.xml",
+      "computer": "LAB-PC01.lab.example",
+      "capture_id": "LOG-PC01-A",
+      "collected_at": "2026-12-14T10:40:00+05:00",
+      "collection_status": "complete",
+      "covers_from": "2026-12-14T00:00:00+05:00",
+      "event_ids": [
+        4732,
+        4733,
+        4799
+      ],
+      "other_filter": null
+    }
+  ],
+  "membership_lists": [
+    {
+      "ref": "MEM-1041",
+      "file": "members-1041.csv",
+      "computer": "LAB-PC01.lab.example",
+      "capture_id": "M-MEM-1041",
+      "collected_at": "2026-12-14T10:41:00+05:00",
+      "collection_status": "complete",
+      "member_count": 1
+    }
+  ]
+}

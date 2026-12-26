@@ -78,3 +78,10 @@ behind it and to every step taken for one item. These pages never touch the case
 "Capacity" puts those requests into a queue with limited staff. The three-case exercise opens first:
 predict both schedules on paper before you look. Then choose an organization, change one input and
 press Run. The address holds every input. See [capacity.md](capacity.md).
+
+## Imported captures
+
+Records from a lab capture have a "Source file" line. It opens the file name, its SHA-256, the entry
+and the original fields. Event exports appear as records with their period and filter, and
+"Sources and gaps" names a filtered or failed one before you decide. Import a folder with
+`python3 -m overstay db import <folder>`. See [lab-import.md](lab-import.md).

@@ -37,7 +37,7 @@ export function App() {
         <a className="brand" href={queueHref(queue.current)}>
           Overstay
         </a>
-        <span className="tag">Temporary access review · read-only · synthetic lab data</span>
+        <span className="tag">Temporary access review · read-only · offline lab data</span>
         <nav aria-label="Main">
           <a href={queueHref(queue.current)} aria-current={route.view === "queue" ? "page" : undefined}>
             Queue

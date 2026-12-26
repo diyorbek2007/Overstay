@@ -16,11 +16,13 @@ from overstay import service, storage  # noqa: E402
 from overstay.capacity import catalog as capacity  # noqa: E402
 from overstay.capacity.compare import trace as simulate_one  # noqa: E402
 from overstay.capacity.settings import make  # noqa: E402
+from overstay.capture.manifest import capture_text  # noqa: E402
 from overstay.experiment import catalog  # noqa: E402
 from overstay.experiment.compare import trace  # noqa: E402
 
 TARGET = ROOT / "frontend" / "src" / "test" / "fixtures.json"
-CASES = ("CASE-01", "CASE-02", "CASE-18", "DEP-05", "TRN-03")
+CASES = ("CASE-01", "CASE-02", "CASE-18", "DEP-05", "TRN-03", "LAB-02", "LAB-03")
+FOLDERS = {"CASE": "catalog", "LAB": "lab"}
 # Every cutoff the replay can reach for these cases, plus the hand-picked ones.
 WALKED = ("CASE-01", "CASE-18", "TRN-03")
 CUTOFFS = {
@@ -60,9 +62,10 @@ def build() -> str:
         }
         with storage.connect(database) as db:
             for case_id in CASES:
-                folder_name = "catalog" if case_id.startswith("CASE") else "lifecycle"
-                path = ROOT / "cases" / folder_name / f"{case_id}.json"
-                service.import_case(db, path.read_text(encoding="utf-8"))
+                folder_name = FOLDERS.get(case_id.split("-")[0], "lifecycle")
+                path = ROOT / "cases" / folder_name / case_id
+                service.import_case(db, capture_text(path) if path.is_dir()
+                                    else path.with_suffix(".json").read_text(encoding="utf-8"))
             data["queue"] = service.list_cases(db)
             for case_id in CASES:
                 walked = walk(db, case_id) if case_id in WALKED else []

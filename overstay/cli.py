@@ -9,11 +9,13 @@ from pathlib import Path
 from . import __version__, evaluate, report, service, storage
 from .correlate import Evidence, correlate
 from .capacity import commands as capacity_commands
+from .capture.manifest import MANIFEST, capture_text
+from .capture.text import capture_summary, trace
 from .errors import InputError
 from .experiment import commands as experiment_commands
 from .lifecycle import records as life_records
 from .lifecycle.engine import assess_lifecycle
-from .loader import load_case_file, read_bounded
+from .loader import load_case_file, load_case_text, read_bounded
 from .model import ADDED, REMOVED
 from .report import printable
 from .timeutil import format_time, parse_timestamp
@@ -24,7 +26,7 @@ EXIT_MISMATCH = 1
 EXIT_INPUT_ERROR = 2
 
 
-SAMPLES = ("cases/catalog", "cases/lifecycle")
+SAMPLES = ("cases/catalog", "cases/lifecycle", "cases/lab")
 
 
 def _load_view(args: argparse.Namespace) -> View | LifecycleView:
@@ -151,7 +153,9 @@ def write_output(text: str, output: str | None, *, force: bool, inputs: tuple = 
     if path.is_symlink() or (path.exists() and not path.is_file()):
         raise InputError("the output path is not an ordinary file", "--output")
     if path.exists():
-        if any(source and os.path.samefile(path, source) for source in inputs):
+        sources = [Path(source) for source in inputs if source]
+        sources += [file for source in sources if source.is_dir() for file in source.iterdir()]
+        if any(os.path.samefile(path, source) for source in sources if source.exists()):
             raise InputError("the output would overwrite an input file", "--output")
         if not force:
             raise InputError("the file already exists (use --force to replace it)", "--output")
@@ -171,6 +175,28 @@ def cmd_review(args: argparse.Namespace) -> int:
 def cmd_relationships(args: argparse.Namespace) -> int:
     write_output(report.render_relationships(_load_view(args), args.format), args.output,
                  force=args.force, inputs=(args.case, args.events_csv))
+    return EXIT_OK
+
+
+def cmd_capture(args: argparse.Namespace) -> int:
+    """Check a capture folder; with ``--output`` also write the case document it makes."""
+    text = capture_text(args.folder)
+    case = load_case_text(text)
+    if args.output:
+        write_output(json.dumps(json.loads(text), indent=2, ensure_ascii=False) + "\n",
+                     args.output, force=args.force, inputs=(args.folder,))
+    sys.stdout.write(printable_block(capture_summary(case)))
+    return EXIT_OK
+
+
+def cmd_trace(args: argparse.Namespace) -> int:
+    view = _load_view(args)
+    if isinstance(view, LifecycleView):
+        raise InputError("source files are recorded for administrator cases only", "case")
+    text = trace(view, args.ref)
+    if text is None:
+        raise InputError("no record with this reference is visible at the cutoff", "ref")
+    sys.stdout.write(printable_block(text))
     return EXIT_OK
 
 
@@ -198,6 +224,16 @@ def printable_block(text: str) -> str:
 DEFAULT_DB = "var/overstay.db"
 
 
+def _case_text(path: Path) -> str:
+    return capture_text(path) if path.is_dir() else read_bounded(path)
+
+
+def _cases_in(folder: str) -> list[Path]:
+    """Case files, and folders that hold a capture."""
+    return [*sorted(Path(folder).glob("*.json")),
+            *(manifest.parent for manifest in sorted(Path(folder).glob(f"*/{MANIFEST}")))]
+
+
 def cmd_db(args: argparse.Namespace) -> int:
     """Local storage tasks. None of them needs the web packages."""
     database = args.db
@@ -209,14 +245,16 @@ def cmd_db(args: argparse.Namespace) -> int:
             storage.initialize(database)
             folders = [args.path] if args.path else SAMPLES
             paths = ([Path(args.path)] if args.action == "import"
-                     else [p for folder in folders for p in sorted(Path(folder).glob("*.json"))])
+                     else [p for folder in folders for p in _cases_in(folder)])
             if not paths:
                 raise InputError("no case files found", "path")
             with storage.connect(database) as connection:
                 for path in paths:
                     result = service.import_case(
-                        connection, read_bounded(path), new_version=args.new_version)
+                        connection, _case_text(path), new_version=args.new_version)
                     print(f"{result['case_id']}: {result['status']} (version {result['version']})")
+                    if result.get("files_also_in"):
+                        print(f"  uses files that are also in {', '.join(result['files_also_in'])}")
         elif args.action == "backup":
             storage.backup(database, args.path)
             print(f"backup written: {args.path}")
@@ -241,7 +279,7 @@ def _add_db_commands(commands) -> None:
 
     action("init", "create or upgrade the database")
     for name, help_text in (
-        ("import", "import one case file"),
+        ("import", "import one case file or capture folder"),
         ("load-samples", "import the synthetic cases, or those in another folder"),
     ):
         parser = action(name, help_text)
@@ -255,7 +293,7 @@ def _add_db_commands(commands) -> None:
 
 
 def _add_case_arguments(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("case", help="path to a case JSON file")
+    parser.add_argument("case", help="path to a case JSON file or a capture folder")
     parser.add_argument("--events-csv", help="add normalized group events from a CSV file")
     parser.add_argument("--as-of", help="review cutoff, for example 2026-12-10T09:45:00+05:00")
 
@@ -286,6 +324,17 @@ def build_parser() -> argparse.ArgumentParser:
         parser_.add_argument("--output", help="write to this file instead of the terminal")
         parser_.add_argument("--force", action="store_true", help="replace an existing output file")
         parser_.set_defaults(handler=handler)
+
+    capture = commands.add_parser(
+        "capture", help="check a lab capture folder and list its files, periods and gaps")
+    capture.add_argument("folder", help=f"folder with {MANIFEST}")
+    capture.add_argument("--output", help="also write the case document to this file")
+    capture.add_argument("--force", action="store_true", help="replace an existing output file")
+    capture.set_defaults(handler=cmd_capture)
+    trace_ = commands.add_parser("trace", help="follow one record back to its source file")
+    _add_case_arguments(trace_)
+    trace_.add_argument("ref", help="reference of the record, for example SEC-0945:5121")
+    trace_.set_defaults(handler=cmd_trace)
 
     check = commands.add_parser(
         "evaluate", help="compare every case with separately stored expected answers")

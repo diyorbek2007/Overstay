@@ -92,6 +92,19 @@ MIGRATIONS: list[list[str]] = [
         """CREATE TRIGGER cases_type_is_fixed BEFORE UPDATE OF case_type ON cases
            BEGIN SELECT RAISE(ABORT, 'the kind of a case cannot change'); END""",
     ],
+    # 4: which source files an imported evidence version was read from. Older programs refuse
+    #    the file, because they do not know the fields of an imported case.
+    [
+        """CREATE TABLE source_files (
+             evidence_id INTEGER NOT NULL REFERENCES evidence_versions(id),
+             position INTEGER NOT NULL,
+             ref TEXT NOT NULL,
+             name TEXT NOT NULL,
+             sha256 TEXT NOT NULL,
+             PRIMARY KEY (evidence_id, position))""",
+        "CREATE INDEX source_files_by_hash ON source_files (sha256)",
+        *_append_only("source_files"),
+    ],
 ]
 
 

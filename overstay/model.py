@@ -14,6 +14,8 @@ ADMIN_GRANT = "admin_grant"
 ADDED = 4732
 REMOVED = 4733
 ADMINISTRATORS_SID = "S-1-5-32-544"
+#: How the owner of a capture describes it. The program cannot check this statement.
+DATA_KINDS = ("synthetic", "sanitized_lab")
 COLLECTION_STATUSES = ("complete", "partial", "failed", "missing")
 TICKET_STATUSES = ("approved", "pending", "rejected", "cancelled")
 
@@ -51,6 +53,44 @@ class TicketExport:
     error_detail: str | None
     tickets: tuple[Ticket, ...]
     available_at_defaulted: bool = False
+    #: where an imported record was read from; see docs/lab-import.md
+    origin: Mapping[str, Any] | None = field(default=None, compare=False, repr=False)
+
+
+@dataclass(frozen=True)
+class EventSource:
+    """One export of a Security log: what it was meant to contain, and whether it does."""
+
+    ref: str
+    source: str
+    host: str
+    channel: str
+    capture_id: str
+    collected_at: datetime
+    available_at: datetime
+    collection_status: str
+    #: None: from the oldest event the log still held
+    covers_from: datetime | None
+    covers_until: datetime
+    #: None: every event ID
+    event_ids: tuple[int, ...] | None
+    #: any other condition of the export, in words
+    other_filter: str | None
+    error_detail: str | None
+    available_at_defaulted: bool = False
+    origin: Mapping[str, Any] | None = field(default=None, compare=False, repr=False)
+
+    @property
+    def left_out(self) -> tuple[int, ...]:
+        """Group events that the export was not asked for."""
+        return () if self.event_ids is None else tuple(
+            i for i in (ADDED, REMOVED) if i not in self.event_ids)
+
+    @property
+    def whole(self) -> bool:
+        """True if a change in its period would be in it."""
+        return (self.collection_status == "complete" and not self.left_out
+                and self.other_filter is None)
 
 
 @dataclass(frozen=True)
@@ -69,6 +109,7 @@ class GroupEvent:
     group_sid: str | None
     member_name_raw: str | None = None
     available_at_defaulted: bool = False
+    origin: Mapping[str, Any] | None = field(default=None, compare=False, repr=False)
     raw: Mapping[str, Any] = field(default_factory=dict, compare=False, repr=False)
 
 
@@ -86,6 +127,7 @@ class Snapshot:
     direct_member_sids: tuple[str | None, ...]
     error_detail: str | None
     available_at_defaulted: bool = False
+    origin: Mapping[str, Any] | None = field(default=None, compare=False, repr=False)
     raw: Mapping[str, Any] = field(default_factory=dict, compare=False, repr=False)
 
 
@@ -104,6 +146,8 @@ class Case:
     ticket_export: TicketExport
     group_events: tuple[GroupEvent, ...]
     snapshots: tuple[Snapshot, ...]
+    #: empty when nothing is stated about how the events were collected
+    event_sources: tuple[EventSource, ...] = ()
 
 
 def same_host(left: str | None, right: str | None) -> bool:

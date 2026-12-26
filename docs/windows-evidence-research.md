@@ -105,7 +105,18 @@ An earlier project brief referenced *"20 supplied cases"* and an *"8/20 escalate
 | `PowerShell/PowerShell#2996` | https://github.com/PowerShell/PowerShell/issues/2996 | `2026-12-25` | User-reported `Get-LocalGroupMember` `'Failed to compare two elements in the array.'` on Windows Server 2016 Core (`PS 5.1.14393.206`) with residual domain groups after moving to a workgroup; closed `2021-11-03`; **not reproduced locally** |
 | `PowerShell/PowerShell#21362` | https://github.com/PowerShell/PowerShell/issues/21362 | `2026-12-25` | User-reported `InvalidOperationException` on Entra-joined PC (`PS 5.1.22621.2506`) with unresolved Intune DEM accounts in Administrators; closed `2024-03-23`; **not reproduced locally** |
 
+### Added for the offline import (`2026-12-26`, Microsoft Learn, HTTP `200`)
+
+| Source | URL | Specific Claims Verified |
+| --- | --- | --- |
+| `wevtutil` | https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil | `qe` reads events; `/f:xml`; `/q:` takes an XPath query; `/e:` adds a root element. The page does not state what happens without `/e:`. |
+| Event 4732 (sample XML) | same page as above | Namespace, `System` children and the ten `EventData` names; `Computer` is a full name in the sample; `SystemTime` carries nine decimals and `Z` |
+| `Export-Csv` (PS 5.1) | https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/export-csv?view=powershell-5.1 | Writes a `#TYPE` line unless told otherwise; ASCII by default; values through `ToString()`. Empty input is not described. |
+| `Get-LocalGroupMember` (PS 5.1) | same page as above | No sample output is shown, so the CSV column names are an assumption from the `LocalPrincipal` type |
+
 ### C. Untested / Unverified Items Deferred
+
+The importer was completed with synthetic files. Every item below is still open.
 
 1. **Live Windows lab reproduction (Phase 11):** Direct lab capture of `4732`/`4733` XML, operational `EventRecordID` reset behavior after log clear or OS rebuild, `Get-LocalGroupMember -SID "S-1-5-32-544"` output/error handling, and ADSI fallback behavior have **not** been reproduced locally yet.
 2. **Wazuh field mapping (Phase 11):** Wazuh version and JSON field mappings against Event Viewer remain unverified until Phase 11.
