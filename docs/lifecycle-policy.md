@@ -82,6 +82,9 @@ applies to its permissions. Transfer adds `VERIFY` `PERMISSION_NOT_IN_EITHER_ROL
 observed permission that neither role explains. The latest complete list since the effective time
 counts, another source of that same moment, and any later incomplete list.
 
+"Access seen" in rules c and e means a complete observation that no copy of itself contradicts. An
+incomplete list or one of two disagreeing copies never escalates; it prevents `CLOSE` (rules f, g, i).
+
 If the new role includes everything the old role had, a transfer needs no removal: `CLOSE`
 `NO_ACCESS_TO_REMOVE`.
 
