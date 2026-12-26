@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from overstay import report  # noqa: E402
+from overstay.capacity import catalog as capacity  # noqa: E402
+from overstay.capacity.text import simulation_markdown  # noqa: E402
 from overstay.engine import assess  # noqa: E402
 from overstay.experiment.catalog import SEEDS, comparison  # noqa: E402
 from overstay.experiment.text import comparison_markdown, seeds_markdown  # noqa: E402
@@ -53,6 +55,10 @@ def build() -> dict[str, str]:
     transfer = build_view(load_case_file(ROOT / "cases/lifecycle/TRN-03.json"))
     files["experiments/sample.md"] = comparison_markdown(comparison("sample"))
     files["experiments/seeds.md"] = seeds_markdown([comparison(f"seed-{s}") for s in SEEDS])
+    for name in ("exercise", "seed-11"):
+        settings = capacity.settings_for(name, {})
+        files[f"capacity/{name}.md"] = simulation_markdown(
+            capacity.simulation(name, None, settings))
     files["relationships/TRN-03.md"] = report.render_relationships(transfer, "markdown")
     return files
 

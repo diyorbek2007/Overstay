@@ -171,6 +171,7 @@ input[type="search"],
 input[type="text"],
 input[type="datetime-local"],
 input[type="time"],
+input[type="number"],
 select,
 textarea {
   background: var(--surface);
@@ -217,6 +218,7 @@ button.chip {
 
 .filters label {
   display: grid;
+  align-content: start;
   gap: 0.2rem;
   flex: 1 1 12rem;
   max-width: 24rem;
@@ -912,6 +914,64 @@ a.button {
   box-shadow: inset 0 0 0 1px var(--control-border);
 }
 
+/* Schedule lanes: every lane has the same time scale. */
+ol.lane {
+  position: relative;
+  list-style: none;
+  height: 2.6rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+}
+
+.lane li {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 0.1rem 0.4rem;
+  overflow: hidden;
+  font-size: 0.78rem;
+  line-height: 1.15rem;
+  border-right: 2px solid var(--surface);
+}
+
+.lane-name,
+.lane-time {
+  display: block;
+  white-space: nowrap;
+}
+
+.lane-name {
+  font-weight: 700;
+}
+
+.meter {
+  display: inline-block;
+  width: 5rem;
+  height: 0.6rem;
+  margin-right: 0.5rem;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.sweep tr[aria-current] th,
+.sweep tr[aria-current] td,
+.plain tr[aria-current] th,
+.plain tr[aria-current] td {
+  font-weight: 700;
+}
+
+.sweep caption {
+  font-weight: 600;
+  color: var(--text);
+}
+
 .measures .value {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -1015,6 +1075,10 @@ ol.steps {
   .panel dl {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+  }
+
+  .meter {
+    display: none;
   }
 
   .fate-row {

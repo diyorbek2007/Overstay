@@ -1,4 +1,1455 @@
 {
+ "capacity": {
+  "exercise": {
+   "approach": {
+    "id": "declared",
+    "name": "Declared by hand",
+    "version": "1.0"
+   },
+   "cases": [
+    {
+     "case_id": "ROUTINE-1",
+     "orders": {
+      "fifo": {
+       "overdue": false,
+       "reviews": 1,
+       "state": "settled"
+      },
+      "priority": {
+       "overdue": false,
+       "reviews": 1,
+       "state": "settled"
+      }
+     },
+     "urgent": false
+    },
+    {
+     "case_id": "ROUTINE-2",
+     "orders": {
+      "fifo": {
+       "overdue": false,
+       "reviews": 1,
+       "state": "settled"
+      },
+      "priority": {
+       "overdue": true,
+       "reviews": 0,
+       "state": "in_progress"
+      }
+     },
+     "urgent": false
+    },
+    {
+     "case_id": "URGENT-1",
+     "orders": {
+      "fifo": {
+       "overdue": true,
+       "reviews": 0,
+       "state": "waiting"
+      },
+      "priority": {
+       "overdue": false,
+       "reviews": 1,
+       "state": "settled"
+      }
+     },
+     "urgent": true
+    }
+   ],
+   "dataset": {
+    "end": "2026-11-02T00:30:00+05:00",
+    "fingerprint": "",
+    "generator": "three-case exercise 1.0",
+    "start": "2026-11-02T00:00:00+05:00"
+   },
+   "effect": {
+    "earlier": [
+     {
+      "case_id": "URGENT-1",
+      "fifo_wait": null,
+      "priority_wait": 15,
+      "urgent": true
+     }
+    ],
+    "later": [
+     {
+      "case_id": "ROUTINE-2",
+      "fifo_wait": 30,
+      "priority_wait": null,
+      "urgent": false
+     },
+     {
+      "case_id": "ROUTINE-1",
+      "fifo_wait": 10,
+      "priority_wait": 25,
+      "urgent": false
+     }
+    ],
+    "same": 0
+   },
+   "limitations": [
+    "The data, the minutes per review and the targets are assumptions, not measurements.",
+    "All analysts are equally fast, take no breaks and do nothing else during these minutes.",
+    "A finished review does not end the access, so nothing here says that a violation was fixed.",
+    "The result describes this stream. It is not a staffing recommendation for a real team."
+   ],
+   "metrics": [
+    {
+     "best": [
+      "priority"
+     ],
+     "better": "higher",
+     "definition": "Cases whose first alert was covered by a finished review within the urgent target.",
+     "id": "urgent_in_target",
+     "label": "Urgent cases reviewed in time",
+     "tie": false,
+     "unit": "cases",
+     "values": {
+      "fifo": 0,
+      "priority": 1
+     },
+     "worst": [
+      "fifo"
+     ]
+    },
+    {
+     "best": [
+      "priority"
+     ],
+     "better": "higher",
+     "definition": "The row above divided by urgent cases whose target time fell inside the period. Empty when there are none.",
+     "id": "urgent_share",
+     "label": "Share of urgent cases reviewed in time",
+     "tie": false,
+     "unit": "%",
+     "values": {
+      "fifo": 0.0,
+      "priority": 100.0
+     },
+     "worst": [
+      "fifo"
+     ]
+    },
+    {
+     "best": [
+      "priority"
+     ],
+     "better": "higher",
+     "definition": "Violations the approach had alerted on, whose alert was reviewed before the end. Read from the true answers after the simulation.",
+     "id": "true_reviewed",
+     "label": "Real violations reviewed",
+     "tie": false,
+     "unit": "cases",
+     "values": {
+      "fifo": 0,
+      "priority": 1
+     },
+     "worst": [
+      "fifo"
+     ]
+    },
+    {
+     "best": [],
+     "better": "lower",
+     "definition": "Half of the urgent cases had the review of their first alert finished within this time. Unfinished cases count as the longest, so a backlog cannot look fast. Empty when fewer than half were finished.",
+     "id": "urgent_wait",
+     "label": "Middle wait of urgent cases",
+     "tie": false,
+     "unit": "minutes",
+     "values": {
+      "fifo": null,
+      "priority": 15
+     },
+     "worst": []
+    },
+    {
+     "best": [
+      "fifo"
+     ],
+     "better": "lower",
+     "definition": "The same for the first request of cases that never had an alert.",
+     "id": "routine_wait",
+     "label": "Middle wait of routine cases",
+     "tie": false,
+     "unit": "minutes",
+     "values": {
+      "fifo": 10,
+      "priority": 25
+     },
+     "worst": [
+      "priority"
+     ]
+    },
+    {
+     "best": [],
+     "better": "higher",
+     "definition": "One case can need several. Long and short reviews count the same.",
+     "id": "completed",
+     "label": "Finished reviews",
+     "tie": true,
+     "unit": "reviews",
+     "values": {
+      "fifo": 2,
+      "priority": 2
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": "higher",
+     "definition": "At least one finished review and no open request at the end.",
+     "id": "cases_settled",
+     "label": "Cases with nothing left open",
+     "tie": true,
+     "unit": "cases",
+     "values": {
+      "fifo": 2,
+      "priority": 2
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": null,
+     "definition": "Started, not finished. Not counted as reviewed.",
+     "id": "in_progress",
+     "label": "Cases in progress at the end",
+     "tie": false,
+     "unit": "cases",
+     "values": {
+      "fifo": 0,
+      "priority": 1
+     },
+     "worst": []
+    },
+    {
+     "best": [
+      "priority"
+     ],
+     "better": "lower",
+     "definition": "At least one request that nobody had started. Not resolved, only unread.",
+     "id": "waiting",
+     "label": "Cases still waiting at the end",
+     "tie": false,
+     "unit": "cases",
+     "values": {
+      "fifo": 1,
+      "priority": 0
+     },
+     "worst": [
+      "fifo"
+     ]
+    },
+    {
+     "best": [],
+     "better": "lower",
+     "definition": "Age of the oldest request in a waiting case. Empty when nothing waits.",
+     "id": "oldest_wait",
+     "label": "Oldest wait at the end",
+     "tie": false,
+     "unit": "minutes",
+     "values": {
+      "fifo": 30,
+      "priority": null
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": "lower",
+     "definition": "First alert, or first request of a routine case, not covered by a finished review within its target. Targets that end after the period are not counted.",
+     "id": "overdue",
+     "label": "Overdue cases",
+     "tie": true,
+     "unit": "cases",
+     "values": {
+      "fifo": 1,
+      "priority": 1
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": null,
+     "definition": "Time spent on reviews.",
+     "id": "used",
+     "label": "Analyst minutes used",
+     "tie": false,
+     "unit": "minutes",
+     "values": {
+      "fifo": 30,
+      "priority": 30
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": null,
+     "definition": "Used divided by available minutes. Empty without staff.",
+     "id": "used_share",
+     "label": "Share of available time used",
+     "tie": false,
+     "unit": "%",
+     "values": {
+      "fifo": 100.0,
+      "priority": 100.0
+     },
+     "worst": []
+    }
+   ],
+   "orders": [
+    {
+     "description": "The case that has waited longest is next.",
+     "id": "fifo",
+     "name": "First come, first served",
+     "version": "fifo-1.0"
+    },
+    {
+     "description": "Cases with an alert go before cases with a check or a closure. Within a group the oldest goes first. A routine case that has waited past the limit takes at least every second turn.",
+     "id": "priority",
+     "name": "Urgent first",
+     "version": "priority-1.0"
+    }
+   ],
+   "population": {
+    "available": 30,
+    "by_kind": {
+     "alert": 1,
+     "check": 2
+    },
+    "cases": 3,
+    "requests": 3,
+    "shifts": 1,
+    "true_alerts": 1,
+    "urgent_cases": 1
+   },
+   "rules": [
+    "Both orders receive the same requests, staff, shifts, costs and targets.",
+    "Shifts are on working days only. The queue carries over to the next day.",
+    "A review is not interrupted by another case. At the end of a shift it pauses, and the same analyst continues it first in the next shift.",
+    "A new request for a waiting case joins it. The case keeps its place and its wait; its newest request decides the kind of review and whether it is urgent.",
+    "A new request for a case in progress or finished waits as a new review. It costs less if the same kind of review was finished before.",
+    "Requests of the same minute are ordered by case ID, or as declared in the exercise.",
+    "A target runs from the request, or from the next opening if nobody was on shift."
+   ],
+   "settings": {
+    "analysts": 1,
+    "routine_target": 30,
+    "shift_minutes": 30,
+    "shift_start": 0,
+    "urgent_target": 30,
+    "waiting_limit": 4320
+   },
+   "simulation_version": "analyst-queue-1.0",
+   "sweeps": [],
+   "timeline": {
+    "fifo": [
+     {
+      "case_id": "ROUTINE-1",
+      "cost": 10,
+      "reason": "It had waited longest.",
+      "segments": [
+       [
+        1,
+        0,
+        10
+       ]
+      ],
+      "state": "completed",
+      "urgent": false
+     },
+     {
+      "case_id": "ROUTINE-2",
+      "cost": 20,
+      "reason": "It had waited longest.",
+      "segments": [
+       [
+        1,
+        10,
+        30
+       ]
+      ],
+      "state": "completed",
+      "urgent": false
+     },
+     {
+      "case_id": "URGENT-1",
+      "cost": null,
+      "reason": null,
+      "segments": [],
+      "state": "waiting",
+      "urgent": true
+     }
+    ],
+    "priority": [
+     {
+      "case_id": "ROUTINE-1",
+      "cost": 10,
+      "reason": "No urgent case was waiting, so the oldest went first.",
+      "segments": [
+       [
+        1,
+        15,
+        25
+       ]
+      ],
+      "state": "completed",
+      "urgent": false
+     },
+     {
+      "case_id": "ROUTINE-2",
+      "cost": 20,
+      "reason": "No urgent case was waiting, so the oldest went first.",
+      "segments": [
+       [
+        1,
+        25,
+        30
+       ]
+      ],
+      "state": "in_progress",
+      "urgent": false
+     },
+     {
+      "case_id": "URGENT-1",
+      "cost": 15,
+      "reason": "Urgent cases go before routine ones.",
+      "segments": [
+       [
+        1,
+        0,
+        15
+       ]
+      ],
+      "state": "completed",
+      "urgent": true
+     }
+    ]
+   }
+  },
+  "item": {
+   "case_id": "ROUTINE-2",
+   "orders": [
+    {
+     "due": "2026-11-02T00:30:00+05:00",
+     "in_target": true,
+     "name": "First come, first served",
+     "order": "fifo",
+     "overdue": false,
+     "reviews": [
+      {
+       "completed": "2026-11-02T00:30:00+05:00",
+       "cost": 20,
+       "passed_over": 0,
+       "passed_over_by": [],
+       "reason": "It had waited longest.",
+       "requests": [
+        {
+         "at": "2026-11-02T00:00:00+05:00",
+         "kind": "check",
+         "urgent": false
+        }
+       ],
+       "state": "completed",
+       "waiting_at_start": 1,
+       "work": [
+        {
+         "analyst": 1,
+         "from": "2026-11-02T00:10:00+05:00",
+         "minutes": 20,
+         "to": "2026-11-02T00:30:00+05:00"
+        }
+       ]
+      }
+     ],
+     "state": "settled"
+    },
+    {
+     "due": "2026-11-02T00:30:00+05:00",
+     "in_target": false,
+     "name": "Urgent first",
+     "order": "priority",
+     "overdue": true,
+     "reviews": [
+      {
+       "completed": null,
+       "cost": 20,
+       "passed_over": 1,
+       "passed_over_by": [
+        "URGENT-1"
+       ],
+       "reason": "No urgent case was waiting, so the oldest went first.",
+       "requests": [
+        {
+         "at": "2026-11-02T00:00:00+05:00",
+         "kind": "check",
+         "urgent": false
+        }
+       ],
+       "state": "in_progress",
+       "waiting_at_start": 0,
+       "work": [
+        {
+         "analyst": 1,
+         "from": "2026-11-02T00:25:00+05:00",
+         "minutes": 5,
+         "to": "2026-11-02T00:30:00+05:00"
+        }
+       ]
+      }
+     ],
+     "state": "in_progress"
+    }
+   ],
+   "true_violation": false,
+   "urgent": false
+  },
+  "options": {
+   "approaches": [
+    {
+     "assumption": false,
+     "can_use": "Every record in the case that has arrived.",
+     "description": "The policies used in this product, asked again whenever a record arrives or a visible deadline passes. It reports only when its answer changes.",
+     "id": "evidence-aware",
+     "name": "Evidence-aware review",
+     "version": "lab-policy-1.1 + lifecycle-policy-1.0"
+    },
+    {
+     "assumption": false,
+     "can_use": "Approvals and removal events; for employee changes, status and access lists. It never reads group membership lists and never alerts without an approved end.",
+     "description": "A timer alerts in the first hour after the approved end unless an end is on record, and repeats every 24 hours until one is.",
+     "id": "expiry-alert",
+     "name": "Expiry alert",
+     "version": "expiry-alert-1.0"
+    }
+   ],
+   "bounds": {
+    "analysts": [
+     0,
+     20
+    ],
+    "routine_target": [
+     1,
+     20160
+    ],
+    "shift_minutes": [
+     0,
+     1440
+    ],
+    "shift_start": [
+     0,
+     1439
+    ],
+    "urgent_target": [
+     1,
+     20160
+    ],
+    "waiting_limit": [
+     0,
+     86400
+    ]
+   },
+   "defaults": {
+    "analysts": 1,
+    "routine_target": 2880,
+    "shift_minutes": 60,
+    "shift_start": 540,
+    "urgent_target": 120,
+    "waiting_limit": 4320
+   },
+   "exercise_defaults": {
+    "analysts": 1,
+    "routine_target": 30,
+    "shift_minutes": 30,
+    "shift_start": 0,
+    "urgent_target": 30,
+    "waiting_limit": 4320
+   },
+   "limitations": [
+    "The data, the minutes per review and the targets are assumptions, not measurements.",
+    "All analysts are equally fast, take no breaks and do nothing else during these minutes.",
+    "A finished review does not end the access, so nothing here says that a violation was fixed.",
+    "The result describes this stream. It is not a staffing recommendation for a real team."
+   ],
+   "options": [
+    {
+     "id": "exercise",
+     "name": "Three cases, one half-hour shift"
+    },
+    {
+     "id": "sample",
+     "name": "Six items to check by hand"
+    },
+    {
+     "id": "seed-11",
+     "name": "Organization, seed 11"
+    },
+    {
+     "id": "seed-22",
+     "name": "Organization, seed 22"
+    },
+    {
+     "id": "seed-33",
+     "name": "Organization, seed 33"
+    },
+    {
+     "id": "seed-44",
+     "name": "Organization, seed 44"
+    },
+    {
+     "id": "seed-55",
+     "name": "Organization, seed 55"
+    }
+   ],
+   "orders": [
+    {
+     "description": "The case that has waited longest is next.",
+     "id": "fifo",
+     "name": "First come, first served",
+     "version": "fifo-1.0"
+    },
+    {
+     "description": "Cases with an alert go before cases with a check or a closure. Within a group the oldest goes first. A routine case that has waited past the limit takes at least every second turn.",
+     "id": "priority",
+     "name": "Urgent first",
+     "version": "priority-1.0"
+    }
+   ],
+   "rules": [
+    "Both orders receive the same requests, staff, shifts, costs and targets.",
+    "Shifts are on working days only. The queue carries over to the next day.",
+    "A review is not interrupted by another case. At the end of a shift it pauses, and the same analyst continues it first in the next shift.",
+    "A new request for a waiting case joins it. The case keeps its place and its wait; its newest request decides the kind of review and whether it is urgent.",
+    "A new request for a case in progress or finished waits as a new review. It costs less if the same kind of review was finished before.",
+    "Requests of the same minute are ordered by case ID, or as declared in the exercise.",
+    "A target runs from the request, or from the next opening if nobody was on shift."
+   ]
+  },
+  "sample": {
+   "approach": {
+    "id": "evidence-aware",
+    "name": "Evidence-aware review",
+    "version": "lab-policy-1.1 + lifecycle-policy-1.0"
+   },
+   "cases": [
+    {
+     "case_id": "ITEM-1",
+     "orders": {
+      "fifo": {
+       "overdue": false,
+       "reviews": 1,
+       "state": "settled"
+      },
+      "priority": {
+       "overdue": false,
+       "reviews": 1,
+       "state": "settled"
+      }
+     },
+     "urgent": false
+    },
+    {
+     "case_id": "ITEM-2",
+     "orders": {
+      "fifo": {
+       "overdue": false,
+       "reviews": 1,
+       "state": "settled"
+      },
+      "priority": {
+       "overdue": false,
+       "reviews": 1,
+       "state": "settled"
+      }
+     },
+     "urgent": true
+    },
+    {
+     "case_id": "ITEM-3",
+     "orders": {
+      "fifo": {
+       "overdue": false,
+       "reviews": 1,
+       "state": "settled"
+      },
+      "priority": {
+       "overdue": false,
+       "reviews": 1,
+       "state": "settled"
+      }
+     },
+     "urgent": false
+    },
+    {
+     "case_id": "ITEM-4",
+     "orders": {
+      "fifo": {
+       "overdue": false,
+       "reviews": 1,
+       "state": "settled"
+      },
+      "priority": {
+       "overdue": false,
+       "reviews": 1,
+       "state": "settled"
+      }
+     },
+     "urgent": false
+    },
+    {
+     "case_id": "ITEM-5",
+     "orders": {
+      "fifo": {
+       "overdue": false,
+       "reviews": 1,
+       "state": "settled"
+      },
+      "priority": {
+       "overdue": false,
+       "reviews": 1,
+       "state": "settled"
+      }
+     },
+     "urgent": false
+    },
+    {
+     "case_id": "ITEM-6",
+     "orders": {
+      "fifo": {
+       "overdue": false,
+       "reviews": 2,
+       "state": "settled"
+      },
+      "priority": {
+       "overdue": false,
+       "reviews": 2,
+       "state": "settled"
+      }
+     },
+     "urgent": true
+    }
+   ],
+   "dataset": {
+    "end": "2026-11-05T00:00:00+05:00",
+    "fingerprint": "dc807c95b153b6f3499b999fe55a950d9464bda56ba1769c75ef87ef397ec4a9",
+    "generator": "hand-written sample 1.0",
+    "start": "2026-11-02T00:00:00+05:00"
+   },
+   "effect": {
+    "earlier": [
+     {
+      "case_id": "ITEM-2",
+      "fifo_wait": 792,
+      "priority_wait": 790,
+      "urgent": true
+     }
+    ],
+    "later": [
+     {
+      "case_id": "ITEM-1",
+      "fifo_wait": 1262,
+      "priority_wait": 1272,
+      "urgent": false
+     }
+    ],
+    "same": 4
+   },
+   "limitations": [
+    "The data, the minutes per review and the targets are assumptions, not measurements.",
+    "All analysts are equally fast, take no breaks and do nothing else during these minutes.",
+    "A finished review does not end the access, so nothing here says that a violation was fixed.",
+    "The result describes this stream. It is not a staffing recommendation for a real team."
+   ],
+   "metrics": [
+    {
+     "best": [],
+     "better": "higher",
+     "definition": "Cases whose first alert was covered by a finished review within the urgent target.",
+     "id": "urgent_in_target",
+     "label": "Urgent cases reviewed in time",
+     "tie": true,
+     "unit": "cases",
+     "values": {
+      "fifo": 2,
+      "priority": 2
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": "higher",
+     "definition": "The row above divided by urgent cases whose target time fell inside the period. Empty when there are none.",
+     "id": "urgent_share",
+     "label": "Share of urgent cases reviewed in time",
+     "tie": true,
+     "unit": "%",
+     "values": {
+      "fifo": 100.0,
+      "priority": 100.0
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": "higher",
+     "definition": "Violations the approach had alerted on, whose alert was reviewed before the end. Read from the true answers after the simulation.",
+     "id": "true_reviewed",
+     "label": "Real violations reviewed",
+     "tie": true,
+     "unit": "cases",
+     "values": {
+      "fifo": 2,
+      "priority": 2
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": "lower",
+     "definition": "Half of the urgent cases had the review of their first alert finished within this time. Unfinished cases count as the longest, so a backlog cannot look fast. Empty when fewer than half were finished.",
+     "id": "urgent_wait",
+     "label": "Middle wait of urgent cases",
+     "tie": true,
+     "unit": "minutes",
+     "values": {
+      "fifo": 790,
+      "priority": 790
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": "lower",
+     "definition": "The same for the first request of cases that never had an alert.",
+     "id": "routine_wait",
+     "label": "Middle wait of routine cases",
+     "tie": true,
+     "unit": "minutes",
+     "values": {
+      "fifo": 1287,
+      "priority": 1287
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": "higher",
+     "definition": "One case can need several. Long and short reviews count the same.",
+     "id": "completed",
+     "label": "Finished reviews",
+     "tie": true,
+     "unit": "reviews",
+     "values": {
+      "fifo": 7,
+      "priority": 7
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": "higher",
+     "definition": "At least one finished review and no open request at the end.",
+     "id": "cases_settled",
+     "label": "Cases with nothing left open",
+     "tie": true,
+     "unit": "cases",
+     "values": {
+      "fifo": 6,
+      "priority": 6
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": null,
+     "definition": "Started, not finished. Not counted as reviewed.",
+     "id": "in_progress",
+     "label": "Cases in progress at the end",
+     "tie": false,
+     "unit": "cases",
+     "values": {
+      "fifo": 0,
+      "priority": 0
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": "lower",
+     "definition": "At least one request that nobody had started. Not resolved, only unread.",
+     "id": "waiting",
+     "label": "Cases still waiting at the end",
+     "tie": true,
+     "unit": "cases",
+     "values": {
+      "fifo": 0,
+      "priority": 0
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": "lower",
+     "definition": "Age of the oldest request in a waiting case. Empty when nothing waits.",
+     "id": "oldest_wait",
+     "label": "Oldest wait at the end",
+     "tie": false,
+     "unit": "minutes",
+     "values": {
+      "fifo": null,
+      "priority": null
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": "lower",
+     "definition": "First alert, or first request of a routine case, not covered by a finished review within its target. Targets that end after the period are not counted.",
+     "id": "overdue",
+     "label": "Overdue cases",
+     "tie": true,
+     "unit": "cases",
+     "values": {
+      "fifo": 0,
+      "priority": 0
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": null,
+     "definition": "Time spent on reviews.",
+     "id": "used",
+     "label": "Analyst minutes used",
+     "tie": false,
+     "unit": "minutes",
+     "values": {
+      "fifo": 56,
+      "priority": 56
+     },
+     "worst": []
+    },
+    {
+     "best": [],
+     "better": null,
+     "definition": "Used divided by available minutes. Empty without staff.",
+     "id": "used_share",
+     "label": "Share of available time used",
+     "tie": false,
+     "unit": "%",
+     "values": {
+      "fifo": 31.1,
+      "priority": 31.1
+     },
+     "worst": []
+    }
+   ],
+   "orders": [
+    {
+     "description": "The case that has waited longest is next.",
+     "id": "fifo",
+     "name": "First come, first served",
+     "version": "fifo-1.0"
+    },
+    {
+     "description": "Cases with an alert go before cases with a check or a closure. Within a group the oldest goes first. A routine case that has waited past the limit takes at least every second turn.",
+     "id": "priority",
+     "name": "Urgent first",
+     "version": "priority-1.0"
+    }
+   ],
+   "population": {
+    "available": 180,
+    "by_kind": {
+     "alert": 2,
+     "check": 7,
+     "confirm closure": 3
+    },
+    "cases": 6,
+    "requests": 12,
+    "shifts": 3,
+    "true_alerts": 2,
+    "urgent_cases": 2
+   },
+   "rules": [
+    "Both orders receive the same requests, staff, shifts, costs and targets.",
+    "Shifts are on working days only. The queue carries over to the next day.",
+    "A review is not interrupted by another case. At the end of a shift it pauses, and the same analyst continues it first in the next shift.",
+    "A new request for a waiting case joins it. The case keeps its place and its wait; its newest request decides the kind of review and whether it is urgent.",
+    "A new request for a case in progress or finished waits as a new review. It costs less if the same kind of review was finished before.",
+    "Requests of the same minute are ordered by case ID, or as declared in the exercise.",
+    "A target runs from the request, or from the next opening if nobody was on shift."
+   ],
+   "settings": {
+    "analysts": 1,
+    "routine_target": 2880,
+    "shift_minutes": 60,
+    "shift_start": 540,
+    "urgent_target": 120,
+    "waiting_limit": 4320
+   },
+   "simulation_version": "analyst-queue-1.0",
+   "sweeps": [
+    {
+     "input": "analysts",
+     "rows": [
+      {
+       "chosen": false,
+       "orders": {
+        "fifo": {
+         "oldest_wait": 3600,
+         "true_reviewed": 0,
+         "urgent_share": 0.0,
+         "used_share": null,
+         "waiting": 6
+        },
+        "priority": {
+         "oldest_wait": 3600,
+         "true_reviewed": 0,
+         "urgent_share": 0.0,
+         "used_share": null,
+         "waiting": 6
+        }
+       },
+       "value": 0
+      },
+      {
+       "chosen": true,
+       "orders": {
+        "fifo": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 31.1,
+         "waiting": 0
+        },
+        "priority": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 31.1,
+         "waiting": 0
+        }
+       },
+       "value": 1
+      },
+      {
+       "chosen": false,
+       "orders": {
+        "fifo": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 15.6,
+         "waiting": 0
+        },
+        "priority": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 15.6,
+         "waiting": 0
+        }
+       },
+       "value": 2
+      },
+      {
+       "chosen": false,
+       "orders": {
+        "fifo": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 10.4,
+         "waiting": 0
+        },
+        "priority": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 10.4,
+         "waiting": 0
+        }
+       },
+       "value": 3
+      }
+     ]
+    },
+    {
+     "input": "shift_minutes",
+     "rows": [
+      {
+       "chosen": false,
+       "orders": {
+        "fifo": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 60.0,
+         "waiting": 0
+        },
+        "priority": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 60.0,
+         "waiting": 0
+        }
+       },
+       "value": 30
+      },
+      {
+       "chosen": true,
+       "orders": {
+        "fifo": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 31.1,
+         "waiting": 0
+        },
+        "priority": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 31.1,
+         "waiting": 0
+        }
+       },
+       "value": 60
+      },
+      {
+       "chosen": false,
+       "orders": {
+        "fifo": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 15.6,
+         "waiting": 0
+        },
+        "priority": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 15.6,
+         "waiting": 0
+        }
+       },
+       "value": 120
+      },
+      {
+       "chosen": false,
+       "orders": {
+        "fifo": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 12.8,
+         "waiting": 0
+        },
+        "priority": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 12.8,
+         "waiting": 0
+        }
+       },
+       "value": 240
+      }
+     ]
+    },
+    {
+     "input": "waiting_limit",
+     "rows": [
+      {
+       "chosen": false,
+       "orders": {
+        "fifo": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 31.1,
+         "waiting": 0
+        },
+        "priority": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 31.1,
+         "waiting": 0
+        }
+       },
+       "value": 1440
+      },
+      {
+       "chosen": true,
+       "orders": {
+        "fifo": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 31.1,
+         "waiting": 0
+        },
+        "priority": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 31.1,
+         "waiting": 0
+        }
+       },
+       "value": 4320
+      },
+      {
+       "chosen": false,
+       "orders": {
+        "fifo": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 31.1,
+         "waiting": 0
+        },
+        "priority": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 31.1,
+         "waiting": 0
+        }
+       },
+       "value": 10080
+      },
+      {
+       "chosen": false,
+       "orders": {
+        "fifo": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 31.1,
+         "waiting": 0
+        },
+        "priority": {
+         "oldest_wait": null,
+         "true_reviewed": 2,
+         "urgent_share": 100.0,
+         "used_share": 31.1,
+         "waiting": 0
+        }
+       },
+       "value": 86400
+      }
+     ]
+    }
+   ],
+   "timeline": {
+    "fifo": [
+     {
+      "case_id": "ITEM-1",
+      "cost": 2,
+      "reason": "It had waited longest.",
+      "segments": [
+       [
+        1,
+        1980,
+        1982
+       ]
+      ],
+      "state": "completed",
+      "urgent": false
+     },
+     {
+      "case_id": "ITEM-2",
+      "cost": 10,
+      "reason": "It had waited longest.",
+      "segments": [
+       [
+        1,
+        1982,
+        1992
+       ]
+      ],
+      "state": "completed",
+      "urgent": true
+     },
+     {
+      "case_id": "ITEM-3",
+      "cost": 15,
+      "reason": "It had waited longest.",
+      "segments": [
+       [
+        1,
+        1992,
+        2007
+       ]
+      ],
+      "state": "completed",
+      "urgent": false
+     },
+     {
+      "case_id": "ITEM-4",
+      "cost": 2,
+      "reason": "It had waited longest.",
+      "segments": [
+       [
+        1,
+        2007,
+        2009
+       ]
+      ],
+      "state": "completed",
+      "urgent": false
+     },
+     {
+      "case_id": "ITEM-5",
+      "cost": 15,
+      "reason": "It had waited longest.",
+      "segments": [
+       [
+        1,
+        2009,
+        2024
+       ]
+      ],
+      "state": "completed",
+      "urgent": false
+     },
+     {
+      "case_id": "ITEM-6",
+      "cost": 2,
+      "reason": "It had waited longest.",
+      "segments": [
+       [
+        1,
+        2024,
+        2026
+       ]
+      ],
+      "state": "completed",
+      "urgent": false
+     },
+     {
+      "case_id": "ITEM-6",
+      "cost": 10,
+      "reason": "It had waited longest.",
+      "segments": [
+       [
+        1,
+        3420,
+        3430
+       ]
+      ],
+      "state": "completed",
+      "urgent": true
+     }
+    ],
+    "priority": [
+     {
+      "case_id": "ITEM-1",
+      "cost": 2,
+      "reason": "No urgent case was waiting, so the oldest went first.",
+      "segments": [
+       [
+        1,
+        1990,
+        1992
+       ]
+      ],
+      "state": "completed",
+      "urgent": false
+     },
+     {
+      "case_id": "ITEM-2",
+      "cost": 10,
+      "reason": "Urgent cases go before routine ones.",
+      "segments": [
+       [
+        1,
+        1980,
+        1990
+       ]
+      ],
+      "state": "completed",
+      "urgent": true
+     },
+     {
+      "case_id": "ITEM-3",
+      "cost": 15,
+      "reason": "No urgent case was waiting, so the oldest went first.",
+      "segments": [
+       [
+        1,
+        1992,
+        2007
+       ]
+      ],
+      "state": "completed",
+      "urgent": false
+     },
+     {
+      "case_id": "ITEM-4",
+      "cost": 2,
+      "reason": "No urgent case was waiting, so the oldest went first.",
+      "segments": [
+       [
+        1,
+        2007,
+        2009
+       ]
+      ],
+      "state": "completed",
+      "urgent": false
+     },
+     {
+      "case_id": "ITEM-5",
+      "cost": 15,
+      "reason": "No urgent case was waiting, so the oldest went first.",
+      "segments": [
+       [
+        1,
+        2009,
+        2024
+       ]
+      ],
+      "state": "completed",
+      "urgent": false
+     },
+     {
+      "case_id": "ITEM-6",
+      "cost": 2,
+      "reason": "No urgent case was waiting, so the oldest went first.",
+      "segments": [
+       [
+        1,
+        2024,
+        2026
+       ]
+      ],
+      "state": "completed",
+      "urgent": false
+     },
+     {
+      "case_id": "ITEM-6",
+      "cost": 10,
+      "reason": "Urgent cases go before routine ones.",
+      "segments": [
+       [
+        1,
+        3420,
+        3430
+       ]
+      ],
+      "state": "completed",
+      "urgent": true
+     }
+    ]
+   }
+  }
+ },
  "decision": {
   "CASE-01@2026-12-10T08:55:00+05:00": {
    "anchored_grant_ref": null,

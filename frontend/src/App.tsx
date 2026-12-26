@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
+import { CapacityView } from "./components/CapacityView";
 import { CaseView } from "./components/CaseView";
 import { CompareView } from "./components/CompareView";
 import { ExperimentsView } from "./components/ExperimentsView";
 import { QueueView } from "./components/QueueView";
 import { RelationshipsView } from "./components/RelationshipsView";
-import { experimentsHref, parseRoute, queueHref, useHash } from "./route";
+import { capacityHref, experimentsHref, parseRoute, queueHref, useHash } from "./route";
 
 export function App() {
   const hash = useHash();
@@ -19,6 +20,7 @@ export function App() {
     queue: () => "Queue",
     compare: () => "Compare",
     experiments: () => "Policy experiments",
+    capacity: () => "Analyst capacity",
     case: () => opened.current,
     relationships: () => `${opened.current} relationships`,
   }[route.view]();
@@ -43,6 +45,9 @@ export function App() {
           <a href={experimentsHref()} aria-current={route.view === "experiments" ? "page" : undefined}>
             Experiments
           </a>
+          <a href={capacityHref()} aria-current={route.view === "capacity" ? "page" : undefined}>
+            Capacity
+          </a>
         </nav>
       </header>
       <main id="main" tabIndex={-1}>
@@ -66,6 +71,8 @@ export function App() {
           <CompareView search={route.search} backHref={queueHref(queue.current)} />
         ) : route.view === "experiments" ? (
           <ExperimentsView search={route.search} />
+        ) : route.view === "capacity" ? (
+          <CapacityView search={route.search} />
         ) : (
           <QueueView search={route.search} returnTo={opened.current} />
         )}

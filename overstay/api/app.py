@@ -18,6 +18,9 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
 from .. import POLICY_VERSION, __version__, service, storage
+from ..capacity import catalog as capacity_catalog
+from ..capacity.compare import trace as capacity_trace
+from ..capacity.text import simulation_markdown
 from ..errors import InputError
 from ..experiment import catalog as experiment_catalog
 from ..experiment.compare import trace
@@ -224,6 +227,35 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
     @app.get("/api/experiments/{name}/items/{case_id}")
     def experiment_item(name: str, case_id: str):
         return trace(experiment_catalog.open_experiment(name), case_id)
+
+    @app.get("/api/capacity")
+    def capacity():
+        return capacity_catalog.options()
+
+    def staffing(name: str, analysts: int | None = None, shift_minutes: int | None = None,
+                 shift_start: int | None = None, urgent_target: int | None = None,
+                 routine_target: int | None = None, waiting_limit: int | None = None):
+        return capacity_catalog.settings_for(name, {
+            "analysts": analysts, "shift_minutes": shift_minutes, "shift_start": shift_start,
+            "urgent_target": urgent_target, "routine_target": routine_target,
+            "waiting_limit": waiting_limit})
+
+    Staffing = Annotated[object, Depends(staffing)]
+
+    @app.get("/api/capacity/{name}")
+    def simulate(name: str, settings: Staffing, approach: str | None = None,
+                 format: str | None = None):
+        result = capacity_catalog.simulation(name, approach, settings)
+        if format is None:
+            return result
+        if format != "markdown":
+            raise InputError("must be markdown", "format")
+        return download(simulation_markdown(result), format, f"capacity-{name}")
+
+    @app.get("/api/capacity/{name}/items/{case_id}")
+    def capacity_item(name: str, case_id: str, settings: Staffing, approach: str | None = None):
+        stream = capacity_catalog.open_stream(name, approach, settings)
+        return capacity_trace(stream, settings, case_id)
 
     @app.api_route("/api/{rest:path}", methods=["GET", "POST"])
     def unknown(rest: str):

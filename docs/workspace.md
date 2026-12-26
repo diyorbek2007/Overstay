@@ -72,3 +72,9 @@ python3 scripts/make_ui_fixtures.py
 think about which rule you would prefer, then show the results. Each difference leads to the items
 behind it and to every step taken for one item. These pages never touch the case queue. See
 [experiments.md](experiments.md).
+
+## Capacity
+
+"Capacity" puts those requests into a queue with limited staff. The three-case exercise opens first:
+predict both schedules on paper before you look. Then choose an organization, change one input and
+press Run. The address holds every input. See [capacity.md](capacity.md).

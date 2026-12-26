@@ -72,6 +72,9 @@ keeps its type across versions.
 | `GET /api/experiments/{name}` | One dataset without its reference labels; `sample` or `seed-N` |
 | `GET /api/experiments/{name}/comparison?format=` | Results as JSON, or `format=markdown` as a download |
 | `GET /api/experiments/{name}/items/{case_id}` | Every step for one item, with what truly happened |
+| `GET /api/capacity` | Datasets, approaches, default inputs and their bounds |
+| `GET /api/capacity/{name}?approach=&analysts=&shift_minutes=&…&format=` | Both review orders as JSON, or `format=markdown` |
+| `GET /api/capacity/{name}/items/{case_id}` | One case from request to review; same inputs |
 | `GET /api/cases/{id}/report?format=&as_of=` | `markdown`, `html`, `json` or `text` |
 
 ## Walkthrough

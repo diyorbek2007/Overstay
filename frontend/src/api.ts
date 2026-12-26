@@ -1,4 +1,6 @@
 import type {
+  CapacityOptions,
+  CapacityTrace,
   CaseEvidence,
   Comparison,
   Evaluation,
@@ -9,6 +11,7 @@ import type {
   Relationships,
   Review,
   ReviewRequest,
+  Simulation,
 } from "./types";
 
 export class ApiError extends Error {
@@ -78,6 +81,7 @@ function query(params: Record<string, string | number | null | undefined>): stri
 }
 
 const experimentPath = (name: string) => `/api/experiments/${encodeURIComponent(name)}`;
+const capacityPath = (name: string) => `/api/capacity/${encodeURIComponent(name)}`;
 const casePath = (id: string) => `/api/cases/${encodeURIComponent(id)}`;
 
 export const api = {
@@ -125,6 +129,20 @@ export const api = {
 
   experimentItem: (name: string, item: string, signal?: AbortSignal) =>
     json<ItemTrace>(`${experimentPath(name)}/items/${encodeURIComponent(item)}`, undefined, signal),
+
+  capacityOptions: (signal?: AbortSignal) =>
+    json<CapacityOptions>("/api/capacity", undefined, signal),
+
+  capacity: (name: string, inputs: Record<string, string>, signal?: AbortSignal) =>
+    json<Simulation>(capacityPath(name) + query(inputs), undefined, signal),
+
+  capacityReport: (name: string, inputs: Record<string, string>) =>
+    send(capacityPath(name) + query({ ...inputs, format: "markdown" })).then((r) => r.text()),
+
+  capacityItem: (name: string, item: string, inputs: Record<string, string>, signal?: AbortSignal) =>
+    json<CapacityTrace>(
+      `${capacityPath(name)}/items/${encodeURIComponent(item)}${query(inputs)}`, undefined, signal,
+    ),
 
   report: (id: string, asOf: string, version: number) =>
     send(`${casePath(id)}/report${query({ format: "markdown", as_of: asOf, version })}`).then((r) =>

@@ -442,3 +442,96 @@ export interface ItemTrace {
     steps: { at: string; action: Action | "LOOK"; reason: string; minutes: number }[];
   })[];
 }
+
+/** Two review orders for one fixed stream of requests. Invented data, never stored. */
+export type OrderId = "fifo" | "priority";
+
+export interface CapacitySettings {
+  analysts: number;
+  shift_minutes: number;
+  shift_start: number;
+  urgent_target: number;
+  routine_target: number;
+  waiting_limit: number;
+}
+
+export interface CapacityOptions {
+  options: { id: string; name: string }[];
+  approaches: Approach[];
+  orders: { id: OrderId; name: string; version: string; description: string }[];
+  defaults: CapacitySettings;
+  exercise_defaults: CapacitySettings;
+  bounds: Record<keyof CapacitySettings, [number, number]>;
+}
+
+export interface Bar {
+  case_id: string;
+  urgent: boolean;
+  state: "completed" | "in_progress" | "waiting";
+  cost: number | null;
+  reason: string | null;
+  segments: [number, number, number][];
+}
+
+export interface EffectRow {
+  case_id: string;
+  urgent: boolean;
+  fifo_wait: number | null;
+  priority_wait: number | null;
+}
+
+export type SweepNumbers = Record<
+  "urgent_share" | "true_reviewed" | "waiting" | "oldest_wait" | "used_share",
+  number | null
+>;
+
+export interface Simulation {
+  simulation_version: string;
+  dataset: { generator: string; seed?: number; fingerprint: string; start: string; end: string };
+  approach: { id: string; name: string; version: string };
+  settings: CapacitySettings;
+  population: {
+    requests: number;
+    cases: number;
+    urgent_cases: number;
+    true_alerts: number;
+    by_kind: Record<string, number>;
+    shifts: number;
+    available: number;
+  };
+  orders: CapacityOptions["orders"];
+  metrics: Measure[];
+  effect: { earlier: EffectRow[]; later: EffectRow[]; same: number };
+  timeline: Record<OrderId, Bar[]> | null;
+  sweeps: {
+    input: "analysts" | "shift_minutes" | "waiting_limit";
+    rows: { value: number; chosen: boolean; orders: Record<OrderId, SweepNumbers> }[];
+  }[];
+  rules: string[];
+  limitations: string[];
+}
+
+export interface CapacityTrace {
+  case_id: string;
+  urgent: boolean;
+  true_violation: boolean;
+  orders: {
+    order: OrderId;
+    name: string;
+    state: "settled" | "in_progress" | "waiting";
+    due: string;
+    in_target: boolean;
+    overdue: boolean;
+    reviews: {
+      requests: { at: string; kind: string; urgent: boolean }[];
+      state: Bar["state"];
+      cost: number | null;
+      reason: string | null;
+      waiting_at_start: number | null;
+      passed_over: number;
+      passed_over_by: string[];
+      work: { analyst: number; from: string; to: string; minutes: number }[];
+      completed: string | null;
+    }[];
+  }[];
+}

@@ -6,13 +6,15 @@ export type Route =
   | { view: "case"; caseId: string; search: URLSearchParams }
   | { view: "relationships"; caseId: string; search: URLSearchParams }
   | { view: "compare"; search: URLSearchParams }
-  | { view: "experiments"; search: URLSearchParams };
+  | { view: "experiments"; search: URLSearchParams }
+  | { view: "capacity"; search: URLSearchParams };
 
 export function parseRoute(hash: string): Route {
   const [path = "", query = ""] = hash.replace(/^#/, "").split("?");
   const search = new URLSearchParams(query);
   if (path === "/compare") return { view: "compare", search };
   if (path === "/experiments") return { view: "experiments", search };
+  if (path === "/capacity") return { view: "capacity", search };
   const match = /^\/cases\/([^/]+)(\/relationships)?$/.exec(path);
   if (match) {
     try {
@@ -46,6 +48,8 @@ export const relationshipsHref = (caseId: string, asOf?: string | null, link?: s
 
 export const experimentsHref = (values: { data?: string; results?: string; item?: string } = {}) =>
   withQuery("#/experiments", values);
+
+export const capacityHref = (values: Record<string, string> = {}) => withQuery("#/capacity", values);
 
 export function compareHref(a: string | null, b: string | null, asOf?: string | null): string {
   const search = new URLSearchParams();

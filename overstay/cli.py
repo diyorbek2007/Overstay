@@ -8,6 +8,7 @@ from pathlib import Path
 
 from . import __version__, evaluate, report, service, storage
 from .correlate import Evidence, correlate
+from .capacity import commands as capacity_commands
 from .errors import InputError
 from .experiment import commands as experiment_commands
 from .lifecycle import records as life_records
@@ -186,6 +187,10 @@ def cmd_experiment(args: argparse.Namespace) -> int:
     return experiment_commands.run(args, write_output)
 
 
+def cmd_capacity(args: argparse.Namespace) -> int:
+    return capacity_commands.run(args, write_output)
+
+
 def printable_block(text: str) -> str:
     return "\n".join(printable(line) for line in text.split("\n"))
 
@@ -290,6 +295,7 @@ def build_parser() -> argparse.ArgumentParser:
     check.set_defaults(handler=cmd_evaluate)
 
     experiment_commands.add_commands(commands, cmd_experiment)
+    capacity_commands.add_commands(commands, cmd_capacity)
     _add_db_commands(commands)
     return parser
 

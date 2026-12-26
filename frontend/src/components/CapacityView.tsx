@@ -1,0 +1,504 @@
+import { useEffect, useId, useRef, useState } from "react";
+import { api } from "../api";
+import { duration, INPUTS, promptness, STATE, SWEEP_NAMES, sweepValue } from "../capacity";
+import { download } from "../download";
+import { amount, minute, place } from "../experiment";
+import { capacityHref } from "../route";
+import type { Bar, CapacityOptions, EffectRow, OrderId, Simulation } from "../types";
+import { useResource } from "../useResource";
+import { Failure, Loading } from "./Status";
+
+const EXERCISE = "exercise";
+
+/** The address holds every input, so a result can be linked and repeated. */
+export function CapacityView({ search }: { search: URLSearchParams }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const options = useResource("capacity", (signal) => api.capacityOptions(signal));
+  const name = search.get("data") || EXERCISE;
+  const item = search.get("item");
+  const inputs = Object.fromEntries(
+    ["approach", ...INPUTS.map((i) => i.key)].flatMap((key) => {
+      const value = search.get(key);
+      return value ? [[key, value]] : [];
+    }),
+  );
+  const query = new URLSearchParams(inputs).toString();
+  const result = useResource(`capacity ${name}?${query}`, (signal) => api.capacity(name, inputs, signal));
+
+  useEffect(() => {
+    heading.current?.focus();
+    window.scrollTo?.(0, 0);
+  }, []);
+
+  return (
+    <article aria-labelledby="capacity-heading">
+      <h1 id="capacity-heading" ref={heading} tabIndex={-1}>
+        Analyst capacity
+      </h1>
+      <p className="notice">
+        Invented data and assumed minutes. This is not a staffing recommendation, and nothing here
+        changes the case queue.
+      </p>
+      {options.error && (
+        <Failure title="The inputs could not be loaded." error={options.error} onRetry={options.reload} />
+      )}
+      {options.data && <Inputs key={`${name}?${query}`} options={options.data} name={name} inputs={inputs} />}
+      {result.loading && <Loading what="the simulation" />}
+      {result.error && (
+        <Failure title="The simulation could not be run." error={result.error} onRetry={result.reload} />
+      )}
+      {result.data && <Results data={result.data} name={name} inputs={inputs} item={item} />}
+    </article>
+  );
+}
+
+function Inputs({
+  options,
+  name,
+  inputs,
+}: {
+  options: CapacityOptions;
+  name: string;
+  inputs: Record<string, string>;
+}) {
+  const [data, setData] = useState(name);
+  const exercise = data === EXERCISE;
+  const defaults = exercise ? options.exercise_defaults : options.defaults;
+  const id = useId();
+  return (
+    <section className="panel" aria-labelledby="inputs-heading">
+      <h2 id="inputs-heading">Inputs</h2>
+      <form
+        className="filters"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          const values: Record<string, string> = { data };
+          if (!exercise) values.approach = String(form.get("approach"));
+          for (const { key, unit } of INPUTS) values[key] = String(Number(form.get(key)) * unit);
+          window.location.hash = capacityHref(values);
+        }}
+      >
+        <label>
+          Cases
+          <select name="data" value={data} onChange={(event) => setData(event.target.value)}>
+            {options.options.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {!exercise && (
+          <label>
+            Requests from
+            <select name="approach" defaultValue={inputs.approach ?? options.approaches[0]!.id}>
+              {options.approaches.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {INPUTS.map(({ key, label, unit, help }) => {
+          const [low, high] = options.bounds[key];
+          const chosen = data === name && inputs[key] ? Number(inputs[key]) : defaults[key];
+          return (
+            // A changed dataset brings its own defaults.
+            <label key={`${key} ${exercise}`}>
+              {label}
+              <input
+                type="number"
+                name={key}
+                required
+                min={Math.ceil(low / unit)}
+                max={Math.floor(high / unit)}
+                defaultValue={Math.round(chosen / unit)}
+                aria-describedby={help ? `${id}-${key}` : undefined}
+              />
+              {help && (
+                <span className="sub" id={`${id}-${key}`}>
+                  {help}
+                </span>
+              )}
+            </label>
+          );
+        })}
+        <div className="actions">
+          <button type="submit" className="primary">
+            Run
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+function Results({
+  data,
+  name,
+  inputs,
+  item,
+}: {
+  data: Simulation;
+  name: string;
+  inputs: Record<string, string>;
+  item: string | null;
+}) {
+  const [saved, setSaved] = useState<{ done?: boolean; error?: Error }>({});
+  const { population: people, settings } = data;
+  const itemHref = (id: string) => capacityHref({ data: name, ...inputs, item: id });
+
+  async function save() {
+    setSaved({});
+    try {
+      download(`capacity-${name}.md`, await api.capacityReport(name, inputs));
+      setSaved({ done: true });
+    } catch (error) {
+      setSaved({ error: error as Error });
+    }
+  }
+
+  return (
+    <>
+      <section className="panel" aria-labelledby="orders-heading">
+        <h2 id="orders-heading">Same requests, two orders</h2>
+        <p>
+          {people.requests} requests for {people.cases} cases, {people.urgent_cases} of them urgent.
+          Available: {settings.analysts} × {duration(settings.shift_minutes)} on {people.shifts} working{" "}
+          {people.shifts === 1 ? "day" : "days"}, {amount(people.available)} minutes in total. Targets:{" "}
+          {duration(settings.urgent_target)} for urgent cases, {duration(settings.routine_target)} for
+          routine ones.
+        </p>
+        <dl className="approaches">
+          {data.orders.map((o) => (
+            <div key={o.id}>
+              <dt>{o.name}</dt>
+              <dd>
+                {o.description}
+                <span className="sub">Version: {o.version}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {data.timeline && <Timeline data={data} timeline={data.timeline} />}
+        <Measures data={data} />
+      </section>
+      <section className="panel" aria-labelledby="effect-heading">
+        <h2 id="effect-heading">Who gained and who paid</h2>
+        <p>
+          With “Urgent first”, {data.effect.same} of {people.cases} cases were reviewed at the same time
+          as before. Choose a case to follow it.
+        </p>
+        <div className="columns even">
+          <Effect title="Reviewed sooner" rows={data.effect.earlier} item={item} href={itemHref} />
+          <Effect title="Reviewed later or not at all" rows={data.effect.later} item={item} href={itemHref} />
+        </div>
+      </section>
+      {item && <Trace name={name} inputs={inputs} item={item} />}
+      {data.sweeps.length > 0 && <Sweeps data={data} />}
+      <section className="panel" aria-labelledby="rules-heading">
+        <h2 id="rules-heading">Rules and limits</h2>
+        <ul>
+          {[...data.rules, ...data.limitations].map((text) => (
+            <li key={text}>{text}</li>
+          ))}
+        </ul>
+        <p className="muted">
+          {data.simulation_version}, requests from {data.approach.name} ({data.approach.version}),{" "}
+          {data.dataset.generator}
+          {data.dataset.seed !== undefined && `, seed ${data.dataset.seed}`}
+          {data.dataset.fingerprint && (
+            <>
+              , fingerprint <code>{data.dataset.fingerprint}</code>
+            </>
+          )}
+        </p>
+      </section>
+      <div className="actions">
+        <button type="button" onClick={save}>
+          Download simulation (Markdown)
+        </button>
+        <span role="status">{saved.done && "Downloaded."}</span>
+      </div>
+      {saved.error && <Failure title="The file was not downloaded." error={saved.error} onRetry={save} />}
+    </>
+  );
+}
+
+/** Both schedules on one time scale, one lane per analyst. */
+function Timeline({ data, timeline }: { data: Simulation; timeline: Record<OrderId, Bar[]> }) {
+  const total = Math.max(1, data.settings.shift_minutes);
+  const lanes = Array.from({ length: data.settings.analysts }, (_, n) => n + 1);
+  return (
+    <figure className="fate">
+      <figcaption>Schedule, minute 0 to {total}</figcaption>
+      <ul className="legend">
+        <li>
+          <span className="swatch fate-found" aria-hidden="true" />
+          urgent
+        </li>
+        <li>
+          <span className="swatch fate-missed" aria-hidden="true" />
+          routine
+        </li>
+      </ul>
+      {data.orders.map((order) => {
+        const bars = timeline[order.id];
+        const waiting = bars.filter((b) => b.segments.length === 0);
+        return (
+          <div key={order.id} className="fate-row">
+            <span>{order.name}</span>
+            <div>
+              {lanes.map((analyst) => (
+                <ol key={analyst} className="lane" aria-label={`${order.name}, analyst ${analyst}`}>
+                  {bars
+                    .flatMap((b) => b.segments.filter((s) => s[0] === analyst).map((s) => ({ b, s })))
+                    .sort((a, b) => a.s[1] - b.s[1])
+                    .map(({ b, s: [, from, to] }) => (
+                      <li
+                        key={from}
+                        className={b.urgent ? "fate-found" : "fate-missed"}
+                        style={{ left: `${(100 * from) / total}%`, width: `${(100 * (to - from)) / total}%` }}
+                        title={`${b.case_id}: minute ${from} to ${to}, ${STATE[b.state]}`}
+                      >
+                        <span className="lane-name">{b.case_id}</span>
+                        <span className="lane-time">
+                          {from}–{to}
+                          {b.state === "in_progress" && ", not finished"}
+                        </span>
+                      </li>
+                    ))}
+                </ol>
+              ))}
+              <p className="sub">
+                {waiting.length
+                  ? `Still waiting: ${waiting.map((b) => `${b.case_id}${b.urgent ? " (urgent)" : ""}`).join(", ")}`
+                  : "Nobody is still waiting."}
+              </p>
+            </div>
+          </div>
+        );
+      })}
+    </figure>
+  );
+}
+
+function Measures({ data }: { data: Simulation }) {
+  return (
+    <div className="table-wrap">
+      <table className="queue measures">
+        <caption>All results. “None” means that there was nothing to measure.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Result</th>
+            {data.orders.map((o) => (
+              <th scope="col" key={o.id}>
+                {o.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {data.metrics.map((m) => (
+            <tr key={m.id}>
+              <th scope="row">
+                {m.label} <span className="muted">({m.unit})</span>
+                <span className="sub">{m.definition}</span>
+              </th>
+              {data.orders.map((o) => (
+                <td key={o.id} data-label={o.name}>
+                  <span className="value">{amount(m.values[o.id]!)}</span>{" "}
+                  <span className="place">{place(m, o.id)}</span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Effect({
+  title,
+  rows,
+  item,
+  href,
+}: {
+  title: string;
+  rows: EffectRow[];
+  item: string | null;
+  href: (id: string) => string;
+}) {
+  return (
+    <div className="table-wrap tall" tabIndex={0} role="region" aria-label={title}>
+      <table className="plain">
+        <caption>
+          {title} ({rows.length})
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Case</th>
+            <th scope="col">Kind</th>
+            <th scope="col">Wait, first come</th>
+            <th scope="col">Wait, urgent first</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.case_id} aria-current={r.case_id === item || undefined}>
+              <th scope="row">
+                <a href={href(r.case_id)}>{r.case_id}</a>
+              </th>
+              <td>{r.urgent ? "urgent" : "routine"}</td>
+              <td>{duration(r.fifo_wait)}</td>
+              <td>{duration(r.priority_wait)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {rows.length === 0 && <p>None.</p>}
+    </div>
+  );
+}
+
+function Sweeps({ data }: { data: Simulation }) {
+  return (
+    <section className="panel" aria-labelledby="sweeps-heading">
+      <h2 id="sweeps-heading">What if one input changes?</h2>
+      <p className="muted">Every other input keeps the value chosen above.</p>
+      {data.sweeps.map((sweep) => (
+        <table key={sweep.input} className="plain sweep">
+          <caption>{SWEEP_NAMES[sweep.input]}</caption>
+          <thead>
+            <tr>
+              <th scope="col" rowSpan={2}>
+                Value
+              </th>
+              <th scope="colgroup" colSpan={2}>
+                Urgent cases reviewed in time
+              </th>
+              <th scope="colgroup" colSpan={2}>
+                Cases still waiting
+              </th>
+            </tr>
+            <tr>
+              {["share", "waiting"].flatMap((group) =>
+                data.orders.map((o) => (
+                  <th scope="col" key={group + o.id}>
+                    {o.name}
+                  </th>
+                )),
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {sweep.rows.map((row) => (
+              <tr key={row.value} aria-current={row.chosen || undefined}>
+                <th scope="row">
+                  {sweepValue(sweep.input, row.value)}
+                  {row.chosen && <span className="muted"> (chosen)</span>}
+                </th>
+                {data.orders.map((o) => {
+                  const share = row.orders[o.id].urgent_share;
+                  return (
+                    <td key={o.id}>
+                      <span className="meter" aria-hidden="true">
+                        <span style={{ width: `${share ?? 0}%` }} />
+                      </span>
+                      {share === null ? "none" : `${share} %`}
+                    </td>
+                  );
+                })}
+                {data.orders.map((o) => (
+                  <td key={o.id}>{amount(row.orders[o.id].waiting)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ))}
+    </section>
+  );
+}
+
+function Trace({ name, inputs, item }: { name: string; inputs: Record<string, string>; item: string }) {
+  const key = `capacity ${name}?${new URLSearchParams(inputs)}/${item}`;
+  const trace = useResource(key, (signal) => api.capacityItem(name, item, inputs, signal));
+  const heading = useRef<HTMLHeadingElement>(null);
+  const loaded = trace.data?.case_id;
+  useEffect(() => {
+    if (loaded) heading.current?.focus();
+  }, [loaded]);
+  if (trace.loading) return <Loading what={item} />;
+  if (!trace.data)
+    return <Failure title="The case could not be followed." error={trace.error!} onRetry={trace.reload} />;
+  return (
+    <section className="panel" aria-labelledby="trace-heading">
+      <h2 id="trace-heading" ref={heading} tabIndex={-1}>
+        {item}: from request to review
+      </h2>
+      <p>
+        {trace.data.urgent ? "Urgent" : "Routine"} case.{" "}
+        {trace.data.true_violation
+          ? "In truth a violation that was alerted on."
+          : "In truth no violation, or one without an alert."}
+      </p>
+      <div className="traces">
+        {trace.data.orders.map((o) => (
+          <section key={o.order} aria-label={o.name}>
+            <h3>{o.name}</h3>
+            <p className="muted">
+              {STATE[o.state]}, {promptness(o)} · target {minute(o.due)}
+            </p>
+            {o.reviews.map((review, n) => (
+              <div key={n}>
+                {o.reviews.length > 1 && <h4>Review {n + 1}</h4>}
+                <ol className="steps">
+                  {review.requests.map((r, i) => (
+                    <li key={i}>
+                      <time dateTime={r.at}>{minute(r.at)}</time> Requested: {r.kind}
+                      {i > 0 && <span className="sub">Joined the waiting review.</span>}
+                    </li>
+                  ))}
+                  {review.passed_over > 0 && (
+                    <li>
+                      Later cases taken first: {review.passed_over}
+                      <span className="sub">
+                        {review.passed_over_by.join(", ")}
+                        {review.passed_over > review.passed_over_by.length && " and more"}
+                      </span>
+                    </li>
+                  )}
+                  {review.work.map((w, i) => (
+                    <li key={w.from}>
+                      <time dateTime={w.from}>{minute(w.from)}</time> Analyst {w.analyst}, {w.minutes} min
+                      {i === 0 && (
+                        <span className="sub">
+                          {review.reason} Others waiting: {review.waiting_at_start}.
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                  <li>
+                    {review.completed ? (
+                      <>
+                        <time dateTime={review.completed}>{minute(review.completed)}</time> Finished
+                      </>
+                    ) : review.work.length ? (
+                      "Not finished before the end"
+                    ) : (
+                      "Never started: still waiting at the end"
+                    )}
+                  </li>
+                </ol>
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+    </section>
+  );
+}

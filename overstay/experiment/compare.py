@@ -88,7 +88,7 @@ LIMITATIONS = (
 )
 
 
-def _outcome(label: Label, steps: Iterable[Step]) -> dict:
+def outcome_of(label: Label, steps: Iterable[Step]) -> dict:
     steps = tuple(steps)
     began, ended = label.started_at, label.ended_at
 
@@ -154,7 +154,7 @@ def _metrics(rows: list[dict], violations: int) -> dict:
     }
 
 
-def _verdict(metric: Metric, values: dict) -> dict:
+def verdict(metric: Metric, values: dict) -> dict:
     """Name the best and the worst with equal weight. A tie is a result too."""
     known = {k: v for k, v in values.items() if v is not None}
     if metric.better is None or len(known) < 2:
@@ -185,7 +185,7 @@ def compare(experiment: Experiment, approaches: tuple[Approach, ...] = APPROACHE
     outcomes = {}
     for approach in approaches:
         steps = run_approach(approach, dataset)
-        outcomes[approach.id] = {i: _outcome(label, steps[i]) for i, label in counted.items()}
+        outcomes[approach.id] = {i: outcome_of(label, steps[i]) for i, label in counted.items()}
     values = {a.id: _metrics(list(outcomes[a.id].values()), len(violations)) for a in approaches}
 
     differences = []
@@ -222,7 +222,7 @@ def compare(experiment: Experiment, approaches: tuple[Approach, ...] = APPROACHE
         },
         "approaches": [describe_approach(a) for a in approaches],
         "metrics": [{**asdict(m), "values": {k: v[m.id] for k, v in values.items()},
-                     **_verdict(m, {k: v[m.id] for k, v in values.items()})} for m in METRICS],
+                     **verdict(m, {k: v[m.id] for k, v in values.items()})} for m in METRICS],
         "found_by": pairs,
         "differences": differences,
         "outcomes": OUTCOMES,
@@ -248,7 +248,7 @@ def trace(experiment: Experiment, case_id: str) -> dict:
     for approach in APPROACHES:
         steps = run_approach(approach, single)[case_id]
         rows.append({
-            "approach": approach.id, "name": approach.name, **_outcome(label, steps),
+            "approach": approach.id, "name": approach.name, **outcome_of(label, steps),
             "steps": [{**asdict(s), "at": stamp(s.at)} for s in steps]})
     return {"case_id": case_id, "type": label.type, "title": one.title,
             "dataset_fingerprint": experiment.dataset.fingerprint,

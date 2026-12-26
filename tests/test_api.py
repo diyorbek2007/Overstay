@@ -13,6 +13,7 @@ import urllib.request
 from pathlib import Path
 
 from overstay import report
+from overstay.capacity import catalog as capacity
 from overstay.engine import assess
 from overstay.experiment.compare import compare
 from overstay.experiment.sample import sample
@@ -72,6 +73,19 @@ class ExperimentTests(ApiCase):
         for path in ("seed-1234567", "other", "sample/comparison?format=html",
                      "sample/items/ITEM-9"):
             self.assertEqual(self.client.get(f"/api/experiments/{path}").status_code, 422, path)
+
+    def test_capacity_matches_the_command_and_checks_its_inputs(self):
+        got = self.client.get("/api/capacity/seed-11?analysts=2&approach=expiry-alert").json()
+        settings = capacity.settings_for("seed-11", {"analysts": 2})
+        self.assertEqual(got, capacity.simulation("seed-11", "expiry-alert", settings))
+        self.assertEqual(self.client.get("/api/capacity").json()["defaults"]["analysts"], 1)
+        item = self.client.get("/api/capacity/exercise/items/URGENT-1").json()
+        self.assertEqual([o["state"] for o in item["orders"]], ["waiting", "settled"])
+        export = self.client.get("/api/capacity/exercise?format=markdown")
+        self.assertIn('filename="capacity-exercise.md"', export.headers["content-disposition"])
+        for bad in ("exercise?analysts=99", "exercise?analysts=x", "nope", "sample?approach=nope",
+                    "sample?format=html", "exercise/items/NOPE"):
+            self.assertEqual(self.client.get(f"/api/capacity/{bad}").status_code, 422, bad)
 
     def test_experiments_leave_the_database_alone(self):
         self.load(1)

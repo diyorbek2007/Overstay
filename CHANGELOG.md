@@ -2,8 +2,11 @@
 
 All versions are local, unpublished candidates.
 
-## Unreleased
+## 0.4.0
 
+- Analyst capacity simulation: the frozen requests of an experiment in a bounded queue, first come
+  first served against urgent first with a waiting-time safeguard. Shows who gained and who paid,
+  follows one case, changes one input at a time and exports everything.
 - Policy experiments: a seeded invented organization with separate reference labels, three review
   approaches on the same records, a comparison that names best and worst, a six-item sample to
   check by hand, the `experiment` command, API operations and a workspace page. Nothing is stored

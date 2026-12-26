@@ -73,7 +73,7 @@ def _outcome(result: dict, row: dict) -> str:
     return text
 
 
-def _table(head: list[str], rows: list[list[str]]) -> list[str]:
+def table(head: list[str], rows: list[list[str]]) -> list[str]:
     return ["| " + " | ".join(head) + " |", "| " + " | ".join(["---"] * len(head)) + " |",
             *("| " + " | ".join(md(str(cell)) for cell in row) + " |" for row in rows)]
 
@@ -84,19 +84,19 @@ def comparison_markdown(result: dict) -> str:
              "> Invented data. These numbers are not an estimate of real-world accuracy.", ""]
     lines += [f"- {md(line)}" for line in _dataset_lines(result)]
     lines += ["", "## Approaches", ""]
-    lines += _table(["Approach", "Version", "What it does", "What it can use"], [
+    lines += table(["Approach", "Version", "What it does", "What it can use"], [
         [a["name"] + (" (assumed behaviour)" if a["assumption"] else ""), a["version"],
          a["description"], a["can_use"]] for a in result["approaches"]])
     lines += ["", "## Results", ""]
-    lines += _table(["Result", "Unit", *names.values(), "Reading"], [
+    lines += table(["Result", "Unit", *names.values(), "Reading"], [
         [m["label"], m["unit"], *(value(m, i) for i in names), verdict(m, names)]
         for m in result["metrics"]])
     lines += ["", "## Who found which violations", ""]
-    lines += _table(["Pair", "Both", "Only the first", "Only the second", "Neither"], [
+    lines += table(["Pair", "Both", "Only the first", "Only the second", "Neither"], [
         [f"{names[p['a']]} / {names[p['b']]}", p["both"], ", ".join(p["only_a"]) or "none",
          ", ".join(p["only_b"]) or "none", p["neither"]] for p in result["found_by"]])
     lines += ["", f"## Items with different outcomes ({len(result['differences'])})", ""]
-    lines += _table(["Item", "Truth", *names.values()], [
+    lines += table(["Item", "Truth", *names.values()], [
         [d["case_id"], VIOLATION[d["truth"]["violation"]],
          *(_outcome(result, d["approaches"][i]) for i in names)] for d in result["differences"]])
     lines += ["", "## What each result means", ""]
@@ -142,7 +142,7 @@ def seeds_markdown(results: list[dict]) -> str:
             rows.append([result["dataset"]["seed"], result["population"]["violations"],
                          *(value(metric, i) for i in names), verdict(metric, names)])
         lines += [f"## {md(first['label'])} ({first['unit']})", ""]
-        lines += _table(["Seed", "Violations", *names.values(), "Reading"], rows) + [""]
+        lines += table(["Seed", "Violations", *names.values(), "Reading"], rows) + [""]
     lines += ["## Input fingerprints", ""]
     lines += [f"- Seed {r['dataset']['seed']}: `{r['dataset']['fingerprint']}`" for r in results]
     return "\n".join(lines) + "\n"

@@ -13,6 +13,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from overstay import service, storage  # noqa: E402
+from overstay.capacity import catalog as capacity  # noqa: E402
+from overstay.capacity.compare import trace as simulate_one  # noqa: E402
+from overstay.capacity.settings import make  # noqa: E402
 from overstay.experiment import catalog  # noqa: E402
 from overstay.experiment.compare import trace  # noqa: E402
 
@@ -38,6 +41,7 @@ def build() -> str:
     with tempfile.TemporaryDirectory() as folder:
         database = Path(folder) / "fixtures.db"
         storage.initialize(database)
+        exercise = capacity.settings_for("exercise", {})
         data: dict = {
             "queue": None, "evidence": {}, "steps": {}, "decision": {}, "relationships": {},
             "experiments": {
@@ -45,6 +49,13 @@ def build() -> str:
                 "comparison": catalog.comparison("sample"),
                 "items": {i: trace(catalog.open_experiment("sample"), i)
                           for i in ("ITEM-5", "ITEM-6")},
+            },
+            "capacity": {
+                "options": capacity.options(),
+                "exercise": capacity.simulation("exercise", None, exercise),
+                "sample": capacity.simulation("sample", None, make()),
+                "item": simulate_one(
+                    capacity.open_stream("exercise", None, exercise), exercise, "ROUTINE-2"),
             },
         }
         with storage.connect(database) as db:

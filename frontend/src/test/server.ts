@@ -1,6 +1,8 @@
 /** A small stand-in for the local API, answering with fixtures taken from the real service. */
 import { vi } from "vitest";
 import type {
+  CapacityOptions,
+  CapacityTrace,
   CaseEvidence,
   Comparison,
   Decision,
@@ -11,6 +13,7 @@ import type {
   Relationships,
   Review,
   ReviewRequest,
+  Simulation,
 } from "../types";
 import fixtures from "./fixtures.json";
 
@@ -25,6 +28,13 @@ export const experiments = fixtures.experiments as unknown as {
   data: ExperimentData;
   comparison: Comparison;
   items: Record<string, ItemTrace>;
+};
+
+export const capacity = fixtures.capacity as unknown as {
+  options: CapacityOptions;
+  exercise: Simulation;
+  sample: Simulation;
+  item: CapacityTrace;
 };
 
 export const steps = fixtures.steps as unknown as Record<string, Record<string, string | null>>;
@@ -50,6 +60,14 @@ export const reply = (body: unknown, status = 200) =>
 export const failure = (status: number, code: string, message: string) =>
   reply({ error: { code, message } }, status);
 
+function answerCapacity(name: string | undefined, item: string | undefined, call: Call) {
+  if (!name) return reply(capacity.options);
+  if (item) return item === capacity.item.case_id ? reply(capacity.item) : failure(422, "input_error", "no request for this case");
+  if (call.params.get("format")) return new Response("# Analyst capacity simulation\n");
+  if (name === "exercise") return reply(capacity.exercise);
+  return name === "sample" ? reply(capacity.sample) : failure(422, "input_error", "unknown data");
+}
+
 function answerExperiment(name: string | undefined, rest: string | undefined, call: Call) {
   if (!name) return reply(experiments.options);
   if (name !== "sample") return failure(422, "input_error", "use 'sample' or a name such as seed-11");
@@ -68,6 +86,8 @@ export function fakeServer() {
   const overrides: Override[] = [];
 
   function answer(call: Call): Response {
+    const simulated = /^\/api\/capacity(?:\/([^/]+)(?:\/items\/(.+))?)?$/.exec(call.path);
+    if (simulated) return answerCapacity(simulated[1], simulated[2], call);
     const experiment = /^\/api\/experiments(?:\/([^/]+)(?:\/(.+))?)?$/.exec(call.path);
     if (experiment) return answerExperiment(experiment[1], experiment[2], call);
     const match = /^\/api\/cases(?:\/([^/]+))?(?:\/([a-z]+))?$/.exec(call.path);

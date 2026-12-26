@@ -14,7 +14,7 @@ from .generate import PARAMETERS, generate
 from .sample import sample
 
 
-def _experiment(args: argparse.Namespace) -> Experiment:
+def open_source(args: argparse.Namespace) -> Experiment:
     if args.files:
         if args.sample or args.seed is not None or len(args.files) != 2:
             raise InputError("give a dataset file and a labels file, or --seed, or --sample")
@@ -51,11 +51,11 @@ def run(args: argparse.Namespace, write) -> int:
     if args.action == "seeds":
         output = text.seeds_markdown([compare(generate(seed)) for seed in args.seeds or SEEDS])
     elif args.action == "item":
-        result = trace(_experiment(args), args.item)
+        result = trace(open_source(args), args.item)
         output = json.dumps(result, indent=2) + "\n" if args.format == "json" \
             else text.trace_text(result)
     else:
-        result = compare(_experiment(args), choose(args.approach))
+        result = compare(open_source(args), choose(args.approach))
         output = {"json": lambda r: json.dumps(r, indent=2) + "\n",
                   "markdown": text.comparison_markdown,
                   "text": text.comparison_text}[args.format](result)
