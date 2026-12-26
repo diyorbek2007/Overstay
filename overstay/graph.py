@@ -9,8 +9,10 @@ A link that joins two records is marked ``inferred`` and carries its own limit.
 """
 
 from collections import deque
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from typing import Any
 
 from .lifecycle import model as life
 from .model import ADDED
@@ -72,6 +74,19 @@ class Link:
     limit: str | None = None
 
 
+#: When a record was made, and its reference.
+_Dated = tuple[datetime, str]
+
+
+def _newest(records: Iterable, moment: str, about: Callable) -> dict[Any, _Dated]:
+    """The newest record about each thing. One pass, however many records there are."""
+    found: dict[Any, _Dated] = {}
+    for record in records:
+        key, dated = about(record), (getattr(record, moment), record.ref)
+        found[key] = max(found.get(key, dated), dated)
+    return found
+
+
 @dataclass
 class _Graph:
     view: AnyView
@@ -118,14 +133,15 @@ class _Graph:
         days, hours = seconds // 86400, seconds % 86400 // 3600
         return f"{days} days {hours}h" if days >= 2 else format_delay(seconds)
 
-    def observed(self, ref: str, at: datetime, *, later: list[str] = (), doubt: str = "",
+    def observed(self, ref: str, at: datetime, *, newest: "_Dated | None" = None, doubt: str = "",
                  ) -> tuple[str, str]:
+        """``newest`` is the newest record about the same link. It can be this one."""
         if ref in self.conflicts:
             return CONFLICTING, f"disagrees with {', '.join(self._others(ref))}"
         if doubt:
             return UNCERTAIN, doubt
-        if later:
-            return EARLIER, f"a later record about the same link is {later[-1]}"
+        if newest and newest[0] > at:
+            return EARLIER, f"a later record about the same link is {newest[1]}"
         age = f"{self.ago(at)} before the review time"
         return (OLD if self.view.as_of - at > OLD_AFTER else LATEST), age
 
@@ -182,9 +198,6 @@ def _admin(view: View, g: _Graph) -> str:
                   if s.collection_status == "complete" or member in s.direct_member_sids]
         return sorted(found)
 
-    def later(node, member, moment) -> list[str]:
-        return [ref for at, ref, _ in said(node, member) if at > moment]
-
     replaced = {t.supersedes_revision_id: t.ref for t in view.tickets if t.supersedes_revision_id}
     heads: dict[str, list[str]] = {}
     for ticket in view.tickets:
@@ -221,16 +234,35 @@ def _admin(view: View, g: _Graph) -> str:
                certain(ticket.group_sid and ticket.host, "group or workstation"),
                [ticket.ref], **times)
 
+    def group_of(record) -> str:
+        return _group(g, record.group_sid, record.host, record.ref)
+
+    newest_event = _newest(view.events, "occurred_at", lambda e: (group_of(e), e.member_sid))
+    newest_list = _newest(view.snapshots, "collected_at", group_of)
+    newest_complete = _newest((s for s in view.snapshots if s.collection_status == "complete"),
+                              "collected_at", group_of)
+    newest_naming: dict[tuple[str, str | None], _Dated] = {}
+    for snapshot in view.snapshots:
+        node, dated = group_of(snapshot), (snapshot.collected_at, snapshot.ref)
+        for member in snapshot.direct_member_sids:
+            newest_naming[node, member] = max(newest_naming.get((node, member), dated), dated)
+
+    def latest(node, member) -> _Dated | None:
+        """The newest record that ``said`` would list, without looking at all of them."""
+        told = (newest_event.get((node, member)), newest_naming.get((node, member)),
+                newest_complete.get(node))
+        return max((dated for dated in told if dated), default=None)
+
     for event in view.events:
         added = event.event_id == ADDED
         node = g.record("observation", event.ref, f"Event {event.event_id}",
                         "member added" if added else "member removed")
         group = scoped(event.group_sid, event.host, event.ref, event.occurred_at)
         times = {"at": event.occurred_at, "arrived": event.available_at}
-        after = later(group, event.member_sid, event.occurred_at)
+        newest = latest(group, event.member_sid)
 
         def seen(value, what):
-            return g.observed(event.ref, event.occurred_at, later=after,
+            return g.observed(event.ref, event.occurred_at, newest=newest,
                               doubt="" if value else f"the event does not identify the {what}")
 
         g.link(g.account(event.actor_sid, event.ref, "operator"), node, "performed", OBSERVED,
@@ -248,23 +280,21 @@ def _admin(view: View, g: _Graph) -> str:
                         f"{snapshot.collection_status}, {count} listed")
         times = {"at": snapshot.collected_at, "arrived": snapshot.available_at}
         partial = "" if complete else f"the collection was {snapshot.collection_status}"
-        newer = sorted((s.collected_at, s.ref) for s in lists.get(group, ())
-                       if s.collected_at > snapshot.collected_at)
         g.link(node, group, "lists direct members of", OBSERVED,
-               g.observed(snapshot.ref, snapshot.collected_at, later=[r for _, r in newer],
+               g.observed(snapshot.ref, snapshot.collected_at, newest=newest_list[group],
                           doubt=partial if snapshot.group_sid else
                           "the snapshot does not identify the group"),
                [snapshot.ref], **times)
         for member in dict.fromkeys(snapshot.direct_member_sids):
             g.link(g.account(member, snapshot.ref, "member"), node, "is listed in", OBSERVED,
                    g.observed(snapshot.ref, snapshot.collected_at,
-                              later=later(group, member, snapshot.collected_at),
+                              newest=latest(group, member),
                               doubt="" if member else "the listed account is not identified"),
                    [snapshot.ref], **times)
         if group == focal_group and case.focal_member_sid not in snapshot.direct_member_sids:
             g.link(focal, node, "is not listed in", OBSERVED,
                    g.observed(snapshot.ref, snapshot.collected_at,
-                              later=later(group, case.focal_member_sid, snapshot.collected_at),
+                              newest=latest(group, case.focal_member_sid),
                               doubt=partial and f"{partial}, so a missing name proves nothing"),
                    [snapshot.ref], **times)
 
@@ -298,11 +328,6 @@ def _lifecycle(view: LifecycleView, g: _Graph) -> str:
     def resource(identifier):
         return g.node(f"resource:{identifier}", "resource", view.name(identifier), identifier)
 
-    def newer(records, record, moment, same):
-        found = [(getattr(r, moment), r.ref) for r in records
-                 if same(r) == same(record) and getattr(r, moment) > getattr(record, moment)]
-        return [ref for _, ref in sorted(found)]
-
     focal = person(view.case.person_id)
     zone, notes = view.case.zone, []
     replaced = {r.supersedes_ref: r.ref for r in (*view.hr_records, *view.exceptions)
@@ -329,10 +354,12 @@ def _lifecycle(view: LifecycleView, g: _Graph) -> str:
                    state, [record.ref], at=record.effective_at, arrived=record.available_at)
     g.nodes[focal].detail = "; ".join(notes)
 
+    newest_role = _newest(view.role_definitions, "available_at", lambda r: r.role_id)
     for role in view.role_definitions:
         node = g.node(f"role:{role.role_id}", "role", view.name(role.role_id), role.role_id)
-        later = newer(view.role_definitions, role, "available_at", lambda r: r.role_id)
-        state = (EARLIER, f"replaced by {later[-1]}") if later else (WITHIN, "newest definition")
+        at, ref = newest_role[role.role_id]
+        state = ((EARLIER, f"replaced by {ref}") if at > role.available_at
+                 else (WITHIN, "newest definition"))
         for identifier, permissions in _by_resource(role.permissions):
             g.link(node, resource(identifier), f"should allow {permissions} on", EXPECTED, state,
                    [role.ref], at=role.available_at, arrived=role.available_at)
@@ -355,24 +382,25 @@ def _lifecycle(view: LifecycleView, g: _Graph) -> str:
                at=link.available_at, arrived=link.available_at, valid_from=link.valid_from,
                valid_until=link.valid_until)
 
+    newest_status = _newest(
+        (r for r in view.statuses if r.status), "collected_at", lambda r: r.account_sid)
     for item in view.statuses:
         node = g.record("observation", item.ref, f"Status: {item.status or 'unknown'}",
                         f"collection {item.collection_status}")
-        complete = [r for r in view.statuses if r.status]
         g.link(g.account(item.account_sid, item.ref), node, "had its status recorded in", OBSERVED,
                g.observed(item.ref, item.collected_at,
-                          later=newer(complete, item, "collected_at", lambda r: r.account_sid),
+                          newest=newest_status.get(item.account_sid),
                           doubt="" if item.status else "no status was returned"),
                [item.ref], at=item.collected_at, arrived=item.available_at)
 
+    newest_list = _newest((r for r in view.access_lists if r.collection_status == "complete"),
+                          "collected_at", lambda r: r.account_sid)
     for item in view.access_lists:
         whole = item.collection_status == "complete"
         node = g.record("observation", item.ref, "Access list",
                         f"{item.collection_status}, {len(item.permissions)} listed")
         state = g.observed(
-            item.ref, item.collected_at,
-            later=newer([r for r in view.access_lists if r.collection_status == "complete"], item,
-                        "collected_at", lambda r: r.account_sid),
+            item.ref, item.collected_at, newest=newest_list.get(item.account_sid),
             doubt="" if whole else f"the collection was {item.collection_status}")
         times = {"at": item.collected_at, "arrived": item.available_at}
         g.link(g.account(item.account_sid, item.ref), node, "had its access recorded in",
