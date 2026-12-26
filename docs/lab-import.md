@@ -63,7 +63,8 @@ UTF-16 with a byte order mark.
 | --- | --- |
 | `data` | `synthetic` or `sanitized_lab`. Your statement; reports repeat it as such. |
 | `case.computer` | The name exactly as the events carry it. A short name and a full name are different names; Overstay does not guess. |
-| `case.group_sid` | Optional; local Administrators, `S-1-5-32-544`, if left out. |
+| `computer` | The same computer again for each export and list. A capture is about one computer; another name is refused, because a typing error would otherwise hide a warning. |
+| `case.group_sid` | Optional; local Administrators, `S-1-5-32-544`, if left out. A list of another group is refused. |
 | `collection_status` | `complete`, `partial`, `failed` or `missing`. The last two have `"file": null`. |
 | `capture_id` | One uncleared log. Give two exports the same value only if the log was not cleared between them. If you are not sure, use two values: Overstay then does not compare record numbers. |
 | `covers_from` | Start of the exported period, or `null` for "from the oldest event the log still held". |
@@ -108,6 +109,8 @@ that file, its position and the original values.
 | A failed member list | Unknown membership, never an empty group |
 | An empty CSV file | Accepted only with `"member_count": 0`, because a failed command leaves the same file |
 | A cut-off XML or CSV file | Refused |
+| An export or list of "another" computer, for example after a typing error | Refused, so that its gaps cannot be overlooked |
+| Events of other computers inside an export | Counted, shown and not used |
 | An event later than its own export | Refused: usually a wrong UTC offset |
 | Two overlapping exports of one log | The same event counts once; a differing copy gives `VERIFY` |
 | The same capture imported twice | Nothing changes |

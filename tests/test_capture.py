@@ -236,6 +236,36 @@ class ScopeTests(CaptureCase):
         self.assertIn({"ref": "SEC-1040:5121", "reason": "addition for a different host"},
                       decision.exclusions)
 
+    def test_a_mistyped_computer_or_group_cannot_drop_a_warning(self):
+        """An export of "another" computer would be ignored together with its filter."""
+        for name in ("LAB-PC1.lab.example", "LAB-PC01"):
+            self.refused(self.manifest(self.copy("LAB-03"), lambda d: d["event_exports"][0].update(
+                computer=name)), r"event_exports\[0\].computer.*not the computer of the case")
+            self.refused(self.manifest(self.copy("LAB-02"), lambda d: d["membership_lists"][1].update(
+                computer=name)), r"membership_lists\[1\].computer.*not the computer of the case")
+        self.refused(self.manifest(self.copy("LAB-02"), lambda d: d["membership_lists"][1].update(
+            group_sid="S-1-5-32-545")), "not the group of the case")
+        same = self.manifest(self.copy("LAB-03"), lambda d: d["event_exports"][0].update(
+            computer="lab-pc01.LAB.example"))
+        self.assertEqual(assess(load_case_file(same)).reason_code, "EVENT_SOURCE_INCOMPLETE")
+
+    def test_the_summary_says_when_something_came_too_late_for_the_review(self):
+        folder = self.manifest(self.copy("LAB-02"), lambda d: d["membership_lists"][1].update(
+            collected_at=when("10:49:00")))
+        text = cli("capture", folder)[1]
+        self.assertEqual(text.count("after the review time; not used"), 1)
+        self.assertIn("arrived 2026-12-14T10:49:00+05:00", text)
+        self.assertNotIn("after the review time", cli("capture", LAB / "LAB-02")[1])
+
+    def test_a_case_document_cannot_use_an_event_without_its_export(self):
+        """The same protection for a document that was written by hand or posted."""
+        for change in ({"host": "OTHER-PC.lab.example"},
+                       {"available_at": when("10:41:00"), "covers_until": when("10:40:00")}):
+            document = load_capture(LAB / "LAB-03")
+            document["event_sources"][0].update(change)
+            with self.assertRaisesRegex(InputError, "needs an event export of that computer"):
+                parse_case(document)
+
     def two_exports(self, change=lambda d: None, **replacements) -> Path:
         """LAB-02 with a removal in its second export."""
         removal = (LAB / "LAB-01" / "security-1040.xml").read_text("utf-8").split("</Event>")[2]

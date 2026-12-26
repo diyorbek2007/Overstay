@@ -91,7 +91,7 @@ def describe_records(view: View) -> list[dict]:
             source.available_at_defaulted, source.origin,
             source=source.source, host=source.host, channel=source.channel,
             capture_id=source.capture_id, collection_status=source.collection_status,
-            covers_from=when(source.covers_from) if source.covers_from else None,
+            filtered=source.filtered, covers_from=when(source.covers_from) if source.covers_from else None,
             covers_until=when(source.covers_until),
             event_ids=None if source.event_ids is None else list(source.event_ids),
             other_filter=source.other_filter, error_detail=source.error_detail,
@@ -115,8 +115,7 @@ def sources(view: View) -> list[dict]:
     rows = [{"ref": export.ref if export else None, "kind": "ticket_export",
              "status": export.collection_status if export else "not_available"}]
     rows += [{"ref": s.ref, "kind": "event_export", "status":
-              "filtered" if s.collection_status == "complete" and not s.whole
-              else s.collection_status} for s in view.event_sources]
+              "filtered" if s.filtered else s.collection_status} for s in view.event_sources]
     return rows + [{"ref": s.ref, "kind": "snapshot", "status": s.collection_status}
                    for s in view.snapshots]
 

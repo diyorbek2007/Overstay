@@ -14,6 +14,7 @@ from pathlib import Path
 
 from overstay import report
 from overstay.capacity import catalog as capacity
+from overstay.capture.manifest import capture_text
 from overstay.engine import assess
 from overstay.experiment.compare import compare
 from overstay.experiment.sample import sample
@@ -145,6 +146,25 @@ class OperationTests(ApiCase):
                 for name in report.FORMATS:
                     exported = self.client.get(f"/api/cases/{path.stem}/report?format={name}")
                     self.assertEqual(exported.text, report.render(build_view(case), name), name)
+
+    def test_a_posted_capture_agrees_with_the_command_and_keeps_its_source(self):
+        for number in (1, 2, 3):
+            folder = s.ROOT / "cases" / "lab" / f"LAB-0{number}"
+            got = self.client.post("/api/cases", content=capture_text(folder).encode(),
+                                   headers=HEADERS)
+            self.assertEqual(got.status_code, 201, got.text)
+            view = build_view(load_case_file(folder))
+            path = f"/api/cases/LAB-0{number}"
+            decision = self.client.post(f"{path}/evaluations", headers=HEADERS,
+                                        json={}).json()["decision"]
+            self.assertEqual(decision["reason_code"], assess(view.case).reason_code)
+            self.assertEqual(self.client.get(f"{path}/report?format=markdown").text,
+                             report.render(view, "markdown"))
+        self.assertEqual(got.json()["files_also_in"], ["LAB-01", "LAB-02"])
+        records = self.client.get("/api/cases/LAB-02").json()["records"]
+        event = next(r for r in records if r["ref"] == "SEC-1010:5121")
+        self.assertEqual((event["origin"]["file"], event["origin"]["position"]),
+                         ("security-1010.xml", 2))
 
     def test_queue_and_evidence_carry_no_judgment(self):
         for number in range(1, 21):

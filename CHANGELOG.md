@@ -10,7 +10,10 @@ All versions are local, unpublished candidates.
 - Cases can describe their event exports. A removal is not enough for `CLOSE` if the exports leave
   a hole before the deadline (`EVENT_SOURCE_INCOMPLETE`). Existing cases are unaffected.
 - Database schema 4 records the source files of an imported version.
+- A capture is about one computer and one group. An export or list that names another one is refused,
+  because its gaps would otherwise be overlooked.
 - Fixed: an installed package lacked the experiment and capacity modules.
+- Fixed: an impossible UTC offset such as `+05:90` was accepted.
 - Contributor, security and third-party documents.
 
 ## 0.4.0

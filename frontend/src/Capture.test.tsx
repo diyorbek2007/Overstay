@@ -47,6 +47,8 @@ describe("imported lab captures", () => {
     const item = await record("SEC-1040");
     expect(item.textContent).toContain("only events by lab.helpdesk");
     expect(screen.getByText(/Event export SEC-1040 was filtered/)).toBeTruthy();
+    expect(screen.getByText("Event export · filtered")).toBeTruthy();
+    expect(screen.queryByText("Event export · complete")).toBeNull();
     expect(screen.queryByText("EVENT_SOURCE_INCOMPLETE")).toBeNull();
   });
 

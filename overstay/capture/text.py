@@ -19,14 +19,19 @@ def capture_summary(case: Case) -> str:
     def when(moment):
         return format_time(moment, case.zone)
 
+    def arrival(source):
+        return ([f"      note: arrived {when(source.available_at)}, after the review time; not used"]
+                if source.available_at > case.as_of else [])
+
     kinds = {r.origin["data"] for r in (case.ticket_export, *case.event_sources, *case.snapshots)
              if r.origin}
     lines = [f"Case:     {case.case_id}", f"Computer: {case.focal_host}",
+             f"Review:   {when(case.as_of)}",
              f"Data:     {', '.join(_DATA[k] for k in sorted(kinds))}", "Sources:"]
     export = case.ticket_export
     lines += [f"  {export.ref}  approvals, {export.collection_status}, collected "
               f"{when(export.collected_at)}", f"      {_origin(export)}",
-              f"      ticket revisions: {len(export.tickets)}"]
+              f"      ticket revisions: {len(export.tickets)}", *arrival(export)]
     for source in case.event_sources:
         start = when(source.covers_from) if source.covers_from else "the oldest event in the log"
         asked = "all" if source.event_ids is None else ", ".join(map(str, source.event_ids))
@@ -39,6 +44,7 @@ def capture_summary(case: Case) -> str:
                   f"      group events: {count}"]
         lines += [f"      error: {source.error_detail}"] if source.error_detail else []
         lines += [f"      note: {note}" for note in (source.origin or {}).get("notes", ())]
+        lines += arrival(source)
     for snapshot in case.snapshots:
         lines += [f"  {snapshot.ref}  member list, {snapshot.collection_status}, collected "
                   f"{when(snapshot.collected_at)}", f"      {_origin(snapshot)}"]
@@ -46,6 +52,7 @@ def capture_summary(case: Case) -> str:
             lines.append(f"      members: {len(snapshot.direct_member_sids)}")
         lines += [f"      error: {snapshot.error_detail}"] if snapshot.error_detail else []
         lines += [f"      note: {note}" for note in (snapshot.origin or {}).get("notes", ())]
+        lines += arrival(snapshot)
     return "\n".join(lines) + "\n"
 
 

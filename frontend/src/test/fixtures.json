@@ -3951,6 +3951,7 @@
       4733,
       4799
      ],
+     "filtered": false,
      "host": "LAB-PC01.lab.example",
      "kind": "event_export",
      "origin": {
@@ -4001,6 +4002,7 @@
       4733,
       4799
      ],
+     "filtered": false,
      "host": "LAB-PC01.lab.example",
      "kind": "event_export",
      "origin": {
@@ -4383,6 +4385,7 @@
       4733,
       4799
      ],
+     "filtered": true,
      "host": "LAB-PC01.lab.example",
      "kind": "event_export",
      "origin": {
@@ -7887,6 +7890,7 @@
       4733,
       4799
      ],
+     "filtered": false,
      "host": "LAB-PC01.lab.example",
      "kind": "event_export",
      "origin": {
@@ -7935,6 +7939,7 @@
       4733,
       4799
      ],
+     "filtered": false,
      "host": "LAB-PC01.lab.example",
      "kind": "event_export",
      "origin": {
@@ -8275,6 +8280,7 @@
       4733,
       4799
      ],
+     "filtered": true,
      "host": "LAB-PC01.lab.example",
      "kind": "event_export",
      "origin": {

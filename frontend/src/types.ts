@@ -91,6 +91,7 @@ export interface EventExportRecord extends RecordBase {
   channel: string;
   capture_id: string;
   collection_status: string;
+  filtered: boolean;
   covers_from: string | null;
   covers_until: string;
   event_ids: number[] | null;

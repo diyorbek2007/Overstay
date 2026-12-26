@@ -24,7 +24,7 @@ export function recordTitle(record: EvidenceRecord): string {
     case "ticket_export":
       return `Ticket export · ${record.collection_status}`;
     case "event_export":
-      return `Event export · ${record.collection_status}`;
+      return `Event export · ${record.filtered ? "filtered" : record.collection_status}`;
     default:
       return lifecycleTitle(record);
   }

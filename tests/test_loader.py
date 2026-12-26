@@ -51,7 +51,8 @@ class LoaderTests(unittest.TestCase):
 
     def test_naive_and_invalid_timestamps_are_rejected(self):
         for value in ("2026-12-10T09:04:00", "2026-12-10 09:04:00+05:00", "2026-02-30T09:00:00Z",
-                      "0001-01-01T00:00:00+05:00", "09:04", 1700000000, None):
+                      "0001-01-01T00:00:00+05:00", "2026-12-10T09:04:00+05:90",
+                      "2026-12-10T09:04:00+24:00", "09:04", 1700000000, None):
             self.rejects(s.case(grants=[s.grant(occurred_at=value)]), "occurred_at")
 
     def test_equivalent_instants_in_different_offsets(self):

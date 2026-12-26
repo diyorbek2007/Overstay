@@ -17,8 +17,8 @@ from ..loader import (
     parse_event_source,
     parse_json,
 )
-from ..model import ADMINISTRATORS_SID, DATA_KINDS, EventSource
-from ..sids import is_missing
+from ..model import ADMINISTRATORS_SID, DATA_KINDS, EventSource, same_host
+from ..sids import is_missing, parse_identity
 from . import CAPTURE_FORMAT
 from .events import FIELDS, RawEvent, read_events
 from .files import MAX_EXPORT_BYTES, SourceFile, read_file
@@ -94,6 +94,7 @@ def load_capture(folder: str | Path) -> dict:
     about.done()
     for index, entry in enumerate(manifest.items("event_exports", MAX_EVENT_SOURCES)):
         source, events = _events(capture, Fields(entry, f"{MANIFEST}.event_exports[{index}]"))
+        _same_computer(source["host"], computer, f"{MANIFEST}.event_exports[{index}]")
         document["event_sources"].append(source)
         document["group_events"] += events
         if len(document["group_events"]) > MAX_EVENTS:
@@ -102,10 +103,19 @@ def load_capture(folder: str | Path) -> dict:
         raise InputError("needs an entry, with the status missing if nothing was exported",
                          manifest.path("event_exports"))
     for index, entry in enumerate(manifest.items("membership_lists", MAX_SNAPSHOTS)):
-        document["snapshots"].append(
-            _members(capture, Fields(entry, f"{MANIFEST}.membership_lists[{index}]")))
+        where = f"{MANIFEST}.membership_lists[{index}]"
+        members = _members(capture, Fields(entry, where), document["focal_group_sid"])
+        _same_computer(members["host"], computer, where)
+        document["snapshots"].append(members)
     manifest.done()
     return document
+
+
+def _same_computer(name: Any, computer: str, where: str) -> None:
+    """A capture is about one computer. Its rules would ignore a list or export of another one,
+    and with it everything that the list or export says against closing."""
+    if not same_host(name if isinstance(name, str) else None, computer):
+        raise InputError("is not the computer of the case; check the spelling", f"{where}.computer")
 
 
 def capture_text(folder: str | Path) -> str:
@@ -175,10 +185,12 @@ def _event(event: RawEvent, source: EventSource, file: SourceFile, data: str) ->
     return row
 
 
-def _members(capture: _Capture, fields: Fields) -> dict:
+def _members(capture: _Capture, fields: Fields, group_sid: Any) -> dict:
     entry = {"source": "get_localgroupmember_csv", "host": fields.get("computer"),
-             "group_sid": fields.get("group_sid", ADMINISTRATORS_SID),
-             **_copy(fields, _LIST_FIELDS)}
+             "group_sid": fields.get("group_sid", group_sid), **_copy(fields, _LIST_FIELDS)}
+    where = fields.path("group_sid")
+    if parse_identity(entry["group_sid"], where) not in (None, parse_identity(group_sid, where)):
+        raise InputError("is not the group of the case", where)
     file = capture.collected(fields, MAX_BYTES)
     # An empty file looks the same after success and after an error, so the count is stated.
     complete = fields.get("collection_status") == "complete"

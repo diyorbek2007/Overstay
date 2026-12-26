@@ -71,7 +71,8 @@ def _record_facts(record: dict) -> list[tuple[str, str]]:
     elif kind == "event_export":
         asked = "all" if record["event_ids"] is None else ", ".join(map(str, record["event_ids"]))
         facts = [
-            ("host", record["host"]), ("collection", record["collection_status"]),
+            ("host", record["host"]),
+            ("collection", record["collection_status"] + ", filtered" * record["filtered"]),
             ("period", f"{record['covers_from'] or 'oldest event in the log'} to "
                        f"{record['covers_until']}"),
             ("event IDs asked for", asked), ("other filter", record["other_filter"] or "none"),

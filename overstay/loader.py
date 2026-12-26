@@ -25,6 +25,7 @@ from .model import (
     Snapshot,
     Ticket,
     TicketExport,
+    same_host,
 )
 from .sids import is_missing, parse_identity
 from .timeutil import parse_offset, parse_timestamp
@@ -422,6 +423,14 @@ def _check_references(case: Case) -> None:
     captures = {(s.channel, s.capture_id) for s in case.event_sources}
     if captures and any((e.channel, e.capture_id) not in captures for e in case.group_events):
         raise InputError("an event belongs to a capture without an event export", "group_events")
+    # Otherwise the rules would use an event and not know how its export was limited.
+    for event in case.group_events if captures else ():
+        if same_host(event.host, case.focal_host) and not any(
+                same_host(s.host, event.host) and s.available_at <= event.available_at
+                and (s.channel, s.capture_id) == (event.channel, event.capture_id)
+                for s in case.event_sources):
+            raise InputError("an event of the reviewed computer needs an event export of that "
+                             "computer that arrived no later than the event", "group_events")
 
 
 def _ticket_payload(ticket: Ticket) -> tuple:

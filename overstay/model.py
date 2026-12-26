@@ -92,6 +92,11 @@ class EventSource:
         return (self.collection_status == "complete" and not self.left_out
                 and self.other_filter is None)
 
+    @property
+    def filtered(self) -> bool:
+        """Collected without an error, but not everything was asked for."""
+        return self.collection_status == "complete" and not self.whole
+
 
 @dataclass(frozen=True)
 class GroupEvent:
