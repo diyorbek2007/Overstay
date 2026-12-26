@@ -284,31 +284,33 @@ function Differences({ data, name, item }: { data: Comparison; name: string; ite
   return (
     <section className="panel" aria-labelledby="differences-heading">
       <h2 id="differences-heading">Items behind the differences ({data.differences.length})</h2>
-      <table className="plain">
-        <caption>Who raised an alert for which violations</caption>
-        <thead>
-          <tr>
-            <th scope="col">Pair</th>
-            <th scope="col">Both</th>
-            <th scope="col">Only the first</th>
-            <th scope="col">Only the second</th>
-            <th scope="col">Neither</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.found_by.map((p) => (
-            <tr key={p.a + p.b}>
-              <th scope="row">
-                {names.get(p.a)} and {names.get(p.b)}
-              </th>
-              <td>{p.both}</td>
-              <td>{p.only_a.length}</td>
-              <td>{p.only_b.length}</td>
-              <td>{p.neither}</td>
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Alerts by pair of approaches">
+        <table className="plain found-by">
+          <caption>Who raised an alert for which violations</caption>
+          <thead>
+            <tr>
+              <th scope="col">Pair</th>
+              <th scope="col">Both</th>
+              <th scope="col">Only the first</th>
+              <th scope="col">Only the second</th>
+              <th scope="col">Neither</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.found_by.map((p) => (
+              <tr key={p.a + p.b}>
+                <th scope="row">
+                  {names.get(p.a)} and {names.get(p.b)}
+                </th>
+                <td>{p.both}</td>
+                <td>{p.only_a.length}</td>
+                <td>{p.only_b.length}</td>
+                <td>{p.neither}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {data.differences.length === 0 ? (
         <p>Every item had the same outcome in all approaches.</p>
       ) : (

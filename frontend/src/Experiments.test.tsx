@@ -51,6 +51,15 @@ describe("policy experiments", () => {
     expect(within(minutes).getAllByRole("cell")[2]!.textContent).toBe("95 worst");
   });
 
+  it("lets the keyboard reach a table that scrolls sideways", async () => {
+    fakeServer();
+    start("#/experiments?data=sample&results=1");
+    await results();
+    const region = screen.getByRole("region", { name: "Alerts by pair of approaches" });
+    expect(region.tabIndex).toBe(0);
+    expect(within(region).getByRole("table")).toBeTruthy();
+  });
+
   it("gives the bars the same numbers as the table", async () => {
     fakeServer();
     start("#/experiments?data=sample&results=1");

@@ -341,7 +341,6 @@ ol.lane {
 .capacity-inputs .actions { align-self: center; }
 .capacity-inputs label { flex-basis: 154px; }
 .capacity-inputs label:first-child { flex-basis: 225px; }
-.sweep td, .sweep th { overflow-wrap: anywhere; }
 @media (min-width: 901px) {
   .capacity-inputs label { grid-template-rows: minmax(42px,auto) auto; align-items: end; }
   .links { table-layout: fixed; }
@@ -350,8 +349,7 @@ ol.lane {
 @media (max-width: 640px) {
   .plot figcaption { min-height: 0; }
   .measures tr, .links tr { padding: 12px 0; }
-  .sweep, #differences-heading + table { display: block; overflow: auto; }
-  .sweep th, #differences-heading + table th { min-width: 104px; }
+  .sweep th, .found-by th { min-width: 104px; }
   .links .chips { display: inline-flex; }
   .panel dl.approaches { grid-template-columns: minmax(0,1fr); }
   .panel .approaches dd { margin-bottom: 0; }

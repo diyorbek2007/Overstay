@@ -284,8 +284,8 @@ const Item = memo(function Item({
   );
 });
 
-/** From this length on, the browser lays out only the records near the visible part. */
-const LONG = 100;
+/** Of more than 100 records the browser lays out only those near the visible part. */
+export const listClass = (records: number) => (records > 100 ? "evidence long" : "evidence");
 
 interface Props {
   data: CaseEvidence;
@@ -320,7 +320,7 @@ export function EvidenceList({ data, cited, onCite, decision, fresh }: Props) {
         </p>
       )}
       {data.records.length === 0 && <p>Nothing had arrived by this time.</p>}
-      <ol className={data.records.length > LONG ? "evidence long" : "evidence"}>
+      <ol className={listClass(data.records.length)}>
         {data.records.map((record, index) => (
           // Contradictory records can share a reference. Links then lead to the first of them.
           <Item

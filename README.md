@@ -59,7 +59,7 @@ for the service, its protections, backup and restore.
 | Linux, Python 3.14.6, Node 24.18, Chromium 150 | tested | tested |
 | Python 3.11, 3.12, 3.13 | intended, **not run** | intended, **not run** |
 | macOS; Windows as the reviewer's computer | not tried | not tried (`start.sh` needs a POSIX shell) |
-| Firefox | | Firefox 140: main pages open without errors; no full walk |
+| Firefox 140 | | tested, same walk as in Chromium |
 | Safari, screen readers | | not tried |
 
 ## The demonstration

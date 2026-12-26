@@ -373,6 +373,9 @@ h2[tabindex] { scroll-margin: 25px; }
   border: 1px solid var(--surface);
 }
 .record + .record { border-top: 1px solid var(--border); }
+@media print {
+  .rail, .context { display: none; }
+}
 /* Thousands of records: lay out only those near the visible part. Paper needs all of them. */
 @media screen {
   .evidence.long > .record { content-visibility: auto; contain-intrinsic-size: auto 104px; overflow-clip-margin: 8px; }

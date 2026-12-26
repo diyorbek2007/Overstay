@@ -63,8 +63,11 @@ python3 scripts/make_ui_fixtures.py
 ## Limits
 
 - One local user; no accounts.
-- Automated accessibility checks run without layout or colour, and the palette is checked by
-  calculation. No screen reader has been tried.
+- The automated tests run without layout. The pages were also walked through in Chromium 150 and
+  Firefox 140 at seven window sizes, in both themes and by keyboard, with an accessibility checker
+  that sees the real colours. No screen reader has been tried.
+- A case page prints in the light colours, whatever the screen shows. A case with thousands of
+  records is too long to print from Chromium. Use the reports instead.
 
 ## Experiments
 

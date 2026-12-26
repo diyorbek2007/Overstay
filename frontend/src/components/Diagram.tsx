@@ -82,7 +82,8 @@ export function Diagram({ data, inferred, selected, onSelect }: Props) {
       <div className="actions zoom" role="group" aria-label="Diagram scale">
         <button type="button" aria-label="Zoom out" disabled={scale <= .25}
           onClick={() => setZoom(Math.max(.25, scale - .25))}>−</button>
-        <button type="button" aria-label="Actual size" onClick={() => setZoom(1)}>{Math.round(scale * 100)}%</button>
+        <button type="button" aria-label={`${Math.round(scale * 100)}%, change to actual size`}
+          onClick={() => setZoom(1)}>{Math.round(scale * 100)}%</button>
         <button type="button" aria-label="Zoom in" disabled={scale >= 2}
           onClick={() => setZoom(Math.min(2, scale + .25))}>+</button>
         <button type="button" onClick={() => setZoom(fit())}>Fit width</button>

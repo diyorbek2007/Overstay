@@ -1,6 +1,6 @@
 import type { Action, ReviewState } from "../types";
 
-const MARKS: Record<Action, string> = { CLOSE: "✓", WATCH: "◔", VERIFY: "?", ESCALATE: "▲" };
+const MARKS: Record<Action, string> = { CLOSE: "✓", WATCH: "…", VERIFY: "?", ESCALATE: "▲" };
 
 export const ACTION_HELP: Record<Action, string> = {
   CLOSE: "Cleanup is recorded in time; end the routine review",

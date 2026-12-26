@@ -31,6 +31,14 @@ describe("relationships view", () => {
     expect(badges().sort()).toEqual(ids(CASE_02.links));
   });
 
+  it("names the scale button by what it shows", async () => {
+    fakeServer();
+    start("#/cases/CASE-02/relationships");
+    await ready();
+    const button = screen.getByRole("button", { name: /change to actual size/ });
+    expect(button.getAttribute("aria-label")).toContain(button.textContent);
+  });
+
   it("lists every link with full identifiers, basis, age and record links", async () => {
     fakeServer();
     start("#/cases/CASE-02/relationships");

@@ -20,7 +20,7 @@ function ratio(a: string, b: string): number {
   return (high! + 0.05) / (low! + 0.05);
 }
 
-const [light, dark] = css.split("\n:root {");
+const [light, dark] = css.split("@media screen {");
 const TEXT = ["text", "muted", "accent", "close", "watch", "verify", "escalate", "warn"];
 
 describe.each([
@@ -41,4 +41,13 @@ describe.each([
       for (const background of ["bg", "surface"])
         expect(ratio(colors[name]!, colors[background]!)).toBeGreaterThanOrEqual(3);
   });
+});
+
+it("gives paper the light palette, because printers leave dark backgrounds out", () => {
+  expect(light).toContain("color-scheme: light");
+  expect(light).not.toContain("color-scheme: dark");
+});
+
+it("keeps hidden text of a scrolling table from making the page longer", () => {
+  expect(css).toMatch(/\.table-wrap \{[^}]*position: relative;/);
 });

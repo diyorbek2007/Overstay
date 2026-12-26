@@ -1,4 +1,5 @@
-:root[data-theme="light"] {
+/* Light is the base, so that paper gets it whatever the screen shows. */
+:root {
   --bg: #f0f4f8;
   --surface: #ffffff;
   --raised: #e8f0f5;
@@ -15,33 +16,35 @@
   --verify: #844600;
   --escalate: #af183c;
   --warn: #844600;
-  color-scheme: light;
-}
-
-:root {
-  --bg: #0b1018;
-  --surface: #121b27;
-  --raised: #1a2636;
-  --soft: #113438;
-  --text: #e6edf6;
-  --muted: #a3b5ca;
-  --border: #2c3b4e;
-  --control-border: #64788f;
-  --accent: #56dfd2;
-  --accent-text: #062225;
-  --focus: #ffd08d;
-  --close: #76e4a8;
-  --watch: #8fbaff;
-  --verify: #ffcb74;
-  --escalate: #ff93a4;
-  --warn: #ffcb74;
   --mono: ui-monospace, "Cascadia Code", "Liberation Mono", monospace;
   --gap: 16px;
   --pad: 20px;
   --radius: 10px;
   --shadow: 0 4px 12px #0000000d;
   --speed: 140ms;
-  color-scheme: dark;
+  color-scheme: light;
+}
+
+@media screen {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1018;
+    --surface: #121b27;
+    --raised: #1a2636;
+    --soft: #113438;
+    --text: #e6edf6;
+    --muted: #a3b5ca;
+    --border: #2c3b4e;
+    --control-border: #64788f;
+    --accent: #56dfd2;
+    --accent-text: #062225;
+    --focus: #ffd08d;
+    --close: #76e4a8;
+    --watch: #8fbaff;
+    --verify: #ffcb74;
+    --escalate: #ff93a4;
+    --warn: #ffcb74;
+    color-scheme: dark;
+  }
 }
 
 * {
@@ -243,6 +246,8 @@ button.chip {
 }
 
 .table-wrap {
+  /* Holds the hidden titles inside. Without it they made the page as long as the whole table. */
+  position: relative;
   overflow: auto;
   max-width: 100%;
 }
@@ -449,6 +454,8 @@ form .actions {
 }
 
 table.plain {
+  /* A column is at least as wide as its longest word. */
+  overflow-wrap: break-word;
   width: 100%;
   border-collapse: collapse;
   margin-top: 0.75rem;

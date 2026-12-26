@@ -5,7 +5,7 @@ import { caseHref, compareHref } from "../route";
 import { setting, underReview } from "../subject";
 import type { CaseEvidence, Decision, EvidenceRecord, QueueCase } from "../types";
 import { useResource } from "../useResource";
-import { recordTitle } from "./EvidenceList";
+import { listClass, recordTitle } from "./EvidenceList";
 import { ReplayBar, type Direction } from "./ReplayBar";
 import { Failure, Loading, Outcome } from "./Status";
 
@@ -192,7 +192,7 @@ function Timeline({ name, data, other }: { name: string; data: CaseEvidence; oth
         Timeline {name} · {data.case_id}
       </h2>
       <p className="muted">{data.as_of.slice(0, 10)} · {zoneLabel(data.display_timezone)}</p>
-      <ol className="evidence">
+      <ol className={listClass(data.records.length)}>
         {data.records.map((record, index) => {
           const note = notes[index];
           return (

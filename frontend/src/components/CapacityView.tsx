@@ -383,55 +383,58 @@ function Sweeps({ data }: { data: Simulation }) {
       <h2 id="sweeps-heading">What if one input changes?</h2>
       <p className="muted">Every other input keeps the value chosen above.</p>
       {data.sweeps.map((sweep) => (
-        <table key={sweep.input} className="plain sweep">
-          <caption>{SWEEP_NAMES[sweep.input]}</caption>
-          <thead>
-            <tr>
-              <th scope="col" rowSpan={2}>
-                Value
-              </th>
-              <th scope="colgroup" colSpan={2}>
-                Urgent cases reviewed in time
-              </th>
-              <th scope="colgroup" colSpan={2}>
-                Cases still waiting
-              </th>
-            </tr>
-            <tr>
-              {["share", "waiting"].flatMap((group) =>
-                data.orders.map((o) => (
-                  <th scope="col" key={group + o.id}>
-                    {o.name}
-                  </th>
-                )),
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {sweep.rows.map((row) => (
-              <tr key={row.value} aria-current={row.chosen || undefined}>
-                <th scope="row">
-                  {sweepValue(sweep.input, row.value)}
-                  {row.chosen && <span className="muted"> (chosen)</span>}
+        <div key={sweep.input} className="table-wrap" tabIndex={0} role="region"
+          aria-label={`${SWEEP_NAMES[sweep.input]}, results`}>
+          <table className="plain sweep">
+            <caption>{SWEEP_NAMES[sweep.input]}</caption>
+            <thead>
+              <tr>
+                <th scope="col" rowSpan={2}>
+                  Value
                 </th>
-                {data.orders.map((o) => {
-                  const share = row.orders[o.id].urgent_share;
-                  return (
-                    <td key={o.id}>
-                      <span className="meter" aria-hidden="true">
-                        <span style={{ width: `${share ?? 0}%` }} />
-                      </span>
-                      {share === null ? "none" : `${share} %`}
-                    </td>
-                  );
-                })}
-                {data.orders.map((o) => (
-                  <td key={o.id}>{amount(row.orders[o.id].waiting)}</td>
-                ))}
+                <th scope="colgroup" colSpan={2}>
+                  Urgent cases reviewed in time
+                </th>
+                <th scope="colgroup" colSpan={2}>
+                  Cases still waiting
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+              <tr>
+                {["share", "waiting"].flatMap((group) =>
+                  data.orders.map((o) => (
+                    <th scope="col" key={group + o.id}>
+                      {o.name}
+                    </th>
+                  )),
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {sweep.rows.map((row) => (
+                <tr key={row.value} aria-current={row.chosen || undefined}>
+                  <th scope="row">
+                    {sweepValue(sweep.input, row.value)}
+                    {row.chosen && <span className="muted"> (chosen)</span>}
+                  </th>
+                  {data.orders.map((o) => {
+                    const share = row.orders[o.id].urgent_share;
+                    return (
+                      <td key={o.id}>
+                        <span className="meter" aria-hidden="true">
+                          <span style={{ width: `${share ?? 0}%` }} />
+                        </span>
+                        {share === null ? "none" : `${share} %`}
+                      </td>
+                    );
+                  })}
+                  {data.orders.map((o) => (
+                    <td key={o.id}>{amount(row.orders[o.id].waiting)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ))}
     </section>
   );
