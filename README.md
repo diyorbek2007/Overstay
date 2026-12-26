@@ -16,7 +16,7 @@ A human analyst always makes the final judgment. Overstay never modifies account
 
 > **Self-study note:** If you are completing the opening triage exercise on Cases 01–03 first, form your own recommendations before reading the outcome table below.
 
-On fictional workstation `BRANCH-PC07`, approved ticket `CHG-184` authorizes operator `helpdesk.04` to add `field.tech` to the local Administrators group (`S-1-5-32-544`) from **09:00 to 09:30** on **10 December 2026** (`UTC+05:00`, Tashkent time) for a printer repair. Windows records the addition (`E401`, Event ID `4732`) at **09:04**. The approved deadline stays **09:30** (it does not slide to 09:34).
+On fictional workstation `BRANCH-PC07`, approved ticket `CHG-184` (revision `CHG-184-r1`) authorizes operator `helpdesk.04` to add `field.tech` to the local Administrators group (`S-1-5-32-544`) from **09:00 to 09:30** on **10 December 2026** (`UTC+05:00`, Tashkent time) for a printer repair. Windows records the addition (`E401`, Event ID `4732`) at **09:04:00** (available at **09:04:05**). The approved deadline stays **09:30** (it does not slide to 09:34).
 
 Freezing the clock at `as_of = 09:45`, the same grant is replayed three independent ways by changing only the evidence that follows:
 
@@ -33,7 +33,7 @@ A fourth baseline replay (`04`) freezes the clock earlier at `as_of = 09:20` wit
 - **Intended user:** Junior SOC analyst or Windows administrator learning evidence-backed triage and handoff writing.
 - **First release target (`v0.1.0`):** Offline Python 3.11+ standard-library CLI reading synthetic normalized JSON cases and outputting machine-readable JSON decisions plus Markdown and escaped static HTML reports.
 - **Observational boundaries:** Tracks **direct** local group membership only. It cannot prove continuous membership between timestamps, active privilege usage, existing Kerberos/NTLM logon access tokens, nested group paths, user intent, or compromise.
-- **No false certainty:** A failed ticket export or failed membership snapshot is never treated as proof of absence or unauthorized activity; it routes to `VERIFY`.
+- **No false certainty:** A failed or partial ticket export or membership snapshot never proves absence or unauthorized activity on its own; whenever no independent complete evidence resolves the question, Overstay routes the case to `VERIFY`.
 
 ## Planned Minimal CLI (Design Draft)
 
@@ -47,10 +47,10 @@ python -m overstay review <case.json> [--as-of 2026-12-10T09:45:00+05:00] [--for
 
 | Document | Purpose |
 | --- | --- |
-| [docs/design-note.md](docs/design-note.md) | Problem statement, replays, architecture boundaries, failure modes, minimal CLI, and hand walkthroughs |
-| [docs/windows-evidence-research.md](docs/windows-evidence-research.md) | Directly inspected Microsoft Learn docs (`4732`/`4733`, `S-1-5-32-544`, `Get-LocalGroupMember`, access tokens), upstream PowerShell issue reports, and comparison of existing approaches |
-| [docs/evidence-schema.md](docs/evidence-schema.md) | Evidence-flow diagram, normalized JSON schemas, ticket availability/revision rules, unknown-identity normalization, simultaneous-timestamp precedence, fractional delays, and stable reason codes |
-| [docs/policy-table.md](docs/policy-table.md) | Ordered lab policy and AI-assisted 20-scenario expected-outcome table (separate from future input fixtures; pending independent owner review) |
+| [docs/design-note.md](docs/design-note.md) | Problem statement, replays, architecture boundaries, failure modes, minimal CLI, and hand walkthroughs (including cutoff visibility, ticket revisions, and multi-removal traces) |
+| [docs/windows-evidence-research.md](docs/windows-evidence-research.md) | Directly inspected Microsoft Learn docs (`4732`/`4733`, `MS-DTYP` SID syntax, `S-1-5-32-544`, `Get-LocalGroupMember`, access tokens), upstream PowerShell issue reports, and comparison of existing approaches |
+| [docs/evidence-schema.md](docs/evidence-schema.md) | Evidence-flow diagram, normalized JSON schemas, bounded SID validation, per-entity identity rules, ticket revision-chain contract, multi-removal precedence, fractional delays, and stable reason codes |
+| [docs/policy-table.md](docs/policy-table.md) | Ordered lab policy, AI-assisted 20-scenario expected-outcome table (separate from future input fixtures; pending independent owner review), and supplementary boundary verification traces |
 
 ## Planned Roadmap Summary
 

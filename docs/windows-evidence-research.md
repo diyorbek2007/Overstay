@@ -1,6 +1,6 @@
 # Windows Evidence Semantics & Prior Approaches (Phase 00 Research)
 
-> **Direct Inspection Date:** `2026-12-25`
+> **Direct Inspection Dates:** `2026-12-25` (Events `4732`/`4733`, SID Components, Access Tokens, EventSchema, `Get-LocalGroupMember`, PIM/Access Reviews, SigmaHQ, MITRE `DET0310`, PowerShell `#2996`/`#21362`) and `2026-12-26` (`[MS-DTYP]` sections `2.4.2`, `2.4.2.1`, `2.4.2.2`).
 >
 > **Scope & Verification Discipline:** This document separates **(A) directly inspected official documentation**, **(B) directly inspected upstream user issue reports**, and **(C) untested assumptions deferred to Phase 11 lab verification**. Live Windows VM capture and Wazuh field verification are deferred to Phase 11.
 
@@ -13,7 +13,7 @@ Directly inspected on Microsoft Learn (`2026-12-25`, HTTP `200`):
 - **Audit Policy Subcategory:** `Audit Security Group Management` (Success auditing lists `4731`, `4732`, `4733`, `4734`, `4735`, and `4764`).
 - **Channel & Provider:** `Security` channel, `Microsoft-Windows-Security-Auditing`.
 - **Event Schema Properties (`SystemPropertiesType`):**
-  - `EventRecordID` (`unsignedLong`): *"The record number assigned to the event when it was logged."* Because record numbers belong to a specific host/channel log sequence (and restart if the Security log is cleared or the machine is rebuilt — operational caveat to confirm in Phase 11), Overstay scopes `event_record_id` by `(host, channel, capture_id)`.
+  - `EventRecordID` (`unsignedLong`): *"The record number assigned to the event when it was logged."* Operational reset/reuse behavior after Security log clears or OS rebuilds is an unverified operational assumption deferred to Phase 11 lab verification; Overstay conservatively scopes `event_record_id` by `(host, channel, capture_id)`.
   - `TimeCreated/@SystemTime` (`dateTime`): *"The system time of when the event was logged"* (serialized in UTC `Z` in Microsoft's sample `4732`/`4733` XML). Overstay compares timestamps in UTC and retains display offsets (`+05:00`).
 
 ### Verified XML Fields and Normalized Lab Mapping
@@ -23,18 +23,22 @@ Directly inspected on Microsoft Learn (`2026-12-25`, HTTP `200`):
 | `System/Computer` | Hostname where the event was logged | `host` | Compare carefully across case; do not strip domain suffixes silently. |
 | `System/TimeCreated/@SystemTime` | System time when the event was logged (`dateTime`) | `occurred_at` | Compare all instants in UTC; retain case display offset (`+05:00`). |
 | `System/EventID` | `4732` (member added) or `4733` (member removed) | `event_id` | Strictly scoped to `4732` and `4733` in v0.1.0. |
-| `System/EventRecordID` | Record number assigned to the event when logged (`unsignedLong`) | `event_record_id` | Valid only within `(host, channel, capture_id)`; **never** used to order a Windows event against an independent snapshot source. |
+| `System/EventRecordID` | Record number assigned to the event when logged (`unsignedLong`) | `event_record_id` | Scoped conservatively by `(host, channel, capture_id)` (log-clear reset behavior deferred to Phase 11 lab check); **never** used to order a Windows event against an independent snapshot source. |
 | `System/Channel` | Event log channel (`Security`) | `channel` | Required as part of composite provenance. |
-| `EventData/SubjectUserSid` | SID of the account that requested/performed the add or remove | `actor_sid` | Distinct from `MemberSid`; compared against ticket operator SID for additions. |
+| `EventData/SubjectUserSid` | SID of the account that requested/performed the add or remove | `actor_sid` | Distinct from `MemberSid`; essential for authorization matching on `4732`, non-essential for matching on `4733`. |
 | `EventData/MemberSid` | SID of the account added to or removed from the group | `member_sid` | Canonical identity. Per Microsoft Learn `4732`/`4733`, `MemberName` for local groups *"typically has `-` value, even if [the] member is a domain account,"* and Event Viewer shows raw source data if a SID cannot be resolved. A valid full SID remains usable even without a resolved display name. |
 | `EventData/TargetSid` | SID of the target local security group modified | `group_sid` | Must equal `S-1-5-32-544` for built-in local Administrators. |
 
-## 2. Well-Known SID `S-1-5-32-544` & Windows Access Tokens (Directly Inspected Official Docs)
+## 2. Well-Known SID `S-1-5-32-544`, `[MS-DTYP]` SID Syntax & Windows Access Tokens
 
-Directly inspected on Microsoft Learn (`SID Components`, `Security Identifiers`, and `Access Tokens`, `2026-12-25`, HTTP `200`):
+Directly inspected on Microsoft Learn (`SID Components`, `Security Identifiers`, `Access Tokens` on `2026-12-25`; `[MS-DTYP]` sections `2.4.2`, `2.4.2.1`, and `2.4.2.2` on `2026-12-26`; all HTTP `200`):
 
-- **`S-1-5-32-544` components:** Revision level `1`, identifier authority `5` (`SECURITY_NT_AUTHORITY`), first subauthority `32` (`SECURITY_BUILTIN_DOMAIN_RID`), and RID `544` (`DOMAIN_ALIAS_RID_ADMINS`) — the domain-relative well-known SID of the built-in local Administrators group.
-- **Why Overstay compares full SIDs instead of names:** Group display names vary across localized Windows installations, and `MemberName` typically logs `-` for local groups. Comparing full SIDs avoids localization mismatches and missing-name ambiguity.
+- **`S-1-5-32-544` components:** Revision level `1`, identifier authority `5` (`SECURITY_NT_AUTHORITY`), first subauthority `32` (`SECURITY_BUILTIN_DOMAIN_RID`), and RID `544` (`DOMAIN_ALIAS_RID_ADMINS`) — the built-in local Administrators group.
+- **`[MS-DTYP]` 2.4.2.1 & 2.4.2.2 structural constraints (`BR-07`):**
+  - `Revision` (1 byte): MUST be `0x01` (`S-1-`).
+  - `IdentifierAuthority` (6 bytes): decimal `1*10DIGIT` when `< 2^32` (no leading zeros), or hexadecimal `"0x" 12HEXDIG` when `>= 2^32`.
+  - `SubAuthority`: `1` to `15` (`SubAuthorityCount` max `15`) decimal unsigned 32-bit integers (`0..4294967295`, no leading zeros).
+  - **Overstay v0.1.0 synthetic SID subset:** Supports revision `1`, decimal 32-bit `IdentifierAuthority` (`0..4294967295`, no leading zeros), and `1..15` decimal 32-bit `SubAuthority` values (`0..4294967295`, no leading zeros). Values like `S-1-5-32-4294967296` (32-bit overflow) or `S-1-5-032-544` (leading zero) are rejected as `INPUT_ERROR`; 48-bit hex identifier authorities are documented as outside the v0.1.0 synthetic subset to avoid over-engineering a full Windows SID parser.
 - **Windows Access Tokens boundary:** Microsoft Learn (`Access Tokens`) states that when a user logs on and authenticates, the system produces an access token and every process executed on behalf of that user receives a copy of that access token. Consequently, observing a `4733` removal event or a direct-membership snapshot cannot by itself prove whether an existing logon session's token still holds administrative privileges until logoff/refresh, nor whether privileges were used.
 
 ## 3. Direct Membership Snapshots via `Get-LocalGroupMember`
@@ -78,20 +82,20 @@ An earlier project brief referenced *"20 supplied cases"* and an *"8/20 escalate
 
 ## 6. Sources Consulted & Verification Status
 
-### A. Official Documentation Directly Inspected (`2026-12-25`, HTTP `200`)
+### A. Official Documentation Directly Inspected (HTTP `200`)
 
 | Source | URL | Inspected | Specific Claims Verified |
 | --- | --- | --- | --- |
 | Microsoft Learn · Event 4732 | https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4732 | `2026-12-25` | `4732` add semantics, XML fields (`SubjectUserSid`, `MemberSid`, `TargetSid`, `EventRecordID`, `SystemTime`), local-group `MemberName` typically `-`, unresolved SID display behavior |
 | Microsoft Learn · Event 4733 | https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4733 | `2026-12-25` | `4733` removal semantics, identical XML field roles, local-group `MemberName` typically `-` |
 | Microsoft Learn · Audit Security Group Management | https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-security-group-management | `2026-12-25` | Subcategory event list including `4731`–`4735` and `4764` (Success) |
-| Microsoft Learn · Security Identifiers | https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-identifiers | `2026-12-25` | Well-known SID `S-1-5-32-544` for built-in Administrators |
-| Microsoft Learn · SID Components | https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-components | `2026-12-25` | `S-1-5-32-544` decomposition (`1`, `5` = `SECURITY_NT_AUTHORITY`, `32`, `544`) |
+| Microsoft Learn · Security Identifiers & SID Components | https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-identifiers ; https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-components | `2026-12-25` | Well-known SID `S-1-5-32-544` decomposition (`1`, `5` = `SECURITY_NT_AUTHORITY`, `32`, `544`) |
+| Microsoft Learn · `[MS-DTYP]` 2.4.2, 2.4.2.1 & 2.4.2.2 (`SID` Syntax & Packet Representation) | https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/78eb9013-1c3a-4970-ad1f-2b1dad588a25 ; https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/c92a27b1-c772-4fa7-a432-15df5f1b66a1 ; https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/f992ad60-0fe4-4b87-9fed-beb478836861 | `2026-12-26` | Revision `0x01`, max `15` subauthorities, unsigned 32-bit `SubAuthority` (`0..4294967295`), no leading zeros in decimal, 48-bit hex authority format when `>= 2^32` |
 | Microsoft Learn · Access Tokens | https://learn.microsoft.com/en-us/windows/win32/secauthz/access-tokens | `2026-12-25` | Access token produced at user logon and copied to processes run on the user's behalf |
 | Microsoft Learn · EventSchema `SystemPropertiesType`, `TimeCreated`, `EventRecordID` | https://learn.microsoft.com/en-us/windows/win32/wes/eventschema-systempropertiestype-complextype ; https://learn.microsoft.com/en-us/windows/win32/wes/eventschema-timecreated-systempropertiestype-element ; https://learn.microsoft.com/en-us/windows/win32/wes/eventschema-eventrecordid-systempropertiestype-element | `2026-12-25` | `EventRecordID` (`unsignedLong` record number assigned when logged) and `TimeCreated/@SystemTime` (`dateTime` when logged) |
 | Microsoft Learn · `Get-LocalGroupMember` (PS 5.1) | https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.localaccounts/get-localgroupmember?view=powershell-5.1 | `2026-12-25` | `-SID <SecurityIdentifier>` parameter, `LocalPrincipal` output, `PrincipalSource` values & OS requirement, 32-bit/64-bit caveat |
 | Microsoft Learn · Entra PIM for Groups & Access Reviews | https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/concept-pim-for-groups ; https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview | `2026-12-25` | PIM for Groups time-bound governance and periodic access reviews (replaced earlier broken URL `groups-concept`, which returned HTTP `404`) |
-| SigmaHQ · Local Admin Addition Rule (raw YAML) | https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/windows/builtin/security/win_security_user_added_to_local_administrators.yml | `2026-12-25` | Rule ID `c265cf08-3f99-46c1-8d59-328247057d57`, `EventID: 4732`, `TargetSid: S-1-5-32-544`, `SubjectUserName|endswith: '$'` filter |
+| SigmaHQ · Local Admin Addition Rule (raw YAML) | https://raw.githubusercontent.com/SigmaHQ/sigma/master/rules/windows/builtin/security/win_security_user_added_to_local_administrators.yml | `2026-12-25` | Rule ID `c265cf08-3f99-46c1-8d59-328247057d57`, `EventID: 4732`, `TargetSid: S-1-5-32-544`, `SubjectUserName\|endswith: '$'` filter |
 | MITRE ATT&CK · `DET0310` | https://attack.mitre.org/detectionstrategies/DET0310/ | `2026-12-25` | Suspicious Addition to Local or Domain Groups referencing `4732`/`4733` |
 
 ### B. Upstream User Issue Reports Directly Inspected (`2026-12-25`, GitHub API HTTP `200`)
@@ -103,6 +107,6 @@ An earlier project brief referenced *"20 supplied cases"* and an *"8/20 escalate
 
 ### C. Untested / Unverified Items Deferred
 
-1. **Live Windows lab reproduction (Phase 11):** Direct lab capture of `4732`/`4733` XML, `EventRecordID` behavior after log clear, `Get-LocalGroupMember -SID "S-1-5-32-544"` output/error handling, and ADSI fallback behavior have **not** been reproduced locally yet.
+1. **Live Windows lab reproduction (Phase 11):** Direct lab capture of `4732`/`4733` XML, operational `EventRecordID` reset behavior after log clear or OS rebuild, `Get-LocalGroupMember -SID "S-1-5-32-544"` output/error handling, and ADSI fallback behavior have **not** been reproduced locally yet.
 2. **Wazuh field mapping (Phase 11):** Wazuh version and JSON field mappings against Event Viewer remain unverified until Phase 11.
-3. **Regional job-market context:** Uzbekistan SOC / IT administration vacancy descriptions were not independently fetched in this builder session and remain for final browser research verification.
+3. **Regional job-market context:** Uzbekistan SOC / IT administration vacancy descriptions were not independently fetched in this builder session and remain for browser research verification.
