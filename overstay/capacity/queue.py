@@ -83,12 +83,8 @@ REASONS = {
 }
 
 
-def _oldest(tasks: list[Task]) -> Task:
-    return min(tasks, key=lambda t: (t.arrived, t.number))
-
-
 class _Order:
-    """Chooses among waiting cases. It is given nothing that has not happened yet."""
+    """Chooses among waiting cases, given in order of arrival. It sees nothing of the future."""
 
     def __init__(self, name: str, waiting_limit: int):
         self.name, self.limit = name, waiting_limit
@@ -96,22 +92,25 @@ class _Order:
 
     def __call__(self, waiting: list[Task], now: int) -> tuple[Task, str]:
         if self.name == FIFO:
-            return _oldest(waiting), "first"
+            return waiting[0], "first"
         urgent = [t for t in waiting if t.latest.urgent]
-        aged = [t for t in waiting if not t.latest.urgent and now - t.arrived >= self.limit]
         if not urgent:
-            return _oldest(waiting), "calm"
+            return waiting[0], "calm"
         # At most every second turn, or a long backlog would push urgent cases out.
-        if aged and not self.last_was_safeguard:
+        routine = next((t for t in waiting if not t.latest.urgent), None)
+        if routine and now - routine.arrived >= self.limit and not self.last_was_safeguard:
             self.last_was_safeguard = True
-            return _oldest(aged), "safeguard"
+            return routine, "safeguard"
         self.last_was_safeguard = False
         return min(urgent, key=lambda t: (t.urgent_since, t.number)), "urgent"
 
 
 def simulate(requests: tuple[Request, ...], shifts: tuple[tuple[int, int], ...], analysts: int,
              order: str, waiting_limit: int, end: int) -> Run:
-    """``requests`` are in declared order: by minute, then by position."""
+    """``requests`` are in declared order: by minute, then by position.
+
+    ``waiting`` is therefore always in order of arrival, and its first case is the oldest.
+    """
     choose: Callable = _Order(order, waiting_limit)
     tasks: list[Task] = []
     waiting: dict[str, Task] = {}
@@ -134,12 +133,14 @@ def simulate(requests: tuple[Request, ...], shifts: tuple[tuple[int, int], ...],
             following = next(upcoming, None)
 
     def assign(analyst: int, now: int) -> None:
-        task, reason = choose(list(waiting.values()), now)
+        queue = list(waiting.values())
+        task, reason = choose(queue, now)
         del waiting[task.item]
         task.reason, task.waiting_at_start = reason, len(waiting)
-        for other in waiting.values():
-            if (other.arrived, other.number) < (task.arrived, task.number):
-                other.passed_over.append(task.item)
+        for other in queue:
+            if other is task:
+                break
+            other.passed_over.append(task.item)
         latest = task.latest
         repeated = (task.item, latest.kind) in done
         task.cost = latest.repeat_cost if repeated else latest.cost

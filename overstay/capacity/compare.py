@@ -205,7 +205,7 @@ def compare(stream: Stream, settings: Settings, *, sweeps: bool = True) -> dict:
         } for item, row in both[FIFO][1].items()],
         # A drawing of every minute only helps while it can be read.
         "timeline": {o: _bars(run) for o, (run, _, _) in both.items()} if small else None,
-        "sweeps": [_sweep(stream, settings, name) for name in SWEEPS] if sweeps else [],
+        "sweeps": [_sweep(stream, settings, name, values) for name in SWEEPS] if sweeps else [],
         "rules": list(RULES), "limitations": list(LIMITATIONS),
     }
 
@@ -213,16 +213,18 @@ def compare(stream: Stream, settings: Settings, *, sweeps: bool = True) -> dict:
 SWEEP_METRICS = ("urgent_share", "true_reviewed", "waiting", "oldest_wait", "used_share")
 
 
-def _sweep(stream: Stream, settings: Settings, name: str) -> dict:
+def _sweep(stream: Stream, settings: Settings, name: str, chosen: dict[str, dict]) -> dict:
+    """One input changed at a time. ``chosen`` holds the metrics of the chosen settings."""
     current = getattr(settings, name)
     rows = []
     for value in sorted({*SWEEPS[name], current}):
         changed = replace(settings, **{name: value})
         if changed.shift_start + changed.shift_minutes > DAY:
             continue
-        both = _both(stream, changed)
+        values = chosen if value == current else {
+            order: metrics for order, (_, _, metrics) in _both(stream, changed).items()}
         rows.append({"value": value, "chosen": value == current, "orders": {
-            o: {m: metrics[m] for m in SWEEP_METRICS} for o, (_, _, metrics) in both.items()}})
+            order: {m: metrics[m] for m in SWEEP_METRICS} for order, metrics in values.items()}})
     return {"input": name, "rows": rows}
 
 
