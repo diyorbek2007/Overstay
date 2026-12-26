@@ -31,21 +31,14 @@ python3 -m unittest discover -s tests -t .
 A guided version is in [docs/walkthrough.md](docs/walkthrough.md). Sample output:
 [report](examples/reports/CASE-02.md) and [handoffs](examples/handoffs).
 
-## Local service
+## Workspace in the browser
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements-lock.txt
+scripts/start.sh
 ```
 
-```bash
-python3 -m overstay db load-samples
-```
-
-```bash
-.venv/bin/python -m overstay.api
-```
-
-See [docs/api.md](docs/api.md) for operations, protections, backup and restore.
+Then open `http://127.0.0.1:8000`. See [docs/workspace.md](docs/workspace.md), and
+[docs/api.md](docs/api.md) for the service, its protections, backup and restore.
 
 ## The demonstration
 
@@ -79,6 +72,7 @@ Exit codes: `0` success, `1` evaluation mismatch, `2` invalid input.
 | [docs/evidence-schema.md](docs/evidence-schema.md) | Record formats and processing rules |
 | [docs/policy-table.md](docs/policy-table.md) | Ordered policy and the 20 scenarios |
 | [docs/windows-evidence-research.md](docs/windows-evidence-research.md) | What the Windows sources do and do not show |
+| [docs/workspace.md](docs/workspace.md) | Browser workspace |
 | [docs/api.md](docs/api.md) | Local HTTP service and storage |
 | [cases/README.md](cases/README.md) | Synthetic data and input formats |
 

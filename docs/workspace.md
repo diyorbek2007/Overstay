@@ -1,0 +1,57 @@
+# Analyst workspace
+
+A browser view of the local API. Business rules stay on the server.
+
+## Start
+
+One command installs what is missing, builds the page, loads the synthetic samples and serves on
+`127.0.0.1:8000`:
+
+```bash
+scripts/start.sh
+```
+
+Needs Python 3.11 or newer and Node 22.12 or newer. `PORT` and `OVERSTAY_DB` change the defaults.
+
+## Use
+
+1. **Queue.** Search by case, host or account; filter by review state or deadline. No program
+   recommendation appears here. Search and filters are kept when you come back.
+2. **Case.** The approval window sits beside the records in time order. "Sources and gaps" lists
+   failed or partial collections, competing revisions and unidentified accounts.
+3. **Judgment.** Tick "Cite" on records, choose CLOSE, WATCH, VERIFY or ESCALATE, write why, save.
+   Each save is a new revision. A draft stays in the browser tab until saved or discarded.
+4. **Recommendation.** Shown only when you ask. Judgments saved after viewing are marked.
+5. **Export.** "Download Markdown report" includes the recommendation and your judgments up to
+   the same time.
+
+Everything works from the keyboard: Tab between controls, Space to cite, arrow keys between the
+four calls, Enter to open a case or save.
+
+## Develop
+
+Run the API (`.venv/bin/python -m overstay.api`), then in `frontend/`:
+
+```bash
+npm run dev
+```
+
+```bash
+npm test
+```
+
+```bash
+npm run build
+```
+
+The test fixtures come from the real service. After changing API responses:
+
+```bash
+python3 scripts/make_ui_fixtures.py
+```
+
+## Limits
+
+- One local user; no accounts.
+- Automated accessibility checks run without layout or colour, and the palette is checked by
+  calculation. No screen reader has been tried.

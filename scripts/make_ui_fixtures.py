@@ -1,0 +1,57 @@
+"""Write the frontend test fixtures from the real service, so the UI tests match the API.
+
+    python3 scripts/make_ui_fixtures.py          regenerate
+    python3 scripts/make_ui_fixtures.py --check  fail if the committed file is stale
+"""
+
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from overstay import service, storage  # noqa: E402
+
+TARGET = ROOT / "frontend" / "src" / "test" / "fixtures.json"
+CASES = ("CASE-01", "CASE-02", "CASE-18")
+CUTOFFS = {"CASE-02": ("2026-12-10T09:42:01+05:00",), "CASE-18": ("2026-12-10T09:51:00+05:00",)}
+
+
+def build() -> str:
+    with tempfile.TemporaryDirectory() as folder:
+        database = Path(folder) / "fixtures.db"
+        storage.initialize(database)
+        data: dict = {"queue": None, "evidence": {}, "decision": {}}
+        with storage.connect(database) as db:
+            for case_id in CASES:
+                text = (ROOT / "cases" / "catalog" / f"{case_id}.json").read_text(encoding="utf-8")
+                service.import_case(db, text)
+            data["queue"] = service.list_cases(db)
+            for case_id in CASES:
+                for cutoff in (None, *CUTOFFS.get(case_id, ())):
+                    evidence = service.case_evidence(db, case_id, service.parse_as_of(cutoff))
+                    evidence["imported_at"] = "2026-01-01T00:00:00.000000Z"
+                    key = f"{case_id}@{evidence['as_of']}"
+                    data["evidence"][key] = evidence
+                    answer = service.evaluate_case(db, case_id, service.parse_as_of(cutoff))
+                    data["decision"][key] = answer["decision"]
+    return json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def main() -> int:
+    text = build()
+    if "--check" in sys.argv[1:]:
+        if not TARGET.is_file() or TARGET.read_text(encoding="utf-8") != text:
+            print("frontend fixtures are stale; run scripts/make_ui_fixtures.py", file=sys.stderr)
+            return 1
+        print("frontend fixtures are current")
+        return 0
+    TARGET.write_text(text, encoding="utf-8")
+    print(f"wrote {TARGET.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

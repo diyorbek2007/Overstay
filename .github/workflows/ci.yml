@@ -22,6 +22,7 @@ jobs:
       - run: python -m unittest discover -s tests -t . -v
       - run: python -m overstay evaluate cases/catalog --expected tests/expected/catalog.json
       - run: python scripts/make_examples.py --check
+      - run: python scripts/make_ui_fixtures.py --check
 
   api:
     name: API tests
@@ -33,3 +34,18 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements-lock.txt
       - run: python -W error -m unittest discover -s tests -t . -v
+
+  workspace:
+    name: Workspace (frontend)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

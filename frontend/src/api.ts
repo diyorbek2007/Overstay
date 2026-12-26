@@ -1,0 +1,93 @@
+import type { CaseEvidence, Evaluation, QueueCase, Review, ReviewRequest } from "./types";
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+    readonly where = "",
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+const UNREACHABLE = "Cannot reach the local service. Check that it is still running, then retry.";
+export const TIMEOUT_MS = 15_000;
+
+async function send(path: string, init: RequestInit = {}, signal?: AbortSignal): Promise<Response> {
+  const controller = new AbortController();
+  const stop = () => controller.abort();
+  signal?.addEventListener("abort", stop);
+  const timer = setTimeout(stop, TIMEOUT_MS);
+  let response: Response;
+  try {
+    response = await fetch(path, { ...init, signal: controller.signal });
+  } catch {
+    throw new ApiError(0, "unavailable", UNREACHABLE);
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", stop);
+  }
+  if (response.ok) return response;
+  let error: { code?: string; message?: string; where?: string } | undefined;
+  try {
+    error = (await response.json()).error;
+  } catch {
+    error = undefined;
+  }
+  if (!error?.message) throw new ApiError(response.status, "unavailable", UNREACHABLE);
+  throw new ApiError(response.status, error.code ?? "error", error.message, error.where);
+}
+
+async function json<T>(path: string, init?: RequestInit, signal?: AbortSignal): Promise<T> {
+  const response = await send(path, init, signal);
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new ApiError(response.status, "unavailable", UNREACHABLE);
+  }
+}
+
+function post(body: unknown): RequestInit {
+  return {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Overstay-Client": "1" },
+    body: JSON.stringify(body),
+  };
+}
+
+function query(params: Record<string, string | number | null | undefined>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== null && value !== undefined && value !== "") search.set(key, String(value));
+  }
+  const text = search.toString();
+  return text ? `?${text}` : "";
+}
+
+const casePath = (id: string) => `/api/cases/${encodeURIComponent(id)}`;
+
+export const api = {
+  queue: (signal?: AbortSignal) =>
+    json<{ cases: QueueCase[] }>("/api/cases", undefined, signal).then((r) => r.cases),
+
+  evidence: (id: string, asOf: string | null, signal?: AbortSignal) =>
+    json<CaseEvidence>(casePath(id) + query({ as_of: asOf }), undefined, signal),
+
+  reviews: (id: string, asOf: string, signal?: AbortSignal) =>
+    json<{ reviews: Review[] }>(
+      `${casePath(id)}/reviews${query({ as_of: asOf })}`, undefined, signal,
+    ).then((r) => r.reviews),
+
+  saveReview: (id: string, review: ReviewRequest) =>
+    json<Review>(`${casePath(id)}/reviews`, post(review)),
+
+  evaluate: (id: string, asOf: string, version: number) =>
+    json<Evaluation>(`${casePath(id)}/evaluations${query({ as_of: asOf, version })}`, post({})),
+
+  report: (id: string, asOf: string, version: number) =>
+    send(`${casePath(id)}/report${query({ format: "markdown", as_of: asOf, version })}`).then((r) =>
+      r.text(),
+    ),
+};
