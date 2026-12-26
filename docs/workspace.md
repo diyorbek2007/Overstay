@@ -68,7 +68,7 @@ python3 scripts/make_ui_fixtures.py
 
 ## Experiments
 
-"Experiments" in the header compares three ways of watching invented records. Choose a dataset,
+"Experiments" in navigation compares three ways of watching invented records. Choose a dataset,
 think about which rule you would prefer, then show the results. Each difference leads to the items
 behind it and to every step taken for one item. These pages never touch the case queue. See
 [experiments.md](experiments.md).
@@ -85,3 +85,34 @@ Records from a lab capture have a "Source file" line. It opens the file name, it
 and the original fields. Event exports appear as records with their period and filter, and
 "Sources and gaps" names a filtered or failed one before you decide. Import a folder with
 `python3 -m overstay db import <folder>`. See [lab-import.md](lab-import.md).
+
+## Working in the redesigned workspace
+
+The queue is also the overview. Counts cover readable cases at their individual cutoffs.
+Select a review count to filter the list. Other filters stay in effect. A reviewed case
+has a human judgment for that evidence version at or before its cutoff. It may still need work.
+Sort from the column headings, or use **Sort by** on narrow screens. Pages hold up to 50 cases.
+The address contains your search and filter choices. Avoid sharing addresses with private terms.
+
+For a first investigation, open **Investigate CASE-02** in the sample dataset. Select an
+event on the access timeline to move focus to the underlying evidence. The coloured interval
+shows the terms of a single approved ticket with the displayed deadline. It never measures
+membership. The ordered entries remain separate when instants coincide. Dense cases show
+boundaries above the full record list. Enter a local timestamp such as
+`2026-12-10 09:42:01.999999` in **Go to time**. Each change requires a fresh reveal.
+In Relationships, use **Fit width** for an overview, scroll to pan and use the numbered table
+for full identifiers. The theme and sidebar controls apply for this page session.
+
+After reveal, download Markdown to include saved judgments or HTML for an offline evidence
+report. Open the recommendation disclosure before printing to include its contents.
+Both files contain private evidence. The front end sends no telemetry. Copying a SID places
+it on the system clipboard, which may be shared with other apps or devices.
+
+## Import a case document
+
+**Evidence import** accepts one synthetic or sanitized JSON case up to 1 MiB. For a capture
+folder, use the [offline converter](lab-import.md) first. The browser sends the original file
+bytes to the local validation endpoint only after you confirm and submit. A successful import
+persists immediately. A changed case requires a separate decision to append a version.
+The link after import opens the latest version, even if you submitted an older duplicate.
+There is no automatic sanitization or live collection.

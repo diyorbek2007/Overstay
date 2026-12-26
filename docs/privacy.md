@@ -13,6 +13,8 @@ if you want to use it with records about real people, ask whoever is responsible
 | A judgment you are still writing | Session storage of the browser tab, until you save it or close the tab | No |
 | Reports and exports | Your download folder or the `--output` file | Only if you send them |
 
+Copy buttons write the selected value to the system clipboard on request. Check clipboard history and sync settings before copying sensitive data.
+
 There is no telemetry, no account and no request to another computer while it runs. Only the
 installation downloads packages from PyPI and npm. The service writes no request log, and an
 internal error is logged with its type only.
@@ -21,7 +23,7 @@ internal error is logged with its type only.
 
 A report repeats the visible records it relies on: computer, accounts, SIDs, tickets, times, texts from
 the records, and for a stored case the saved judgments with their reasons. **Treat a report like the records
-themselves.** Hiding later records by cutoff is for replay, not for privacy: the database still holds
+themselves.** The HTML export contains the evidence and decision. The Markdown export from the workspace also includes saved judgments. Hiding later records by cutoff is for replay, not for privacy: the database still holds
 them.
 
 ## Before records leave the lab
