@@ -81,6 +81,8 @@ def load_evidence(db: sqlite3.Connection, case_id: str, version: int | None = No
     query = "SELECT * FROM evidence_versions WHERE case_id = ?"
     values: list = [case_id]
     if version is not None:
+        if version.bit_length() > 63:  # more than SQLite can hold, so not stored either
+            raise NotFound("no such case or evidence version")
         query += " AND version = ?"
         values.append(version)
     row = db.execute(query + " ORDER BY version DESC LIMIT 1", values).fetchone()
@@ -183,15 +185,27 @@ def _header(evidence: Evidence, view: AnyView) -> dict:
     }
 
 
-def list_cases(db: sqlite3.Connection, as_of: datetime | None = None) -> list[dict]:
-    """The queue. It never includes a recommendation or anything derived from one."""
+def list_cases(
+    db: sqlite3.Connection, as_of: datetime | None = None, unreadable: list[str] | None = None,
+) -> list[dict]:
+    """The queue. It never includes a recommendation or anything derived from one.
+
+    The rules for documents can become stricter. If a list is given for ``unreadable``, a stored
+    case that no longer passes them is named there instead of hiding all the others.
+    """
     rows = db.execute(
         "SELECT v.* FROM evidence_versions v JOIN ("
         "  SELECT case_id, max(version) AS version FROM evidence_versions GROUP BY case_id"
         ") latest USING (case_id, version) ORDER BY v.case_id").fetchall()
     result = []
     for row in rows:
-        evidence = _evidence(row)
+        try:
+            evidence = _evidence(row)
+        except InputError:
+            if unreadable is None:
+                raise
+            unreadable.append(row["case_id"])
+            continue
         view = build_view(evidence.case, as_of)
         result.append({**_header(evidence, view), "review": _review_state(db, evidence, view)})
     return result

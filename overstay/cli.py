@@ -250,8 +250,16 @@ def cmd_db(args: argparse.Namespace) -> int:
                 raise InputError("no case files found", "path")
             with storage.connect(database) as connection:
                 for path in paths:
-                    result = service.import_case(
-                        connection, _case_text(path), new_version=args.new_version)
+                    try:
+                        result = service.import_case(
+                            connection, _case_text(path), new_version=args.new_version)
+                    except service.Conflict:
+                        if args.action == "import":
+                            raise
+                        # The samples of another version of Overstay. Stored evidence stays.
+                        print(f"{path.stem}: kept, the stored evidence differs from this sample "
+                              "(--new-version stores both)")
+                        continue
                     print(f"{result['case_id']}: {result['status']} (version {result['version']})")
                     if result.get("files_also_in"):
                         print(f"  uses files that are also in {', '.join(result['files_also_in'])}")

@@ -23,6 +23,9 @@ Stop it with Ctrl+C. To load the synthetic cases (the service may be running):
 python3 -m overstay db load-samples
 ```
 
+A sample that differs from the evidence already stored under its name is reported and left as it is.
+`--new-version` stores both.
+
 ## Data flow
 
 ```mermaid
@@ -64,7 +67,7 @@ keeps its type across versions.
 | --- | --- |
 | `GET /api/health` | Service and policy version |
 | `POST /api/cases?new_version=` | Validate and import a case document (the request body) |
-| `GET /api/cases?as_of=` | Queue: case type, host and member or person and change, deadline, latest record, review state |
+| `GET /api/cases?as_of=` | Queue: case type, host and member or person and change, deadline, latest record, review state. `unreadable` names stored cases that this version cannot read |
 | `GET /api/cases/{id}?as_of=&version=` | Visible evidence, without any judgment |
 | `GET /api/cases/{id}/step?direction=&as_of=` | Next, previous or first cutoff where the view changes |
 | `POST /api/cases/{id}/evaluations?as_of=` | Run the engine and store the answer |

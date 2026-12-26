@@ -164,12 +164,12 @@ def migrate(connection: sqlite3.Connection, target: int | None = None) -> None:
 def initialize(path: str | Path) -> None:
     """Create the database, or upgrade an older one."""
     path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
     try:
+        path.parent.mkdir(parents=True, exist_ok=True)
         with contextlib.closing(_open(path)) as connection:
             _check_ownership(connection)
             migrate(connection)
-    except sqlite3.DatabaseError:
+    except (OSError, sqlite3.DatabaseError):
         raise StorageError("the database could not be opened or upgraded") from None
 
 
@@ -200,8 +200,11 @@ def _validate_source(path: Path, *, newer_is_fine: bool = False) -> None:
 
 def _copy(source: Path, destination: Path) -> None:
     """Consistent copy through SQLite's backup interface, then an atomic rename."""
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    handle, temporary = tempfile.mkstemp(dir=destination.parent, suffix=".partial")
+    try:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        handle, temporary = tempfile.mkstemp(dir=destination.parent, suffix=".partial")
+    except OSError:
+        raise StorageError("the destination folder cannot be written") from None
     os.close(handle)
     try:
         with contextlib.closing(sqlite3.connect(source)) as reader, \

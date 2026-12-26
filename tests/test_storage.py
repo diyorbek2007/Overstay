@@ -115,6 +115,28 @@ class ImportTests(DatabaseCase):
                             "imported_at) VALUES ('NOPE', 1, 'x', '{}', 'now')")
 
 
+class UnreadableCaseTests(DatabaseCase):
+    """Rules for documents can become stricter after a case was stored."""
+
+    def setUp(self):
+        super().setUp()
+        service.import_case(self.db, case_text(1))
+        self.db.execute("INSERT INTO cases (case_id, created_at, case_type) "
+                        "VALUES ('OLD-1', '2026-12-01', 'admin_grant')")
+        self.db.execute("INSERT INTO evidence_versions (case_id, version, sha256, document, "
+                        "imported_at) VALUES ('OLD-1', 1, ?, '{}', '2026-12-01')", ("0" * 64,))
+
+    def test_it_is_named_and_does_not_hide_the_others(self):
+        unreadable = []
+        rows = service.list_cases(self.db, unreadable=unreadable)
+        self.assertEqual([row["case_id"] for row in rows], ["CASE-01"])
+        self.assertEqual(unreadable, ["OLD-1"])
+
+    def test_it_is_never_dropped_silently(self):
+        with self.assertRaises(InputError):
+            service.list_cases(self.db)
+
+
 class HistoryTests(DatabaseCase):
     def setUp(self):
         super().setUp()
@@ -262,6 +284,51 @@ class DbCommandTests(unittest.TestCase):
                 self.assertEqual(main(["db", "restore", "--db", db, copy]), 2)
                 self.assertEqual(main(["db", "restore", "--db", db, copy, "--force"]), 0)
             self.assertEqual(out.getvalue().count("created (version 1)"), 20)
+
+    def test_samples_that_differ_from_stored_evidence_are_kept_and_the_rest_loads(self):
+        """Otherwise a changed sample would stop scripts/start.sh."""
+        with tempfile.TemporaryDirectory() as folder:
+            path, samples = Path(folder, "test.db"), Path(folder, "samples")
+            samples.mkdir()
+            for number in (1, 2):
+                (samples / f"CASE-0{number}.json").write_text(case_text(number), "utf-8")
+            storage.initialize(path)
+            with storage.connect(path) as db:
+                service.import_case(db, case_text(1, title="An earlier sample"))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = main(["db", "load-samples", str(samples), "--db", str(path)])
+            self.assertEqual(code, 0)
+            self.assertIn("CASE-01: kept", out.getvalue())
+            self.assertIn("CASE-02: created", out.getvalue())
+            with storage.connect(path) as db:
+                self.assertEqual(service.load_evidence(db, "CASE-01").case.title,
+                                 "An earlier sample")
+            errors = io.StringIO()
+            with contextlib.redirect_stderr(errors):
+                code = main(["db", "import", str(samples / "CASE-01.json"), "--db", str(path)])
+            self.assertEqual(code, 2)
+            self.assertIn("already holds different evidence", errors.getvalue())
+
+    def test_a_folder_that_cannot_be_created_is_reported_without_a_traceback(self):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "file").write_text("x", "utf-8")
+            source = Path(folder, "good.db")
+            storage.initialize(source)
+            blocked = str(Path(folder, "file", "sub", "x.db"))
+            for arguments in (["init", "--db", blocked],
+                              ["backup", blocked, "--db", str(source)]):
+                errors = io.StringIO()
+                with self.subTest(arguments[0]), contextlib.redirect_stderr(errors):
+                    self.assertEqual(main(["db", *arguments]), 2)
+                self.assertIn("STORAGE_ERROR", errors.getvalue())
+
+    def test_a_closed_pipe_is_not_an_error_message(self):
+        command = [sys.executable, "-m", "overstay", "capacity", "run", "--exercise"]
+        with subprocess.Popen(command, cwd=s.ROOT, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE) as process:
+            process.stdout.close()
+            self.assertEqual(process.stderr.read(), b"")
 
 
 if __name__ == "__main__":

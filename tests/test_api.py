@@ -142,7 +142,7 @@ class OperationTests(ApiCase):
                 got = self.client.post(f"/api/cases/{path.stem}/evaluations", headers=HEADERS,
                                        content=b"{}").json()["decision"]
                 self.assertEqual(got, expected.to_dict())
-                self.assertEqual(got["policy_version"], "lifecycle-policy-1.0")
+                self.assertEqual(got["policy_version"], "lifecycle-policy-1.1")
                 for name in report.FORMATS:
                     exported = self.client.get(f"/api/cases/{path.stem}/report?format={name}")
                     self.assertEqual(exported.text, report.render(build_view(case), name), name)
@@ -228,6 +228,18 @@ class OperationTests(ApiCase):
                 self.assertEqual(response.json()["error"]["code"], code)
                 for leak in ("Traceback", str(self.database.parent), "secret-token", "yesterday"):
                     self.assertNotIn(leak, response.text)
+
+    def test_a_version_too_large_to_store_is_not_found(self):
+        self.load(1)
+        for path in ("", "/step", "/report", "/relationships"):
+            with self.subTest(path):
+                response = self.client.get(f"/api/cases/CASE-01{path}", params={
+                    "version": 2 ** 70, "direction": "next"})
+                self.assertEqual((response.status_code, response.json()["error"]["code"]),
+                                 (404, "not_found"))
+        response = self.client.post("/api/cases/CASE-01/evaluations", content=b"{}",
+                                    headers=HEADERS, params={"version": 2 ** 70})
+        self.assertEqual(response.status_code, 404)
 
     def test_unexpected_failure_hides_details(self):
         from unittest import mock

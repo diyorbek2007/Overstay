@@ -148,7 +148,9 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
 
     @app.get("/api/cases")
     def cases(connection: Database, as_of: str | None = None):
-        return {"cases": service.list_cases(connection, service.parse_as_of(as_of))}
+        unreadable: list[str] = []
+        found = service.list_cases(connection, service.parse_as_of(as_of), unreadable)
+        return {"cases": found, "unreadable": unreadable}
 
     @app.post("/api/cases")
     def import_case(connection: Database, body: Body, new_version: bool = False):
