@@ -12,6 +12,8 @@ sys.path.insert(0, str(ROOT))
 
 from overstay import report  # noqa: E402
 from overstay.engine import assess  # noqa: E402
+from overstay.experiment.catalog import SEEDS, comparison  # noqa: E402
+from overstay.experiment.text import comparison_markdown, seeds_markdown  # noqa: E402
 from overstay.loader import load_case_file  # noqa: E402
 from overstay.visibility import build_view  # noqa: E402
 
@@ -49,6 +51,8 @@ def build() -> dict[str, str]:
             for name, extension in (("markdown", "md"), ("html", "html"), ("json", "json")):
                 files[f"reports/{decision.case_id}.{extension}"] = report.render(build_view(case), name)
     transfer = build_view(load_case_file(ROOT / "cases/lifecycle/TRN-03.json"))
+    files["experiments/sample.md"] = comparison_markdown(comparison("sample"))
+    files["experiments/seeds.md"] = seeds_markdown([comparison(f"seed-{s}") for s in SEEDS])
     files["relationships/TRN-03.md"] = report.render_relationships(transfer, "markdown")
     return files
 

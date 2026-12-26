@@ -343,3 +343,102 @@ export interface ReviewRequest {
   evidence_version: number;
   as_of: string;
 }
+
+/** A comparison of ways to watch the same invented records. Never part of a case. */
+export interface Approach {
+  id: string;
+  name: string;
+  version: string;
+  description: string;
+  can_use: string;
+  assumption: boolean;
+}
+
+export interface ExperimentOptions {
+  options: { id: string; name: string }[];
+  approaches: Approach[];
+  minutes: Record<string, number>;
+  assumptions: string[];
+}
+
+export type ItemType = "grant" | "departure" | "transfer" | "contract_end";
+
+export interface ExperimentData {
+  id: string;
+  generator: string;
+  seed?: number;
+  parameters?: Record<string, number>;
+  fingerprint: string;
+  start: string;
+  end: string;
+  items: number;
+  by_type: { type: ItemType; items: number }[];
+}
+
+export type OutcomeKind = "found" | "asked" | "missed" | "extra" | "quiet";
+
+export interface ItemOutcome {
+  outcome: OutcomeKind;
+  first_alert_at: string | null;
+  delay_hours: number | null;
+  incorrect_closure: boolean;
+  closure_corrected: boolean;
+  minutes: number;
+}
+
+export interface Truth {
+  violation: "none" | "ended_late" | "remains";
+  eligible_at: string;
+  started_at: string | null;
+  ended_at: string | null;
+  provable_at: string | null;
+}
+
+export interface Measure {
+  id: string;
+  label: string;
+  unit: string;
+  better: "higher" | "lower" | null;
+  definition: string;
+  values: Record<string, number | null>;
+  best: string[];
+  worst: string[];
+  tie: boolean;
+}
+
+export interface Comparison {
+  experiment_version: string;
+  dataset: { fingerprint: string; start: string; end: string; items: number };
+  labels_fingerprint: string;
+  population: {
+    counted: number;
+    not_eligible: string[];
+    violations: number;
+    by_type: { type: ItemType; counted: number; violations: number }[];
+    never_provable: string[];
+  };
+  approaches: Approach[];
+  metrics: Measure[];
+  found_by: { a: string; b: string; both: number; only_a: string[]; only_b: string[]; neither: number }[];
+  differences: {
+    case_id: string;
+    type: ItemType;
+    truth: Truth;
+    approaches: Record<string, ItemOutcome>;
+  }[];
+  outcomes: Record<OutcomeKind, string>;
+  assumptions: string[];
+  limitations: string[];
+}
+
+export interface ItemTrace {
+  case_id: string;
+  type: ItemType;
+  title: string;
+  truth: Truth;
+  approaches: (ItemOutcome & {
+    approach: string;
+    name: string;
+    steps: { at: string; action: Action | "LOOK"; reason: string; minutes: number }[];
+  })[];
+}

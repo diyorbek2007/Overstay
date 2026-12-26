@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from overstay import service, storage  # noqa: E402
+from overstay.experiment import catalog  # noqa: E402
+from overstay.experiment.compare import trace  # noqa: E402
 
 TARGET = ROOT / "frontend" / "src" / "test" / "fixtures.json"
 CASES = ("CASE-01", "CASE-02", "CASE-18", "DEP-05", "TRN-03")
@@ -36,7 +38,15 @@ def build() -> str:
     with tempfile.TemporaryDirectory() as folder:
         database = Path(folder) / "fixtures.db"
         storage.initialize(database)
-        data: dict = {"queue": None, "evidence": {}, "steps": {}, "decision": {}, "relationships": {}}
+        data: dict = {
+            "queue": None, "evidence": {}, "steps": {}, "decision": {}, "relationships": {},
+            "experiments": {
+                "options": catalog.options(), "data": catalog.describe("sample"),
+                "comparison": catalog.comparison("sample"),
+                "items": {i: trace(catalog.open_experiment("sample"), i)
+                          for i in ("ITEM-5", "ITEM-6")},
+            },
+        }
         with storage.connect(database) as db:
             for case_id in CASES:
                 folder_name = "catalog" if case_id.startswith("CASE") else "lifecycle"

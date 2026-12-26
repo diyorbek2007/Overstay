@@ -1,4 +1,4 @@
-"""Command line interface. Only ``db`` and ``--output`` write anything to disk."""
+"""Command line interface. Only ``db``, ``--output`` and ``--output-dir`` write to disk."""
 
 import argparse
 import json
@@ -9,6 +9,7 @@ from pathlib import Path
 from . import __version__, evaluate, report, service, storage
 from .correlate import Evidence, correlate
 from .errors import InputError
+from .experiment import commands as experiment_commands
 from .lifecycle import records as life_records
 from .lifecycle.engine import assess_lifecycle
 from .loader import load_case_file, read_bounded
@@ -181,6 +182,10 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     return EXIT_OK if evaluate.passed(result) else EXIT_MISMATCH
 
 
+def cmd_experiment(args: argparse.Namespace) -> int:
+    return experiment_commands.run(args, write_output)
+
+
 def printable_block(text: str) -> str:
     return "\n".join(printable(line) for line in text.split("\n"))
 
@@ -284,6 +289,7 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--format", choices=("text", "json"), default="text")
     check.set_defaults(handler=cmd_evaluate)
 
+    experiment_commands.add_commands(commands, cmd_experiment)
     _add_db_commands(commands)
     return parser
 

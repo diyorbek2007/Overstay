@@ -2,6 +2,13 @@
 
 All versions are local, unpublished candidates.
 
+## Unreleased
+
+- Policy experiments: a seeded invented organization with separate reference labels, three review
+  approaches on the same records, a comparison that names best and worst, a six-item sample to
+  check by hand, the `experiment` command, API operations and a workspace page. Nothing is stored
+  and no recommendation changes.
+
 ## 0.3.0
 
 - Relationship view: a diagram and an equivalent table for one case at one review time, the

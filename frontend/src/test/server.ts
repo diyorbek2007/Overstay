@@ -2,7 +2,11 @@
 import { vi } from "vitest";
 import type {
   CaseEvidence,
+  Comparison,
   Decision,
+  ExperimentData,
+  ExperimentOptions,
+  ItemTrace,
   QueueCase,
   Relationships,
   Review,
@@ -15,6 +19,13 @@ export const evidence = fixtures.evidence as unknown as Record<string, CaseEvide
 export const decisions = fixtures.decision as unknown as Record<string, Decision>;
 
 export const relationships = fixtures.relationships as unknown as Record<string, Relationships>;
+
+export const experiments = fixtures.experiments as unknown as {
+  options: ExperimentOptions;
+  data: ExperimentData;
+  comparison: Comparison;
+  items: Record<string, ItemTrace>;
+};
 
 export const steps = fixtures.steps as unknown as Record<string, Record<string, string | null>>;
 
@@ -39,12 +50,26 @@ export const reply = (body: unknown, status = 200) =>
 export const failure = (status: number, code: string, message: string) =>
   reply({ error: { code, message } }, status);
 
+function answerExperiment(name: string | undefined, rest: string | undefined, call: Call) {
+  if (!name) return reply(experiments.options);
+  if (name !== "sample") return failure(422, "input_error", "use 'sample' or a name such as seed-11");
+  if (!rest) return reply(experiments.data);
+  if (rest === "comparison")
+    return call.params.get("format")
+      ? new Response("# Policy experiment\n")
+      : reply(experiments.comparison);
+  const item = experiments.items[rest.replace("items/", "")];
+  return item ? reply(item) : failure(422, "input_error", "no such case in this dataset");
+}
+
 export function fakeServer() {
   const calls: Call[] = [];
   const reviews: (Review & { request_id: string })[] = [];
   const overrides: Override[] = [];
 
   function answer(call: Call): Response {
+    const experiment = /^\/api\/experiments(?:\/([^/]+)(?:\/(.+))?)?$/.exec(call.path);
+    if (experiment) return answerExperiment(experiment[1], experiment[2], call);
     const match = /^\/api\/cases(?:\/([^/]+))?(?:\/([a-z]+))?$/.exec(call.path);
     const [, caseId, operation] = match ?? [];
     if (!match) return failure(404, "not_found", "no such operation");

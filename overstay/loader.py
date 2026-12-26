@@ -41,22 +41,22 @@ _REF = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,63}")
 _REQUIRED = object()
 
 
-def read_bounded(path: str | Path) -> str:
-    """Read at most MAX_BYTES of UTF-8 text from a regular file."""
+def read_bounded(path: str | Path, limit: int = MAX_BYTES) -> str:
+    """Read at most ``limit`` bytes of UTF-8 text from a regular file."""
     path = Path(path)
     try:
         if not path.is_file():
             raise InputError("not a readable regular file", path.name)
         with path.open("rb") as handle:
-            data = handle.read(MAX_BYTES + 1)
+            data = handle.read(limit + 1)
     except OSError:
         raise InputError("could not read the file", path.name) from None
-    return decode(data, path.name)
+    return decode(data, path.name, limit)
 
 
-def decode(data: bytes, where: str) -> str:
-    if len(data) > MAX_BYTES:
-        raise InputError(f"input is larger than {MAX_BYTES} bytes", where)
+def decode(data: bytes, where: str, limit: int = MAX_BYTES) -> str:
+    if len(data) > limit:
+        raise InputError(f"input is larger than {limit} bytes", where)
     try:
         return data.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -76,9 +76,9 @@ def _reject_constant(_: str) -> None:
     raise InputError("NaN and Infinity are not valid JSON")
 
 
-def parse_json(text: str) -> Any:
-    if len(text) > MAX_BYTES:
-        raise InputError(f"input is larger than {MAX_BYTES} bytes")
+def parse_json(text: str, limit: int = MAX_BYTES) -> Any:
+    if len(text) > limit:
+        raise InputError(f"input is larger than {limit} bytes")
     try:
         return json.loads(
             text, object_pairs_hook=_reject_duplicate_keys, parse_constant=_reject_constant

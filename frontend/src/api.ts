@@ -1,6 +1,10 @@
 import type {
   CaseEvidence,
+  Comparison,
   Evaluation,
+  ExperimentData,
+  ExperimentOptions,
+  ItemTrace,
   QueueCase,
   Relationships,
   Review,
@@ -73,6 +77,7 @@ function query(params: Record<string, string | number | null | undefined>): stri
   return text ? `?${text}` : "";
 }
 
+const experimentPath = (name: string) => `/api/experiments/${encodeURIComponent(name)}`;
 const casePath = (id: string) => `/api/cases/${encodeURIComponent(id)}`;
 
 export const api = {
@@ -105,6 +110,21 @@ export const api = {
     send(`${casePath(id)}/relationships${query({ format: "markdown", as_of: asOf })}`).then((r) =>
       r.text(),
     ),
+
+  experiments: (signal?: AbortSignal) =>
+    json<ExperimentOptions>("/api/experiments", undefined, signal),
+
+  experiment: (name: string, signal?: AbortSignal) =>
+    json<ExperimentData>(experimentPath(name), undefined, signal),
+
+  comparison: (name: string, signal?: AbortSignal) =>
+    json<Comparison>(`${experimentPath(name)}/comparison`, undefined, signal),
+
+  comparisonReport: (name: string) =>
+    send(`${experimentPath(name)}/comparison?format=markdown`).then((r) => r.text()),
+
+  experimentItem: (name: string, item: string, signal?: AbortSignal) =>
+    json<ItemTrace>(`${experimentPath(name)}/items/${encodeURIComponent(item)}`, undefined, signal),
 
   report: (id: string, asOf: string, version: number) =>
     send(`${casePath(id)}/report${query({ format: "markdown", as_of: asOf, version })}`).then((r) =>

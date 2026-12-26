@@ -19,6 +19,9 @@ from starlette.exceptions import HTTPException
 
 from .. import POLICY_VERSION, __version__, service, storage
 from ..errors import InputError
+from ..experiment import catalog as experiment_catalog
+from ..experiment.compare import trace
+from ..experiment.text import comparison_markdown
 from ..lifecycle.policy import LIFECYCLE_POLICY_VERSION
 from ..loader import MAX_BYTES, decode
 
@@ -58,6 +61,15 @@ async def read_body(request: Request) -> str:
         if len(data) > MAX_BYTES:
             raise HTTPException(413, "request body is too large")
     return decode(bytes(data), "body")
+
+
+def download(text: str, format: str, name: str) -> Response:
+    """``name`` holds only characters that the loader allows in references; it is no path."""
+    media_type, extension = REPORT_TYPES[format]
+    headers = {"Content-Disposition": f'attachment; filename="{name}.{extension}"'}
+    if format == "html":
+        headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'"
+    return Response(text.encode("utf-8"), media_type=media_type, headers=headers)
 
 
 def create_app(database: str | Path, static_dir: str | Path | None = None) -> FastAPI:
@@ -182,22 +194,36 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
         if format is None:
             return service.case_relationships(connection, case_id, moment, version)
         text = service.export_relationships(connection, case_id, format, moment, version)
-        media_type, extension = REPORT_TYPES[format]
-        name = f"{case_id}-relationships.{extension}"
-        return Response(text.encode("utf-8"), media_type=media_type,
-                        headers={"Content-Disposition": f'attachment; filename="{name}"'})
+        return download(text, format, f"{case_id}-relationships")
 
     @app.get("/api/cases/{case_id}/report")
     def export(connection: Database, case_id: str, format: str = "markdown",
                as_of: str | None = None, version: int | None = None):
         moment = service.parse_as_of(as_of)
-        text = service.export_report(connection, case_id, format, moment, version)
-        media_type, extension = REPORT_TYPES[format]
-        # The loader restricts case_id to safe characters; the name is never a path.
-        headers = {"Content-Disposition": f'attachment; filename="{case_id}-report.{extension}"'}
-        if format == "html":
-            headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'"
-        return Response(text.encode("utf-8"), media_type=media_type, headers=headers)
+        return download(service.export_report(connection, case_id, format, moment, version),
+                        format, f"{case_id}-report")
+
+    # Experiments read no stored case and write nothing.
+    @app.get("/api/experiments")
+    def experiments():
+        return experiment_catalog.options()
+
+    @app.get("/api/experiments/{name}")
+    def experiment(name: str):
+        return experiment_catalog.describe(name)
+
+    @app.get("/api/experiments/{name}/comparison")
+    def comparison(name: str, format: str | None = None):
+        result = experiment_catalog.comparison(name)
+        if format is None:
+            return result
+        if format != "markdown":
+            raise InputError("must be markdown", "format")
+        return download(comparison_markdown(result), format, f"experiment-{name}")
+
+    @app.get("/api/experiments/{name}/items/{case_id}")
+    def experiment_item(name: str, case_id: str):
+        return trace(experiment_catalog.open_experiment(name), case_id)
 
     @app.api_route("/api/{rest:path}", methods=["GET", "POST"])
     def unknown(rest: str):

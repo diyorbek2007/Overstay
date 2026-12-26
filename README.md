@@ -73,6 +73,16 @@ Every link names its record, says whether it was observed, approved, recorded, e
 inferred, and how current it is. The workspace draws the same links. See
 [docs/relationships.md](docs/relationships.md).
 
+## Which rule works better?
+
+```bash
+python3 -m overstay experiment run --sample
+```
+
+Three ways of watching the same invented records, compared with what truly happened: how many
+violations each finds, how often it is wrong and how much work it makes. The project's own rules
+lose some of the rows. See [docs/experiments.md](docs/experiments.md).
+
 ## Commands
 
 | Command | Purpose |
@@ -80,6 +90,7 @@ inferred, and how current it is. The workspace draws the same links. See
 | `validate <case>` | Check a case and list the records visible at the cutoff. |
 | `inspect <case>` | Show which records were matched or excluded, and why. |
 | `relationships <case>` | People, accounts, approvals and observations that the records connect. `--format text\|json\|markdown`. |
+| `experiment run\|item\|seeds\|generate` | Compare review policies on invented data. `--sample`, or `--seed N`. |
 | `review <case>` | Recommendation. `--format text\|json\|markdown\|html`, `--output`, `--as-of`. |
 | `evaluate <dir> --expected <file>` | Compare cases with designed answers. |
 | `db init\|load-samples\|import\|backup\|restore` | Manage the local database. |
@@ -94,6 +105,7 @@ Exit codes: `0` success, `1` evaluation mismatch, `2` invalid input.
 | [docs/evidence-schema.md](docs/evidence-schema.md) | Record formats and processing rules |
 | [docs/policy-table.md](docs/policy-table.md) | Ordered policy and the 20 scenarios |
 | [docs/lifecycle-policy.md](docs/lifecycle-policy.md) | Departure, transfer and contract-end policies |
+| [docs/experiments.md](docs/experiments.md) | Policy experiments: method, results and limits |
 | [docs/relationships.md](docs/relationships.md) | How to read the relationship view |
 | [docs/windows-evidence-research.md](docs/windows-evidence-research.md) | What the Windows sources do and do not show |
 | [docs/workspace.md](docs/workspace.md) | Browser workspace |

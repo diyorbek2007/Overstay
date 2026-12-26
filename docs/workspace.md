@@ -65,3 +65,10 @@ python3 scripts/make_ui_fixtures.py
 - One local user; no accounts.
 - Automated accessibility checks run without layout or colour, and the palette is checked by
   calculation. No screen reader has been tried.
+
+## Experiments
+
+"Experiments" in the header compares three ways of watching invented records. Choose a dataset,
+think about which rule you would prefer, then show the results. Each difference leads to the items
+behind it and to every step taken for one item. These pages never touch the case queue. See
+[experiments.md](experiments.md).

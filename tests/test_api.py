@@ -14,6 +14,9 @@ from pathlib import Path
 
 from overstay import report
 from overstay.engine import assess
+from overstay.experiment.compare import compare
+from overstay.experiment.sample import sample
+from overstay.experiment.text import comparison_markdown
 from overstay.loader import MAX_BYTES, load_case_file
 from overstay.visibility import build_view
 
@@ -46,6 +49,36 @@ class ApiCase(unittest.TestCase):
                 "cited_refs": ["R402"], "evidence_version": 1, "as_of": s.at("09:45:00")}
         return self.client.post(f"/api/cases/{case_id}/reviews", json={**body, **changes},
                                 headers=HEADERS)
+
+
+class ExperimentTests(ApiCase):
+    def test_labels_stay_hidden_until_the_comparison(self):
+        options = self.client.get("/api/experiments").json()
+        self.assertEqual(options["options"][0]["id"], "sample")
+        dataset = self.client.get("/api/experiments/sample").json()
+        self.assertEqual(dataset["items"], 6)
+        for word in ("violation_", "eligible", "provable", "labels"):
+            self.assertNotIn(word, json.dumps(dataset))
+        result = self.client.get("/api/experiments/sample/comparison").json()
+        self.assertEqual(result["dataset"]["fingerprint"], dataset["fingerprint"])
+        self.assertEqual(result, compare(sample()))
+        item = self.client.get("/api/experiments/sample/items/ITEM-5").json()
+        self.assertEqual(item["truth"]["violation"], "ended_late")
+
+    def test_export_and_bad_names(self):
+        got = self.client.get("/api/experiments/sample/comparison?format=markdown")
+        self.assertEqual(got.text, comparison_markdown(compare(sample())))
+        self.assertIn('filename="experiment-sample.md"', got.headers["content-disposition"])
+        for path in ("seed-1234567", "other", "sample/comparison?format=html",
+                     "sample/items/ITEM-9"):
+            self.assertEqual(self.client.get(f"/api/experiments/{path}").status_code, 422, path)
+
+    def test_experiments_leave_the_database_alone(self):
+        self.load(1)
+        before = self.database.read_bytes()
+        self.client.get("/api/experiments/seed-11/comparison")
+        self.assertEqual(self.database.read_bytes(), before)
+        self.assertEqual(len(self.client.get("/api/cases").json()["cases"]), 1)
 
 
 class OperationTests(ApiCase):

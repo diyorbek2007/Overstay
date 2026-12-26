@@ -68,6 +68,10 @@ keeps its type across versions.
 | `POST /api/cases/{id}/reviews` | Append an analyst judgment (`after_reveal` marks one saved after an answer for that time or later) |
 | `GET /api/cases/{id}/reviews?as_of=` | Judgments recorded at or before the cutoff |
 | `GET /api/cases/{id}/relationships?as_of=&format=` | Nodes and links as JSON, or `format=markdown\|text\|json` as a download |
+| `GET /api/experiments` | Available datasets, approaches and assumptions |
+| `GET /api/experiments/{name}` | One dataset without its reference labels; `sample` or `seed-N` |
+| `GET /api/experiments/{name}/comparison?format=` | Results as JSON, or `format=markdown` as a download |
+| `GET /api/experiments/{name}/items/{case_id}` | Every step for one item, with what truly happened |
 | `GET /api/cases/{id}/report?format=&as_of=` | `markdown`, `html`, `json` or `text` |
 
 ## Walkthrough

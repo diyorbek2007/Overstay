@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
 import { CaseView } from "./components/CaseView";
 import { CompareView } from "./components/CompareView";
+import { ExperimentsView } from "./components/ExperimentsView";
 import { QueueView } from "./components/QueueView";
 import { RelationshipsView } from "./components/RelationshipsView";
-import { parseRoute, queueHref, useHash } from "./route";
+import { experimentsHref, parseRoute, queueHref, useHash } from "./route";
 
 export function App() {
   const hash = useHash();
@@ -12,11 +13,12 @@ export function App() {
   const queue = useRef(new URLSearchParams());
   const opened = useRef<string | null>(null);
   if (route.view === "queue") queue.current = route.search;
-  else if (route.view !== "compare") opened.current = route.caseId;
+  else if ("caseId" in route) opened.current = route.caseId;
 
   const title = {
     queue: () => "Queue",
     compare: () => "Compare",
+    experiments: () => "Policy experiments",
     case: () => opened.current,
     relationships: () => `${opened.current} relationships`,
   }[route.view]();
@@ -34,6 +36,14 @@ export function App() {
           Overstay
         </a>
         <span className="tag">Temporary access review · read-only · synthetic lab data</span>
+        <nav aria-label="Main">
+          <a href={queueHref(queue.current)} aria-current={route.view === "queue" ? "page" : undefined}>
+            Queue
+          </a>
+          <a href={experimentsHref()} aria-current={route.view === "experiments" ? "page" : undefined}>
+            Experiments
+          </a>
+        </nav>
       </header>
       <main id="main" tabIndex={-1}>
         {route.view === "case" ? (
@@ -54,6 +64,8 @@ export function App() {
           />
         ) : route.view === "compare" ? (
           <CompareView search={route.search} backHref={queueHref(queue.current)} />
+        ) : route.view === "experiments" ? (
+          <ExperimentsView search={route.search} />
         ) : (
           <QueueView search={route.search} returnTo={opened.current} />
         )}

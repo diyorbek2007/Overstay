@@ -6641,6 +6641,882 @@
    ]
   }
  },
+ "experiments": {
+  "comparison": {
+   "approaches": [
+    {
+     "assumption": true,
+     "can_use": "Approvals, exceptions, events and complete lists that arrived before 09:00.",
+     "description": "Every working day at 09:00 one careful person opens each unfinished item that is due, reads the newest complete record and decides. A closed item is never opened again.",
+     "id": "scheduled-review",
+     "name": "Scheduled manual review",
+     "version": "scheduled-review-1.0"
+    },
+    {
+     "assumption": false,
+     "can_use": "Approvals and removal events; for employee changes, status and access lists. It never reads group membership lists and never alerts without an approved end.",
+     "description": "A timer alerts in the first hour after the approved end unless an end is on record, and repeats every 24 hours until one is.",
+     "id": "expiry-alert",
+     "name": "Expiry alert",
+     "version": "expiry-alert-1.0"
+    },
+    {
+     "assumption": false,
+     "can_use": "Every record in the case that has arrived.",
+     "description": "The policies used in this product, asked again whenever a record arrives or a visible deadline passes. It reports only when its answer changes.",
+     "id": "evidence-aware",
+     "name": "Evidence-aware review",
+     "version": "lab-policy-1.1 + lifecycle-policy-1.0"
+    }
+   ],
+   "assumptions": [
+    "The organization, its rates and every record are invented. No rate was measured.",
+    "The manual reviewer is an uncalibrated model of one careful person, not an observation.",
+    "Minutes per step are the same for every approach and are assumptions: look 5, alert 10, verification 15, closure 2, repeat 3.",
+    "Nobody acts on an alert in this experiment: raising one does not end the access.",
+    "All approaches act on whole hours, start watching an item at the same moment and have unlimited staff."
+   ],
+   "dataset": {
+    "end": "2026-11-05T00:00:00+05:00",
+    "fingerprint": "dc807c95b153b6f3499b999fe55a950d9464bda56ba1769c75ef87ef397ec4a9",
+    "generator": "hand-written sample 1.0",
+    "items": 6,
+    "start": "2026-11-02T00:00:00+05:00"
+   },
+   "differences": [
+    {
+     "approaches": {
+      "evidence-aware": {
+       "alerts": 0,
+       "closure_corrected": false,
+       "delay_hours": null,
+       "extra_alert": false,
+       "first_alert_at": null,
+       "incorrect_closure": false,
+       "last_answer": "VERIFY",
+       "minutes": 18,
+       "outcome": "asked",
+       "verifications": 2
+      },
+      "expiry-alert": {
+       "alerts": 3,
+       "closure_corrected": false,
+       "delay_hours": 0.0,
+       "extra_alert": false,
+       "first_alert_at": "2026-11-02T12:00:00+05:00",
+       "incorrect_closure": false,
+       "last_answer": "ESCALATE",
+       "minutes": 16,
+       "outcome": "found",
+       "verifications": 0
+      },
+      "scheduled-review": {
+       "alerts": 0,
+       "closure_corrected": false,
+       "delay_hours": null,
+       "extra_alert": false,
+       "first_alert_at": null,
+       "incorrect_closure": false,
+       "last_answer": "CLOSE",
+       "minutes": 7,
+       "outcome": "missed",
+       "verifications": 0
+      }
+     },
+     "case_id": "ITEM-5",
+     "truth": {
+      "eligible_at": "2026-11-02T12:00:00+05:00",
+      "ended_at": "2026-11-02T15:30:00+05:00",
+      "provable_at": null,
+      "started_at": "2026-11-02T12:00:00+05:00",
+      "violation": "ended_late"
+     },
+     "type": "grant"
+    },
+    {
+     "approaches": {
+      "evidence-aware": {
+       "alerts": 1,
+       "closure_corrected": false,
+       "delay_hours": 6.0,
+       "extra_alert": false,
+       "first_alert_at": "2026-11-03T20:00:00+05:00",
+       "incorrect_closure": false,
+       "last_answer": "ESCALATE",
+       "minutes": 12,
+       "outcome": "found",
+       "verifications": 0
+      },
+      "expiry-alert": {
+       "alerts": 0,
+       "closure_corrected": false,
+       "delay_hours": null,
+       "extra_alert": false,
+       "first_alert_at": null,
+       "incorrect_closure": true,
+       "last_answer": "CLOSE",
+       "minutes": 0,
+       "outcome": "missed",
+       "verifications": 0
+      },
+      "scheduled-review": {
+       "alerts": 0,
+       "closure_corrected": false,
+       "delay_hours": null,
+       "extra_alert": false,
+       "first_alert_at": null,
+       "incorrect_closure": true,
+       "last_answer": "CLOSE",
+       "minutes": 7,
+       "outcome": "missed",
+       "verifications": 0
+      }
+     },
+     "case_id": "ITEM-6",
+     "truth": {
+      "eligible_at": "2026-11-02T12:00:00+05:00",
+      "ended_at": null,
+      "provable_at": "2026-11-03T19:00:30+05:00",
+      "started_at": "2026-11-03T14:00:00+05:00",
+      "violation": "remains"
+     },
+     "type": "grant"
+    },
+    {
+     "approaches": {
+      "evidence-aware": {
+       "alerts": 0,
+       "closure_corrected": false,
+       "delay_hours": null,
+       "extra_alert": false,
+       "first_alert_at": null,
+       "incorrect_closure": false,
+       "last_answer": "VERIFY",
+       "minutes": 18,
+       "outcome": "asked",
+       "verifications": 2
+      },
+      "expiry-alert": {
+       "alerts": 3,
+       "closure_corrected": false,
+       "delay_hours": null,
+       "extra_alert": true,
+       "first_alert_at": null,
+       "incorrect_closure": false,
+       "last_answer": "ESCALATE",
+       "minutes": 16,
+       "outcome": "extra",
+       "verifications": 0
+      },
+      "scheduled-review": {
+       "alerts": 0,
+       "closure_corrected": false,
+       "delay_hours": null,
+       "extra_alert": false,
+       "first_alert_at": null,
+       "incorrect_closure": false,
+       "last_answer": "CLOSE",
+       "minutes": 7,
+       "outcome": "quiet",
+       "verifications": 0
+      }
+     },
+     "case_id": "ITEM-3",
+     "truth": {
+      "eligible_at": "2026-11-02T12:00:00+05:00",
+      "ended_at": null,
+      "provable_at": null,
+      "started_at": null,
+      "violation": "none"
+     },
+     "type": "grant"
+    },
+    {
+     "approaches": {
+      "evidence-aware": {
+       "alerts": 0,
+       "closure_corrected": false,
+       "delay_hours": null,
+       "extra_alert": false,
+       "first_alert_at": null,
+       "incorrect_closure": false,
+       "last_answer": "CLOSE",
+       "minutes": 20,
+       "outcome": "asked",
+       "verifications": 2
+      },
+      "expiry-alert": {
+       "alerts": 1,
+       "closure_corrected": false,
+       "delay_hours": null,
+       "extra_alert": true,
+       "first_alert_at": null,
+       "incorrect_closure": false,
+       "last_answer": "CLOSE",
+       "minutes": 10,
+       "outcome": "extra",
+       "verifications": 0
+      },
+      "scheduled-review": {
+       "alerts": 0,
+       "closure_corrected": false,
+       "delay_hours": null,
+       "extra_alert": false,
+       "first_alert_at": null,
+       "incorrect_closure": false,
+       "last_answer": "CLOSE",
+       "minutes": 7,
+       "outcome": "quiet",
+       "verifications": 0
+      }
+     },
+     "case_id": "ITEM-4",
+     "truth": {
+      "eligible_at": "2026-11-02T12:00:00+05:00",
+      "ended_at": null,
+      "provable_at": null,
+      "started_at": null,
+      "violation": "none"
+     },
+     "type": "grant"
+    }
+   ],
+   "experiment_version": "policy-experiment-1.0",
+   "found_by": [
+    {
+     "a": "scheduled-review",
+     "b": "expiry-alert",
+     "both": 1,
+     "neither": 1,
+     "only_a": [],
+     "only_b": [
+      "ITEM-5"
+     ]
+    },
+    {
+     "a": "scheduled-review",
+     "b": "evidence-aware",
+     "both": 1,
+     "neither": 1,
+     "only_a": [],
+     "only_b": [
+      "ITEM-6"
+     ]
+    },
+    {
+     "a": "expiry-alert",
+     "b": "evidence-aware",
+     "both": 1,
+     "neither": 0,
+     "only_a": [
+      "ITEM-5"
+     ],
+     "only_b": [
+      "ITEM-6"
+     ]
+    }
+   ],
+   "labels_fingerprint": "f75ac5b8f7c4ba14034a033c8ee8c5d78b9fd51089f13142c9d6307d058a6f12",
+   "limitations": [
+    "These numbers describe this invented organization. They are not an estimate of real accuracy.",
+    "The evidence-aware policies and the organization were written by the same project, which favours them. Read the rows where they do worse.",
+    "Violations near the end of the period have less time to be found."
+   ],
+   "metrics": [
+    {
+     "best": [
+      "expiry-alert",
+      "evidence-aware"
+     ],
+     "better": "higher",
+     "definition": "Unique violating items with at least one alert at or after the violation began.",
+     "id": "found",
+     "label": "Violations with an alert",
+     "tie": false,
+     "unit": "items",
+     "values": {
+      "evidence-aware": 2,
+      "expiry-alert": 2,
+      "scheduled-review": 1
+     },
+     "worst": [
+      "scheduled-review"
+     ]
+    },
+    {
+     "best": [
+      "expiry-alert",
+      "evidence-aware"
+     ],
+     "better": "higher",
+     "definition": "The row above divided by all violations. Empty when there are none.",
+     "id": "found_share",
+     "label": "Share of violations with an alert",
+     "tie": false,
+     "unit": "%",
+     "values": {
+      "evidence-aware": 66.7,
+      "expiry-alert": 66.7,
+      "scheduled-review": 33.3
+     },
+     "worst": [
+      "scheduled-review"
+     ]
+    },
+    {
+     "best": [],
+     "better": null,
+     "definition": "No alert after the violation began, but a verification request. Not counted as found.",
+     "id": "asked_only",
+     "label": "Violations with only a check requested",
+     "tie": false,
+     "unit": "items",
+     "values": {
+      "evidence-aware": 1,
+      "expiry-alert": 0,
+      "scheduled-review": 0
+     },
+     "worst": []
+    },
+    {
+     "best": [
+      "evidence-aware"
+     ],
+     "better": "lower",
+     "definition": "Neither an alert nor a verification request after the violation began.",
+     "id": "missed",
+     "label": "Violations with nothing raised",
+     "tie": false,
+     "unit": "items",
+     "values": {
+      "evidence-aware": 0,
+      "expiry-alert": 1,
+      "scheduled-review": 2
+     },
+     "worst": [
+      "scheduled-review"
+     ]
+    },
+    {
+     "best": [
+      "scheduled-review",
+      "evidence-aware"
+     ],
+     "better": "lower",
+     "definition": "Unique items with an alert although no violation had begun by then.",
+     "id": "extra_items",
+     "label": "Items with an extra alert",
+     "tie": false,
+     "unit": "items",
+     "values": {
+      "evidence-aware": 0,
+      "expiry-alert": 2,
+      "scheduled-review": 0
+     },
+     "worst": [
+      "expiry-alert"
+     ]
+    },
+    {
+     "best": [
+      "scheduled-review",
+      "evidence-aware"
+     ],
+     "better": "higher",
+     "definition": "Found items divided by all items with any alert. Empty when nothing was alerted.",
+     "id": "alert_precision",
+     "label": "Alerted items that were violations",
+     "tie": false,
+     "unit": "%",
+     "values": {
+      "evidence-aware": 100.0,
+      "expiry-alert": 50.0,
+      "scheduled-review": 100.0
+     },
+     "worst": [
+      "expiry-alert"
+     ]
+    },
+    {
+     "best": [
+      "evidence-aware"
+     ],
+     "better": "lower",
+     "definition": "Unique items closed while unapproved access was there, or left closed at the end of the period although it was there.",
+     "id": "incorrect_closures",
+     "label": "Incorrect closures",
+     "tie": false,
+     "unit": "items",
+     "values": {
+      "evidence-aware": 0,
+      "expiry-alert": 1,
+      "scheduled-review": 1
+     },
+     "worst": [
+      "scheduled-review",
+      "expiry-alert"
+     ]
+    },
+    {
+     "best": [
+      "evidence-aware"
+     ],
+     "better": "lower",
+     "definition": "The part of the row above with no later alert or verification request.",
+     "id": "uncorrected_closures",
+     "label": "Incorrect closures never corrected",
+     "tie": false,
+     "unit": "items",
+     "values": {
+      "evidence-aware": 0,
+      "expiry-alert": 1,
+      "scheduled-review": 1
+     },
+     "worst": [
+      "scheduled-review",
+      "expiry-alert"
+     ]
+    },
+    {
+     "best": [],
+     "better": null,
+     "definition": "Every alert, repeats included.",
+     "id": "alerts",
+     "label": "Alerts",
+     "tie": false,
+     "unit": "alerts",
+     "values": {
+      "evidence-aware": 2,
+      "expiry-alert": 10,
+      "scheduled-review": 1
+     },
+     "worst": []
+    },
+    {
+     "best": [
+      "scheduled-review",
+      "evidence-aware"
+     ],
+     "better": "lower",
+     "definition": "Alerts minus items with any alert.",
+     "id": "repeated_alerts",
+     "label": "Repeated alerts",
+     "tie": false,
+     "unit": "alerts",
+     "values": {
+      "evidence-aware": 0,
+      "expiry-alert": 6,
+      "scheduled-review": 0
+     },
+     "worst": [
+      "expiry-alert"
+     ]
+    },
+    {
+     "best": [
+      "scheduled-review",
+      "expiry-alert"
+     ],
+     "better": "lower",
+     "definition": "Every request to collect or confirm evidence, repeats included.",
+     "id": "verifications",
+     "label": "Verification requests",
+     "tie": false,
+     "unit": "requests",
+     "values": {
+      "evidence-aware": 7,
+      "expiry-alert": 0,
+      "scheduled-review": 0
+     },
+     "worst": [
+      "evidence-aware"
+     ]
+    },
+    {
+     "best": [
+      "expiry-alert"
+     ],
+     "better": "lower",
+     "definition": "From the true start of the violation to the first alert after it, found items only. The other violations are not averaged in. Empty when nothing was found.",
+     "id": "median_delay_hours",
+     "label": "Middle detection delay",
+     "tie": false,
+     "unit": "hours",
+     "values": {
+      "evidence-aware": 7.0,
+      "expiry-alert": 0.0,
+      "scheduled-review": 21.0
+     },
+     "worst": [
+      "scheduled-review"
+     ]
+    },
+    {
+     "best": [
+      "expiry-alert"
+     ],
+     "better": "lower",
+     "definition": "The largest of the same delays.",
+     "id": "longest_delay_hours",
+     "label": "Longest detection delay",
+     "tie": false,
+     "unit": "hours",
+     "values": {
+      "evidence-aware": 8.0,
+      "expiry-alert": 0.0,
+      "scheduled-review": 21.0
+     },
+     "worst": [
+      "scheduled-review"
+     ]
+    },
+    {
+     "best": [
+      "scheduled-review"
+     ],
+     "better": "lower",
+     "definition": "Sum of the assumed minutes for every step on every counted item.",
+     "id": "minutes",
+     "label": "Estimated review time",
+     "tie": false,
+     "unit": "minutes",
+     "values": {
+      "evidence-aware": 95,
+      "expiry-alert": 58,
+      "scheduled-review": 53
+     },
+     "worst": [
+      "evidence-aware"
+     ]
+    },
+    {
+     "best": [
+      "expiry-alert"
+     ],
+     "better": "lower",
+     "definition": "All review time divided by found items. Empty when nothing was found.",
+     "id": "minutes_per_found",
+     "label": "Review time per violation found",
+     "tie": false,
+     "unit": "minutes",
+     "values": {
+      "evidence-aware": 47.5,
+      "expiry-alert": 29.0,
+      "scheduled-review": 53.0
+     },
+     "worst": [
+      "scheduled-review"
+     ]
+    }
+   ],
+   "outcomes": {
+    "asked": "no alert, but a check was requested",
+    "extra": "no violation, alert raised",
+    "found": "violation, alert raised",
+    "missed": "violation, nothing raised",
+    "quiet": "no violation, nothing raised"
+   },
+   "population": {
+    "by_type": [
+     {
+      "counted": 6,
+      "type": "grant",
+      "violations": 3
+     }
+    ],
+    "counted": 6,
+    "never_provable": [
+     "ITEM-5"
+    ],
+    "not_eligible": [],
+    "violations": 3
+   }
+  },
+  "data": {
+   "by_type": [
+    {
+     "items": 6,
+     "type": "grant"
+    }
+   ],
+   "end": "2026-11-05T00:00:00+05:00",
+   "fingerprint": "dc807c95b153b6f3499b999fe55a950d9464bda56ba1769c75ef87ef397ec4a9",
+   "generator": "hand-written sample 1.0",
+   "id": "sample",
+   "items": 6,
+   "start": "2026-11-02T00:00:00+05:00"
+  },
+  "items": {
+   "ITEM-5": {
+    "approaches": [
+     {
+      "alerts": 0,
+      "approach": "scheduled-review",
+      "closure_corrected": false,
+      "delay_hours": null,
+      "extra_alert": false,
+      "first_alert_at": null,
+      "incorrect_closure": false,
+      "last_answer": "CLOSE",
+      "minutes": 7,
+      "name": "Scheduled manual review",
+      "outcome": "missed",
+      "steps": [
+       {
+        "action": "CLOSE",
+        "at": "2026-11-03T09:00:00+05:00",
+        "minutes": 7,
+        "reason": "Newest record shows that access is gone"
+       }
+      ],
+      "verifications": 0
+     },
+     {
+      "alerts": 3,
+      "approach": "expiry-alert",
+      "closure_corrected": false,
+      "delay_hours": 0.0,
+      "extra_alert": false,
+      "first_alert_at": "2026-11-02T12:00:00+05:00",
+      "incorrect_closure": false,
+      "last_answer": "ESCALATE",
+      "minutes": 16,
+      "name": "Expiry alert",
+      "outcome": "found",
+      "steps": [
+       {
+        "action": "ESCALATE",
+        "at": "2026-11-02T12:00:00+05:00",
+        "minutes": 10,
+        "reason": "Approved end passed without a recorded end"
+       },
+       {
+        "action": "ESCALATE",
+        "at": "2026-11-03T12:00:00+05:00",
+        "minutes": 3,
+        "reason": "Approved end passed without a recorded end"
+       },
+       {
+        "action": "ESCALATE",
+        "at": "2026-11-04T12:00:00+05:00",
+        "minutes": 3,
+        "reason": "Approved end passed without a recorded end"
+       }
+      ],
+      "verifications": 0
+     },
+     {
+      "alerts": 0,
+      "approach": "evidence-aware",
+      "closure_corrected": false,
+      "delay_hours": null,
+      "extra_alert": false,
+      "first_alert_at": null,
+      "incorrect_closure": false,
+      "last_answer": "VERIFY",
+      "minutes": 18,
+      "name": "Evidence-aware review",
+      "outcome": "asked",
+      "steps": [
+       {
+        "action": "WATCH",
+        "at": "2026-11-02T11:00:00+05:00",
+        "minutes": 0,
+        "reason": "GRANT_ACTIVE_WITHIN_WINDOW"
+       },
+       {
+        "action": "VERIFY",
+        "at": "2026-11-02T12:00:00+05:00",
+        "minutes": 15,
+        "reason": "OUTCOME_UNKNOWN_NO_REMOVAL_OR_SNAPSHOT"
+       },
+       {
+        "action": "VERIFY",
+        "at": "2026-11-02T20:00:00+05:00",
+        "minutes": 3,
+        "reason": "MEMBER_ABSENT_REMOVAL_TIME_UNKNOWN"
+       }
+      ],
+      "verifications": 2
+     }
+    ],
+    "case_id": "ITEM-5",
+    "counted": true,
+    "dataset_fingerprint": "dc807c95b153b6f3499b999fe55a950d9464bda56ba1769c75ef87ef397ec4a9",
+    "title": "LAB-PC005 temporary administrator grant",
+    "truth": {
+     "eligible_at": "2026-11-02T12:00:00+05:00",
+     "ended_at": "2026-11-02T15:30:00+05:00",
+     "provable_at": null,
+     "started_at": "2026-11-02T12:00:00+05:00",
+     "violation": "ended_late"
+    },
+    "type": "grant"
+   },
+   "ITEM-6": {
+    "approaches": [
+     {
+      "alerts": 0,
+      "approach": "scheduled-review",
+      "closure_corrected": false,
+      "delay_hours": null,
+      "extra_alert": false,
+      "first_alert_at": null,
+      "incorrect_closure": true,
+      "last_answer": "CLOSE",
+      "minutes": 7,
+      "name": "Scheduled manual review",
+      "outcome": "missed",
+      "steps": [
+       {
+        "action": "CLOSE",
+        "at": "2026-11-03T09:00:00+05:00",
+        "minutes": 7,
+        "reason": "Newest record shows that access is gone"
+       }
+      ],
+      "verifications": 0
+     },
+     {
+      "alerts": 0,
+      "approach": "expiry-alert",
+      "closure_corrected": false,
+      "delay_hours": null,
+      "extra_alert": false,
+      "first_alert_at": null,
+      "incorrect_closure": true,
+      "last_answer": "CLOSE",
+      "minutes": 0,
+      "name": "Expiry alert",
+      "outcome": "missed",
+      "steps": [
+       {
+        "action": "CLOSE",
+        "at": "2026-11-02T12:00:00+05:00",
+        "minutes": 0,
+        "reason": "The timer was cleared by a recorded end"
+       }
+      ],
+      "verifications": 0
+     },
+     {
+      "alerts": 1,
+      "approach": "evidence-aware",
+      "closure_corrected": false,
+      "delay_hours": 6.0,
+      "extra_alert": false,
+      "first_alert_at": "2026-11-03T20:00:00+05:00",
+      "incorrect_closure": false,
+      "last_answer": "ESCALATE",
+      "minutes": 12,
+      "name": "Evidence-aware review",
+      "outcome": "found",
+      "steps": [
+       {
+        "action": "WATCH",
+        "at": "2026-11-02T11:00:00+05:00",
+        "minutes": 0,
+        "reason": "GRANT_ACTIVE_WITHIN_WINDOW"
+       },
+       {
+        "action": "CLOSE",
+        "at": "2026-11-02T12:00:00+05:00",
+        "minutes": 2,
+        "reason": "TIMELY_REMOVAL_RECORDED"
+       },
+       {
+        "action": "ESCALATE",
+        "at": "2026-11-03T20:00:00+05:00",
+        "minutes": 10,
+        "reason": "CONFLICTING_POST_EXPIRY_MEMBERSHIP"
+       }
+      ],
+      "verifications": 0
+     }
+    ],
+    "case_id": "ITEM-6",
+    "counted": true,
+    "dataset_fingerprint": "dc807c95b153b6f3499b999fe55a950d9464bda56ba1769c75ef87ef397ec4a9",
+    "title": "LAB-PC006 temporary administrator grant",
+    "truth": {
+     "eligible_at": "2026-11-02T12:00:00+05:00",
+     "ended_at": null,
+     "provable_at": "2026-11-03T19:00:30+05:00",
+     "started_at": "2026-11-03T14:00:00+05:00",
+     "violation": "remains"
+    },
+    "type": "grant"
+   }
+  },
+  "options": {
+   "approaches": [
+    {
+     "assumption": true,
+     "can_use": "Approvals, exceptions, events and complete lists that arrived before 09:00.",
+     "description": "Every working day at 09:00 one careful person opens each unfinished item that is due, reads the newest complete record and decides. A closed item is never opened again.",
+     "id": "scheduled-review",
+     "name": "Scheduled manual review",
+     "version": "scheduled-review-1.0"
+    },
+    {
+     "assumption": false,
+     "can_use": "Approvals and removal events; for employee changes, status and access lists. It never reads group membership lists and never alerts without an approved end.",
+     "description": "A timer alerts in the first hour after the approved end unless an end is on record, and repeats every 24 hours until one is.",
+     "id": "expiry-alert",
+     "name": "Expiry alert",
+     "version": "expiry-alert-1.0"
+    },
+    {
+     "assumption": false,
+     "can_use": "Every record in the case that has arrived.",
+     "description": "The policies used in this product, asked again whenever a record arrives or a visible deadline passes. It reports only when its answer changes.",
+     "id": "evidence-aware",
+     "name": "Evidence-aware review",
+     "version": "lab-policy-1.1 + lifecycle-policy-1.0"
+    }
+   ],
+   "assumptions": [
+    "The organization, its rates and every record are invented. No rate was measured.",
+    "The manual reviewer is an uncalibrated model of one careful person, not an observation.",
+    "Minutes per step are the same for every approach and are assumptions: look 5, alert 10, verification 15, closure 2, repeat 3.",
+    "Nobody acts on an alert in this experiment: raising one does not end the access.",
+    "All approaches act on whole hours, start watching an item at the same moment and have unlimited staff."
+   ],
+   "minutes": {
+    "alert": 10,
+    "closure": 2,
+    "look": 5,
+    "repeat": 3,
+    "verification": 15
+   },
+   "options": [
+    {
+     "id": "sample",
+     "name": "Six items to check by hand"
+    },
+    {
+     "id": "seed-11",
+     "name": "Organization, seed 11"
+    },
+    {
+     "id": "seed-22",
+     "name": "Organization, seed 22"
+    },
+    {
+     "id": "seed-33",
+     "name": "Organization, seed 33"
+    },
+    {
+     "id": "seed-44",
+     "name": "Organization, seed 44"
+    },
+    {
+     "id": "seed-55",
+     "name": "Organization, seed 55"
+    }
+   ]
+  }
+ },
  "queue": [
   {
    "as_of": "2026-12-10T09:45:00+05:00",
