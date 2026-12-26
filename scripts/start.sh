@@ -8,7 +8,8 @@ DB="${OVERSTAY_DB:-var/overstay.db}"
 
 [ -x .venv/bin/python ] || python3 -m venv .venv
 .venv/bin/pip install -q -r requirements-lock.txt
-[ -d frontend/node_modules ] || (cd frontend && npm ci --no-audit --no-fund)
+# No package may run a script of its own during installation.
+[ -d frontend/node_modules ] || (cd frontend && npm ci --ignore-scripts --no-audit --no-fund)
 (cd frontend && npm run build)
 .venv/bin/python -m overstay db load-samples --db "$DB"
 
