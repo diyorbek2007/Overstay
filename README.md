@@ -1,7 +1,7 @@
 # Overstay — Temporary Windows Admin Access Review
 
-> **Project status: Phase 01 candidate.** The evidence loader and `validate` command work.
-> Correlation, decisions and reports are not built yet.
+> **Project status: Phase 02 candidate.** `validate` and `inspect` work.
+> Decisions and reports are not built yet.
 
 ```bash
 python3 -m overstay validate cases/catalog/CASE-01.json

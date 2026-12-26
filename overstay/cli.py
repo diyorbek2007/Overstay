@@ -4,6 +4,7 @@ import argparse
 import sys
 
 from . import __version__
+from .correlate import Evidence, correlate
 from .errors import InputError
 from .loader import load_case_file
 from .model import ADDED, REMOVED
@@ -61,6 +62,35 @@ def describe_view(view: View) -> str:
     return "\n".join(lines) + "\n"
 
 
+def describe_evidence(evidence: Evidence) -> str:
+    view = evidence.view
+    approval = evidence.approval
+
+    def listed(records):
+        return ", ".join(r.ref for r in records) or "none"
+
+    lines = [
+        f"Case {view.case.case_id} as of {format_time(view.as_of, view.case.zone)}",
+        f"Grant under review:   {evidence.grant.ref if evidence.grant else 'none visible'}",
+        f"Approval:             {approval.state} ({listed(approval.tickets)})",
+        f"Matched removals:     {listed(evidence.removals)}",
+        f"Scoped snapshots:     {listed(evidence.snapshots)}",
+    ]
+    gaps = (*evidence.identity_gaps, *evidence.unidentified_removals,
+            *evidence.unordered_removals, *evidence.unscoped_snapshots)
+    lines.append(f"Records with gaps:    {listed(gaps)}")
+    lines.append("Conflicts:            " + (
+        "; ".join(" / ".join(group) for group in evidence.relevant_contradictions()) or "none"))
+    lines.append("Excluded:")
+    lines += [f"  {x.ref:<14} {x.reason}" for x in evidence.exclusions] or ["  none"]
+    return "\n".join(lines) + "\n"
+
+
+def cmd_inspect(args: argparse.Namespace) -> int:
+    sys.stdout.write(describe_evidence(correlate(_load_view(args))))
+    return EXIT_OK
+
+
 def cmd_validate(args: argparse.Namespace) -> int:
     sys.stdout.write(describe_view(_load_view(args)))
     return EXIT_OK
@@ -83,6 +113,10 @@ def build_parser() -> argparse.ArgumentParser:
     validate = commands.add_parser("validate", help="check one case and list visible records")
     _add_case_arguments(validate)
     validate.set_defaults(handler=cmd_validate)
+
+    inspect = commands.add_parser("inspect", help="show matched records, exclusions and gaps")
+    _add_case_arguments(inspect)
+    inspect.set_defaults(handler=cmd_inspect)
     return parser
 
 
