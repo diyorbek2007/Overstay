@@ -41,6 +41,7 @@ These fictional lab operating rules implement the five rules from the project sp
      4. Complete scoped pre-expiry positive snapshot at `earliest_removal.occurred_at <= collected_at < approved_end` -> **`VERIFY`** (`SIMULTANEOUS_REMOVAL_AND_SNAPSHOT_CONFLICT` if equal-time, else `CONFLICTING_POST_REMOVAL_OBSERVATION`).
      5. Two or more distinct matched timely removals (`<= approved_end`) without an intervening `4732` -> **`VERIFY`** (`MULTIPLE_DISTINCT_TIMELY_REMOVALS`; `controlling_evidence_ref` = canonically latest removal; never silently `CLOSE`).
      6. Single distinct matched timely removal (`<= approved_end`, no conflicts) -> **`CLOSE`** (`TIMELY_REMOVAL_RECORDED`; `controlling_evidence_ref` = `removal.ref`; `delay_seconds: 0`; `expiry_coincided: true` if `removed_at == approved_end`, `CASE-01`, `CASE-05`, `CASE-06`).
+   - Before any `CLOSE`, apply the incomplete-observation and unknown-scope rules in [evidence-schema.md](evidence-schema.md) Section 2.8.
 5. **Evaluate open window vs post-expiry snapshots (when no matched removal exists):**
    - If `as_of < approved_end`: `WATCH` (`GRANT_ACTIVE_WITHIN_WINDOW`, `CASE-04`).
    - If `as_of >= approved_end`, inspect visible scoped snapshots (`host == focal_host`, `group_sid == focal_group_sid`), sorted canonically:

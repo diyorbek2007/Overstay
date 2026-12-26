@@ -153,6 +153,19 @@ Verified against Microsoft `[MS-DTYP]` sections `2.4.2.1` (*SID String Format Sy
 - **Fractional / sub-minute delay precision (`CR-07`):**
   - Canonical delay is stored as **`delay_seconds`** (exact non-negative seconds past `approved_end`, or `null` when not applicable) plus **`delay_display`** (`"0m 01s"`, `"8m 00s"`, `"12m 00s"`). Any `delay_seconds > 0` is strictly late and must never truncate to `0` minutes.
 
+### 2.8 Boundary Corrections from Pre-Implementation Verification
+
+These rules close gaps found while checking the design before implementation. They do not change any of the 20 catalog outcomes.
+
+1. **Positive presence in an incomplete snapshot blocks closure.** A `partial` or `failed` snapshot can never prove *absence*. If it nevertheless lists the focal member at or after the earliest matched removal, it is a conflicting observation: a result that would otherwise be `CLOSE` becomes `VERIFY` (`CONFLICTING_POST_REMOVAL_OBSERVATION`). Late-cleanup and complete-snapshot violations still `ESCALATE`.
+2. **Snapshot with unknown group scope.** A focal-host snapshot whose `group_sid` is missing, lists the focal member, and was collected at or after the earliest matched removal turns `CLOSE` into `VERIFY` (`ESSENTIAL_IDENTITY_MISSING`).
+3. **Post-expiry presence outranks an unorderable or incomplete removal record.** When a `4733` has a missing member or group identity, or shares a timestamp with the grant without shared capture provenance, a complete scoped post-expiry snapshot that lists the member still produces `ESCALATE`. Otherwise the result is `VERIFY`.
+4. **Alias visibility (`BR-06`).** `aliases` is case metadata, so it could name an operator who appears only in a record that has not arrived. Outputs include aliases only for SIDs referenced by the focal case fields or by records visible at `as_of`.
+5. **Sub-second delays.** `delay_seconds` is a whole number rounded **up**, so a removal `0.4` seconds late reports `1`, never `0`. Timestamps are accepted with up to 9 fractional digits and compared at microsecond precision (extra digits are truncated).
+6. **Earlier focal additions.** The policy anchors the latest visible `4732`. When earlier focal additions are visible, the decision lists an open question saying they were not assessed.
+7. **Revision arrival inside one export.** A case file holds one approval export. A later revision inside it is modelled with its own `available_at` and `effective_at`, standing for a later delivery from the same source.
+8. **Host names** are compared case-insensitively as whole strings. Short names and fully qualified names are different hosts.
+
 ---
 
 ## 3. Entity Schemas & Synthetic Examples
