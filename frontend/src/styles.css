@@ -781,7 +781,7 @@ pre {
 }
 
 .links .chips a {
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 button.chip[aria-pressed="true"] {
@@ -812,7 +812,7 @@ a.button {
 
 .panel dl.approaches {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem,100%), 1fr));
   gap: 1rem 1.5rem;
 }
 
@@ -838,15 +838,14 @@ a.button {
 
 .bar {
   display: flex;
-  gap: 2px;
   height: 1.6rem;
 }
 
 .bar > span {
   display: flex;
   align-items: center;
-  padding-left: 0.4rem;
-  min-width: 1.6rem;
+  justify-content: center;
+  min-width: 0;
   flex-basis: 0;
 }
 
@@ -906,7 +905,8 @@ ol.lane {
   position: absolute;
   top: 0;
   bottom: 0;
-  padding: 0.1rem 0.4rem;
+  padding: 2px 0;
+  text-align: center;
   overflow: hidden;
   font-size: 0.78rem;
   line-height: 1.15rem;
@@ -917,6 +917,8 @@ ol.lane {
 .lane-time {
   display: block;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .lane-name {
@@ -1014,7 +1016,7 @@ table.queue caption {
 
 .traces {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem,100%), 1fr));
   gap: 0.5rem 1.5rem;
 }
 
@@ -1473,4 +1475,88 @@ fieldset .outcome { min-width: 110px; }
   .crumbs { gap: 3px 12px; }
   .crumbs + h1 .title { display: block; margin: 0; }
   .ticket dl { grid-template-columns: minmax(0,1fr); gap: 2px; }
+}
+
+/* Relationships */
+.zoom { margin: 12px 0; font-size: 13px; }
+.zoom button { background: var(--raised); }
+.diagram {
+  max-height: 65vh;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--border) .8px, transparent 1px);
+  background-size: 18px 18px;
+}
+.diagram svg { display: block; }
+.diagram .node text { font: 12px var(--mono); }
+.diagram .node .kind { font-size: 10px; }
+.node-person rect, .node-account rect { stroke: var(--watch); }
+.node-approval rect { stroke: var(--verify); }
+.node-observation rect { stroke: var(--close); }
+.node.focal rect { stroke: var(--accent); }
+.node.lit rect { fill: var(--soft); stroke: var(--accent); }
+.edge.lit { stroke: var(--accent); }
+.selection, .chosen { border-left: 3px solid var(--accent); padding-left: 14px; }
+.links .chip { min-width: 34px; min-height: 34px; }
+.links td { font-size: 13px; }
+.links td:nth-child(3) { color: var(--accent); }
+.links tr[aria-current] { background: var(--soft); }
+
+/* Simulation plots, definitions and tables */
+.notice { border-left-color: var(--watch); color: var(--muted); }
+.approaches > div { padding-left: 12px; border-left: 2px solid var(--control-border); }
+.approaches dd { margin-top: 4px; }
+.approaches dt { color: var(--text); }
+.plots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(215px,100%),1fr));
+  gap: var(--gap);
+  padding: 14px 0;
+  margin: 14px 0;
+  border-block: 1px solid var(--border);
+}
+.plot { margin: 0; }
+.plot figcaption { font-size: 14px; font-weight: 600; min-height: 4.6em; }
+.series {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px;
+  margin-top: 9px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.series strong { color: var(--text); }
+.series div { grid-column: 1 / -1; height: 7px; background: var(--raised); }
+.series div span { background: var(--accent); display: block; height: 100%; }
+.series:nth-of-type(2) div span { background: var(--watch); }
+.series:nth-of-type(3) div span { background: var(--verify); }
+.fate { padding-block: 10px; }
+.fate-row { margin-top: 14px; }
+.fate-row > span:first-child { font-weight: 600; }
+.lane-text { font-size: 13px; }
+.lane-text + p { margin-top: 0; }
+.measures .value { font: 600 15px var(--mono); }
+.measures tr:hover { background: var(--raised); }
+.measures .sub, .steps .sub { margin-top: 3px; }
+.place { white-space: normal; }
+.capacity-inputs { align-items: start; }
+.capacity-inputs .actions { align-self: center; }
+.capacity-inputs label { flex-basis: 154px; }
+.capacity-inputs label:first-child { flex-basis: 225px; }
+.sweep td, .sweep th { overflow-wrap: anywhere; }
+@media (min-width: 901px) {
+  .capacity-inputs label { grid-template-rows: minmax(42px,auto) auto; align-items: end; }
+  .links { table-layout: fixed; }
+  .links th:first-child { width: 68px; }
+}
+@media (max-width: 640px) {
+  .plot figcaption { min-height: 0; }
+  .measures tr, .links tr { padding: 12px 0; }
+  .sweep, #differences-heading + table { display: block; overflow: auto; }
+  .sweep th, #differences-heading + table th { min-width: 104px; }
+  .links .chips { display: inline-flex; }
+  .panel dl.approaches { grid-template-columns: minmax(0,1fr); }
+  .panel .approaches dd { margin-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

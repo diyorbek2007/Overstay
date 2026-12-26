@@ -1,3 +1,4 @@
+import { MetricPlot } from "./MetricPlot";
 import { useEffect, useId, useRef, useState } from "react";
 import { api } from "../api";
 import { duration, INPUTS, promptness, STATE, SWEEP_NAMES, sweepValue } from "../capacity";
@@ -62,6 +63,7 @@ function Inputs({
   inputs: Record<string, string>;
 }) {
   const [data, setData] = useState(name);
+  const [edited, setEdited] = useState(false);
   const exercise = data === EXERCISE;
   const defaults = exercise ? options.exercise_defaults : options.defaults;
   const id = useId();
@@ -69,13 +71,15 @@ function Inputs({
     <section className="panel" aria-labelledby="inputs-heading">
       <h2 id="inputs-heading">Inputs</h2>
       <form
-        className="filters"
+        className="filters capacity-inputs"
+        onChange={() => setEdited(true)}
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
           const values: Record<string, string> = { data };
           if (!exercise) values.approach = String(form.get("approach"));
           for (const { key, unit } of INPUTS) values[key] = String(Number(form.get(key)) * unit);
+          setEdited(false);
           window.location.hash = capacityHref(values);
         }}
       >
@@ -106,7 +110,7 @@ function Inputs({
           const chosen = data === name && inputs[key] ? Number(inputs[key]) : defaults[key];
           return (
             // A changed dataset brings its own defaults.
-            <label key={`${key} ${exercise}`}>
+            <label key={`${key} ${data}`}>
               {label}
               <input
                 type="number"
@@ -131,6 +135,7 @@ function Inputs({
           </button>
         </div>
       </form>
+      {edited && <p className="notice" role="status">Inputs changed. Run the simulation to update the results below.</p>}
     </section>
   );
 }
@@ -146,12 +151,13 @@ function Results({
   inputs: Record<string, string>;
   item: string | null;
 }) {
-  const [saved, setSaved] = useState<{ done?: boolean; error?: Error }>({});
+  const [saved, setSaved] = useState<{ done?: boolean; error?: Error; busy?: boolean }>({});
   const { population: people, settings } = data;
   const itemHref = (id: string) => capacityHref({ data: name, ...inputs, item: id });
 
   async function save() {
-    setSaved({});
+    if (saved.busy) return;
+    setSaved({busy: true});
     try {
       download(`capacity-${name}.md`, await api.capacityReport(name, inputs));
       setSaved({ done: true });
@@ -171,6 +177,7 @@ function Results({
           {duration(settings.urgent_target)} for urgent cases, {duration(settings.routine_target)} for
           routine ones.
         </p>
+        <MetricPlot metrics={data.metrics} series={data.orders} selected={["urgent_share", "completed", "waiting", "used_share"]} />
         <dl className="approaches">
           {data.orders.map((o) => (
             <div key={o.id}>
@@ -217,7 +224,7 @@ function Results({
         </p>
       </section>
       <div className="actions">
-        <button type="button" onClick={save}>
+        <button type="button" disabled={saved.busy} onClick={save}>
           Download simulation (Markdown)
         </button>
         <span role="status">{saved.done && "Downloaded."}</span>
@@ -248,7 +255,7 @@ function Timeline({ data, timeline }: { data: Simulation; timeline: Record<Order
         const bars = timeline[order.id];
         const waiting = bars.filter((b) => b.segments.length === 0);
         return (
-          <div key={order.id} className="fate-row">
+          <div key={order.id} className="fate-row schedule">
             <span>{order.name}</span>
             <div>
               {lanes.map((analyst) => (
@@ -272,6 +279,12 @@ function Timeline({ data, timeline }: { data: Simulation; timeline: Record<Order
                     ))}
                 </ol>
               ))}
+              <details className="lane-text">
+                <summary>Shift intervals in minutes</summary>
+                {bars.map(b => b.segments.map(([person, start, end]) =>
+                  <p key={b.case_id + "-" + start}>Analyst {person} · {start}–{end} · {b.case_id} · {STATE[b.state]}</p>
+                ))}
+              </details>
               <p className="sub">
                 {waiting.length
                   ? `Still waiting: ${waiting.map((b) => `${b.case_id}${b.urgent ? " (urgent)" : ""}`).join(", ")}`

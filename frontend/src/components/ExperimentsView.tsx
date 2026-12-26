@@ -1,3 +1,4 @@
+import { MetricPlot } from "./MetricPlot";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { download } from "../download";
@@ -130,14 +131,15 @@ function Results({ name, item }: { name: string; item: string | null }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const ready = result.data !== undefined;
   const opened = useRef(item);
-  const [saved, setSaved] = useState<{ done?: boolean; error?: Error }>({});
+  const [saved, setSaved] = useState<{ done?: boolean; error?: Error; busy?: boolean }>({});
 
   useEffect(() => {
     if (ready && !opened.current) heading.current?.focus();
   }, [ready]);
 
   async function save() {
-    setSaved({});
+    if (saved.busy) return;
+    setSaved({busy: true});
     try {
       download(`experiment-${name}.md`, await api.comparisonReport(name));
       setSaved({ done: true });
@@ -166,6 +168,8 @@ function Results({ name, item }: { name: string; item: string | null }) {
             ` ${data.population.not_eligible.length} more items were not due before the end of the period and are not counted.`}
         </p>
         <Fate data={data} />
+        <MetricPlot metrics={data.metrics} series={data.approaches}
+          selected={["incorrect_closures", "verifications", "median_delay_hours", "minutes"]} />
         <Measures data={data} />
       </section>
       <Differences data={data} name={name} item={item} />
@@ -179,7 +183,7 @@ function Results({ name, item }: { name: string; item: string | null }) {
         </ul>
       </section>
       <div className="actions">
-        <button type="button" onClick={save}>
+        <button type="button" disabled={saved.busy} onClick={save}>
           Download comparison (Markdown)
         </button>
         <span role="status">{saved.done && "Downloaded."}</span>
@@ -214,7 +218,9 @@ function Fate({ data }: { data: Comparison }) {
       </ul>
       {data.approaches.map((a) => (
         <div key={a.id} className="fate-row">
-          <span>{a.name}</span>
+          <span>{a.name}<span className="sub">
+            {FATES.map(([id, label]) => `${count(id, a.id)} ${label}`).join(" · ")}
+          </span></span>
           <span
             className="bar"
             role="img"
@@ -227,7 +233,7 @@ function Fate({ data }: { data: Comparison }) {
                 style={{ flexGrow: count(id, a.id) }}
                 title={`${count(id, a.id)} of ${total}: ${label}`}
               >
-                <b>{count(id, a.id)}</b>
+                {count(id, a.id) / total >= 0.14 && <b>{count(id, a.id)}</b>}
               </span>
             ))}
           </span>

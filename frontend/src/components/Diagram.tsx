@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { printable } from "../format";
 import { BOX, layout } from "../layout";
 import { BASIS_HELP, doubtful, identifierOf, NODE_NAMES, number, sentence, STATE_NAMES } from "../relationship";
@@ -11,7 +12,7 @@ interface Props {
 }
 
 /** Split a label over two lines; the full text stays in the tooltip and the table. */
-function wrap(text: string, size = 27): string[] {
+function wrap(text: string, size = 21): string[] {
   if (text.length <= size) return [text];
   const cut = text.lastIndexOf(" ", size);
   const first = text.slice(0, cut > 8 ? cut : size);
@@ -43,8 +44,12 @@ function Box({ node, x, y, lit }: { node: GraphNode; x: number; y: number; lit: 
 
 export function Diagram({ data, inferred, selected, onSelect }: Props) {
   const plan = layout(data, inferred);
+  const viewport = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState<number | null>(null);
+  const scale = zoom ?? 1;
+  const fit = () => Math.min(1, (viewport.current?.clientWidth || plan.width) / plan.width);
   const nodes = new Map(data.nodes.map((n) => [n.id, n]));
-  const chosen = plan.links.find((item) => item.link.id === selected)?.link;
+  const chosen = data.links.find((item) => item.id === selected);
   // The selected link is drawn last so that nothing covers it.
   const ordered = [...plan.links].sort(
     (a, b) => Number(a.link.id === selected) - Number(b.link.id === selected),
@@ -65,10 +70,19 @@ export function Diagram({ data, inferred, selected, onSelect }: Props) {
             </li>
           ))}
       </ul>
-      <div className="diagram" tabIndex={0} role="group" aria-label="Diagram, scrollable">
+      <div className="actions zoom" role="group" aria-label="Diagram scale">
+        <button type="button" aria-label="Zoom out" disabled={scale <= .25}
+          onClick={() => setZoom(Math.max(.25, scale - .25))}>−</button>
+        <button type="button" aria-label="Actual size" onClick={() => setZoom(1)}>{Math.round(scale * 100)}%</button>
+        <button type="button" aria-label="Zoom in" disabled={scale >= 2}
+          onClick={() => setZoom(Math.min(2, scale + .25))}>+</button>
+        <button type="button" onClick={() => setZoom(fit())}>Fit width</button>
+        <span className="muted">Scroll to pan · {plan.nodes.length} items · {plan.links.length} links drawn</span>
+      </div>
+      <div ref={viewport} className="diagram" tabIndex={0} role="group" aria-label="Diagram, scrollable">
         <svg
-          width={plan.width}
-          height={plan.height}
+          width={plan.width * scale}
+          height={plan.height * scale}
           viewBox={`0 0 ${plan.width} ${plan.height}`}
           role="img"
           aria-label={`${plan.nodes.length} items joined by ${plan.links.length} numbered relationships. The table below lists the same relationships.`}
@@ -126,7 +140,7 @@ export function Diagram({ data, inferred, selected, onSelect }: Props) {
             >
               <title>{printable(`${number(link)}. ${sentence(link, nodes)} (${link.basis}, ${STATE_NAMES[link.state].toLowerCase()})`)}</title>
               <path d={path} className="hit" />
-              <rect x={x - 13} y={y - 10} width={doubtful(link) ? 32 : 26} height={20} rx={10} />
+              <rect x={x - 13} y={y - 12} width={doubtful(link) ? 32 : 26} height={24} rx={10} />
               <text x={doubtful(link) ? x + 3 : x} y={y + 4} textAnchor="middle">
                 {number(link)}
                 {doubtful(link) && (link.state === "conflicting" ? " !" : " ?")}
@@ -135,6 +149,9 @@ export function Diagram({ data, inferred, selected, onSelect }: Props) {
           ))}
         </svg>
       </div>
+      {chosen && <p className="selection" role="status">
+        <strong>Link {number(chosen)}</strong> · {printable(sentence(chosen, nodes))} · {STATE_NAMES[chosen.state]}
+      </p>}
       {(plan.left.nodes > 0 || plan.left.links > 0) && (
         <p>
           The diagram draws only the {plan.nodes.length} items nearest to the subject. {plan.left.nodes}{" "}

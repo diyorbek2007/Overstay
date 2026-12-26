@@ -51,7 +51,7 @@ export function RelationshipsView({ caseId, asOf, selected, backHref }: Props) {
         <a href={caseHref(caseId, cutoff)}>
           <span aria-hidden="true">← </span>Back to case {caseId}
         </a>
-        <a href={backHref}>Queue</a>
+        <a href={backHref}>Back to queue</a>
       </p>
       <h1 id="relationships-heading" ref={heading} tabIndex={-1}>
         {caseId}
@@ -130,7 +130,10 @@ function Explorer({
             <input
               type="checkbox"
               checked={inferred}
-              onChange={(event) => setInferred(event.target.checked)}
+              onChange={(event) => {
+                setInferred(event.target.checked);
+                if (!event.target.checked && chosen?.basis === "inferred") onSelect("");
+              }}
             />
             Show inferred paths
           </label>
@@ -147,7 +150,7 @@ function Explorer({
         )}
       </section>
 
-      <section className="panel" aria-labelledby="details-heading">
+      <section className={chosen ? "panel chosen" : "panel"} aria-labelledby="details-heading">
         <h2 id="details-heading" ref={details} tabIndex={-1}>
           {chosen ? `Relationship ${number(chosen)}` : "Chosen relationship"}
         </h2>
