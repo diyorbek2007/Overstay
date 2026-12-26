@@ -26,7 +26,11 @@ The built page is not part of the repository. Whoever distributes it must includ
 ## Development only
 
 TypeScript (Apache-2.0), Vite, Vitest, Testing Library, jsdom (MIT), axe-core and Lightning CSS
-(MPL-2.0) and their dependencies. Exact versions: `frontend/package-lock.json`.
+(MPL-2.0), ESLint, typescript-eslint and the React Hooks rules (MIT) and their dependencies. Exact
+versions: `frontend/package-lock.json`.
+
+Ruff (MIT) and ShellCheck (GPL-3.0, installed by shellcheck-py, MIT) only read the code. Exact
+versions: `requirements-lint.txt`.
 
 ## Sources of facts
 

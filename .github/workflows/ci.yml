@@ -8,6 +8,20 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    name: Linters for Python and shell code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install --only-binary=:all: -r requirements-lint.txt
+      - run: ruff check .
+      - run: shellcheck scripts/*.sh
+
   core:
     name: CLI on Python ${{ matrix.python }} (standard library only)
     runs-on: ubuntu-latest
@@ -56,5 +70,6 @@ jobs:
         with:
           node-version: "24"
       - run: npm ci --ignore-scripts
+      - run: npm run lint
       - run: npm test
       - run: npm run build
