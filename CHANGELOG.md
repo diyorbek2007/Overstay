@@ -2,6 +2,27 @@
 
 All versions are local, unpublished candidates.
 
+## Unreleased
+
+Corrections from a full quality pass. Every designed answer is unchanged.
+
+- Fixed: a leaver, transfer or contract-end case could be `CLOSE` although a second complete source
+  still showed the access at the same moment; the record names decided. The lifecycle policy is now
+  `lifecycle-policy-1.1`, so stored answers are worked out again. An unexplained permission is also
+  found whichever of two such lists names it.
+- Fixed: an event export with an arrival time before its collection time is refused. Its events
+  used to be visible before its gaps, which could give `CLOSE` too early.
+- Fixed: the workspace went blank for a ticket that names no host.
+- Fixed: replay hid fractions of a second, so two different cutoffs looked the same and **Go** could
+  drop a record that was just shown.
+- Fixed: one stored case that can no longer be read made the whole queue fail. It is now named.
+- Fixed: a sample that differs from stored evidence stopped `load-samples` and `scripts/start.sh`.
+- Fixed: the share of urgent cases reviewed in time left cases that were not due yet in the
+  divisor of one order only. Results with the default targets are unchanged (`analyst-queue-1.1`).
+- Fixed: an internal error for a version number too large to store, and tracebacks for an endless
+  event record number, for a database folder that cannot be created and for a closed pipe.
+- Fixed: the label "UTCZ", and repeated element names for records that share a reference.
+
 ## 0.5.0
 
 - Offline lab import: a folder with Security events as XML, member lists as CSV, approvals and a
