@@ -13,7 +13,7 @@ from ..timeutil import late_seconds
 from ..visibility import LifecycleView
 from . import model as m
 
-LIFECYCLE_POLICY_VERSION = "lifecycle-policy-1.0"
+LIFECYCLE_POLICY_VERSION = "lifecycle-policy-1.1"
 TRANSFER_OVERLAP = timedelta(days=7)
 LONGEST_EXCEPTION = {
     m.DEPARTURE: timedelta(days=14), m.TRANSFER: timedelta(days=30),
@@ -318,8 +318,9 @@ class _Accounts:
         complete = [s for s in since if s.complete]
         if complete and not complete[-1].holds:
             last = complete[-1]
-            # An incomplete list cannot prove absence, but it can still show presence.
-            if not any(s.holds and s.at >= last.at for s in since if not s.complete):
+            # An incomplete list cannot prove absence, but it can still show presence. So can
+            # another complete source at the same moment: its name must not decide.
+            if not any(s.holds and s.at >= last.at for s in since):
                 return check(CLOSE, "ACCESS_ENDED", last.ref, [last.ref])
         if view.as_of < limit:
             reason = ("EXCEPTION_ACTIVE" if view.as_of >= self.deadline
@@ -369,10 +370,11 @@ class _Accounts:
         current = [a for a in lists if a.collection_status == "complete"
                    and a.collected_at >= self.change.effective_at]
         if current:
-            latest = current[-1]
-            for permission in latest.permissions:
-                if permission not in old | new:
-                    checks.append(Check(
-                        "permission", account, permission, VERIFY, "PERMISSION_NOT_IN_EITHER_ROLE",
-                        latest.ref, _refs(base, [latest.ref])))
+            # Several sources can have listed the account at that same latest moment.
+            listed = {permission: a.ref for a in current if a.collected_at == current[-1].collected_at
+                      for permission in a.permissions if permission not in old | new}
+            for permission, ref in listed.items():
+                checks.append(Check(
+                    "permission", account, permission, VERIFY, "PERMISSION_NOT_IN_EITHER_ROLE",
+                    ref, _refs(base, [ref])))
         return checks

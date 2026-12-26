@@ -200,6 +200,29 @@ class DepartureTests(unittest.TestCase):
         self.assertEqual(answer(data, at(12, "11:59:59"))[1], "EXCEPTION_ACTIVE")
         self.assertEqual(answer(data, at(12, "12:00:00"))[1], "ACCESS_REMAINS_AFTER_DEADLINE")
 
+    def test_a_source_name_never_decides_between_two_lists_of_the_same_moment(self):
+        """One complete source says disabled, another says enabled: access has not ended."""
+        noon = at(12, "10:00:00")
+        for present, absent in (("ST-8", "ST-9"), ("ST-9", "ST-8")):
+            data = document("DEP-03")
+            data["status_observations"] = [
+                status(present, 2103, "enabled", noon, source="directory_a"),
+                status(absent, 2103, "disabled", noon, source="directory_b")]
+            with self.subTest(present):
+                self.assertEqual(answer(data, at(12, "11:00:00")), ("WATCH", "EXCEPTION_ACTIVE"))
+
+    def test_an_unexplained_permission_is_found_in_any_list_of_the_latest_moment(self):
+        odd = {"resource_id": "RES-ODD", "permission": "modify"}
+        for odd_ref, other_ref in (("AL-8", "AL-9"), ("AL-9", "AL-8")):
+            data = document("TRN-01")
+            last = max(data["access_observations"], key=lambda a: a["collected_at"])
+            data["access_observations"] = [
+                {**last, "ref": odd_ref, "source": "one", "permissions": [odd]},
+                {**last, "ref": other_ref, "source": "two", "permissions": []}]
+            with self.subTest(odd_ref):
+                self.assertEqual(answer(data), ("VERIFY", "PERMISSION_NOT_IN_EITHER_ROLE"))
+                self.assertEqual(decide(data).controlling_evidence_ref, odd_ref)
+
     def test_a_failed_exception_list_cannot_support_an_escalation(self):
         for change in ({"collection_status": "failed"}, {"available_at": at(20)}):
             data = document("DEP-02")

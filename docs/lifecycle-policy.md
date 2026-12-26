@@ -7,7 +7,8 @@
 should an analyst verify?
 
 The administrator-grant policy ([policy-table.md](policy-table.md)) is separate and unchanged.
-Policy version: `lifecycle-policy-1.0`.
+Policy version: `lifecycle-policy-1.1`. Version 1.1 changes one situation: two complete sources
+that disagree at the same moment no longer count as access gone (rule g).
 
 ## 1. Terms
 
@@ -64,7 +65,7 @@ Then one check per account (departure, contract end) or per account and permissi
 | d | The account was used at or after the limit (departure, contract end) | `ESCALATE` `ACTIVITY_AFTER_DEADLINE` |
 | e | Access seen at or after the limit | `ESCALATE` `ACCESS_REMAINS_AFTER_DEADLINE`, `EXCEPTION_EXPIRED_ACCESS_REMAINS` or `EXCEPTION_OUTSIDE_POLICY` |
 | f | Two records from one source and moment disagree | `VERIFY` `CONTRADICTORY_RECORDS` |
-| g | The latest complete observation since the effective time shows access gone, and no later incomplete one still lists it | satisfied: `CLOSE` `ACCESS_ENDED` |
+| g | The latest complete observation since the effective time shows access gone, and nothing from that moment or later still shows it, not even another source or an incomplete list | satisfied: `CLOSE` `ACCESS_ENDED` |
 | h | The limit has not been reached | `WATCH` `OVERLAP_PERIOD_ACTIVE` or `EXCEPTION_ACTIVE` |
 | i | The newest collection since the effective time failed or was partial | `VERIFY` `COLLECTION_FAILED` |
 | j | Only older observations exist | `VERIFY` `EVIDENCE_TOO_OLD` |
