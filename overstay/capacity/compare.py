@@ -24,8 +24,8 @@ METRICS = (
     Metric("urgent_in_target", "Urgent cases reviewed in time", "cases", "higher",
            "Cases whose first alert was covered by a finished review within the urgent target."),
     Metric("urgent_share", "Share of urgent cases reviewed in time", "%", "higher",
-           "The row above divided by urgent cases whose target time fell inside the period. "
-           "Empty when there are none."),
+           "Of the urgent cases whose target time fell inside the period, those reviewed in "
+           "time. Empty when there are none."),
     Metric("true_reviewed", "Real violations reviewed", "cases", "higher",
            "Violations the approach had alerted on, whose alert was reviewed before the end. "
            "Read from the true answers after the simulation."),
@@ -92,7 +92,7 @@ def _cases(run: Run, stream: Stream, settings: Settings) -> dict[str, dict]:
             "urgent": alerted is not None, "since": since, "due": limit, "done": done,
             "in_target": done is not None and done <= limit,
             "overdue": limit <= run.end and (done is None or done > limit),
-            "judged": limit <= run.end or done is not None,
+            "judged": limit <= run.end,
             "state": state, "reviews": sum(t.completed is not None for t in tasks),
         }
     return rows
@@ -114,7 +114,8 @@ def _metrics(run: Run, cases: dict[str, dict], stream: Stream) -> dict:
     in_target = sum(c["in_target"] for c in urgent)
     return {
         "urgent_in_target": in_target,
-        "urgent_share": _share(in_target, sum(c["judged"] for c in urgent)),
+        "urgent_share": _share(sum(c["in_target"] for c in urgent if c["judged"]),
+                               sum(c["judged"] for c in urgent)),
         "true_reviewed": sum(cases[i]["done"] is not None for i in stream.true_alerts if i in cases),
         "urgent_wait": _middle_wait(urgent),
         "routine_wait": _middle_wait([c for c in cases.values() if not c["urgent"]]),

@@ -56,6 +56,8 @@ All of these are inputs of the command (`--help`). The workspace offers the firs
 Per case, so that both orders have the same denominator:
 
 - An urgent case is judged by the first alert; a routine case by its first request.
+- **Urgent in time** as a share looks only at urgent cases whose target time fell inside the
+  period, in both orders. A case that is not due yet is left out even if it was finished early.
 - **Settled + in progress + waiting = all cases.** A started review is not a finished one, and a
   waiting case is unread, not resolved.
 - **Middle wait** counts unfinished cases as the longest. Without that, a queue that never reaches

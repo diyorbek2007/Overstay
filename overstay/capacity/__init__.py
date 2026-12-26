@@ -4,4 +4,4 @@ Detection is already decided: ``stream`` only copies what a Phase 09 approach as
 ``queue`` decides nothing but the order in which waiting cases are reviewed.
 """
 
-SIMULATION_VERSION = "analyst-queue-1.0"
+SIMULATION_VERSION = "analyst-queue-1.1"

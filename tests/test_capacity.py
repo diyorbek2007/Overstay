@@ -284,6 +284,20 @@ class StreamTests(unittest.TestCase):
         self.assertIsNone(values(result, "routine_wait")[PRIORITY])
 
 
+class DenominatorTests(unittest.TestCase):
+    def test_both_orders_divide_by_the_cases_due_in_the_period(self):
+        """Counting early finishes of cases that are not due yet would favour one order."""
+        settings = make(urgent_target=4 * DAY, shift_minutes=60)
+        stream = st.from_experiment(open_experiment("seed-44"), "evidence-aware")
+        for order, (run_, cases, metrics) in c._both(stream, settings).items():
+            due_now = [x for x in cases.values() if x["urgent"] and x["due"] <= run_.end]
+            in_time = sum(x["done"] is not None and x["done"] <= x["due"] for x in due_now)
+            with self.subTest(order):
+                self.assertEqual(len(due_now), 23)
+                self.assertLess(in_time, 23)
+                self.assertEqual(metrics["urgent_share"], round(100 * in_time / 23, 1))
+
+
 class SettingsTests(unittest.TestCase):
     def test_shifts_skip_weekends_and_stay_inside_the_period(self):
         stream = st.from_experiment(open_experiment("seed-11"), "evidence-aware")

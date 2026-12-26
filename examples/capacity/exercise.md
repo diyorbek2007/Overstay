@@ -2,7 +2,7 @@
 
 > Invented data and assumed minutes. This is not a staffing recommendation.
 
-- Simulation: analyst-queue-1.0
+- Simulation: analyst-queue-1.1
 - Data: three-case exercise 1.0, 2026-11-02T00:00:00+05:00 to 2026-11-02T00:30:00+05:00
 - Input fingerprint: declared in the program
 - Requests from: Declared by hand (1.0)
@@ -76,7 +76,7 @@ Cases reviewed sooner with urgent first: 1. Later or not at all: 2. No differenc
 ## What each result means
 
 - **Urgent cases reviewed in time** (cases): Cases whose first alert was covered by a finished review within the urgent target.
-- **Share of urgent cases reviewed in time** (%): The row above divided by urgent cases whose target time fell inside the period. Empty when there are none.
+- **Share of urgent cases reviewed in time** (%): Of the urgent cases whose target time fell inside the period, those reviewed in time. Empty when there are none.
 - **Real violations reviewed** (cases): Violations the approach had alerted on, whose alert was reviewed before the end. Read from the true answers after the simulation.
 - **Middle wait of urgent cases** (minutes): Half of the urgent cases had the review of their first alert finished within this time. Unfinished cases count as the longest, so a backlog cannot look fast. Empty when fewer than half were finished.
 - **Middle wait of routine cases** (minutes): The same for the first request of cases that never had an alert.
