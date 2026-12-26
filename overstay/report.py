@@ -440,6 +440,8 @@ summary { cursor: pointer; font-weight: 600; padding: .75rem; border: 1px solid 
 summary:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 .note { border-left: 3px solid #087874; padding: .7rem; background: #ecf8f7; }
 .time { font-family: monospace; min-width: 26ch; }
+.links { overflow-wrap: break-word; }
+.links td:nth-child(-n+3) { overflow-wrap: anywhere; min-width: 8em; }
 @media screen and (max-width: 48rem) {
   body { padding: 0; margin: 0; } main { padding: 1rem; }
   table, tbody, tr, td, th { display: block; }
