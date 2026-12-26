@@ -80,6 +80,11 @@ export const api = {
       `${casePath(id)}/reviews${query({ as_of: asOf })}`, undefined, signal,
     ).then((r) => r.reviews),
 
+  step: (id: string, direction: "start" | "previous" | "next", asOf: string) =>
+    json<{ as_of: string | null }>(`${casePath(id)}/step${query({ direction, as_of: asOf })}`).then(
+      (r) => r.as_of,
+    ),
+
   saveReview: (id: string, review: ReviewRequest) =>
     json<Review>(`${casePath(id)}/reviews`, post(review)),
 

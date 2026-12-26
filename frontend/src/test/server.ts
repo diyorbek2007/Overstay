@@ -7,6 +7,10 @@ export const queue = fixtures.queue as unknown as QueueCase[];
 export const evidence = fixtures.evidence as unknown as Record<string, CaseEvidence>;
 export const decisions = fixtures.decision as unknown as Record<string, Decision>;
 
+export const steps = fixtures.steps as unknown as Record<string, Record<string, string | null>>;
+
+export const AT_0920 = "2026-12-10T09:20:00+05:00";
+export const AT_0951 = "2026-12-10T09:51:00+05:00";
 export const AT_0945 = "2026-12-10T09:45:00+05:00";
 export const AT_0942 = "2026-12-10T09:42:01+05:00";
 
@@ -42,6 +46,8 @@ export function fakeServer() {
     const key = `${caseId}@${asOf}`;
     if (!operation)
       return evidence[key] ? reply(evidence[key]) : failure(404, "not_found", `no fixture ${key}`);
+    if (operation === "step")
+      return reply({ as_of: steps[key]?.[call.params.get("direction")!] ?? null });
     if (operation === "evaluations")
       return reply({
         evaluation_id: 1,

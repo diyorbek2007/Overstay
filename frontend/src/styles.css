@@ -408,6 +408,14 @@ ul.members {
   font-size: 0.78rem;
 }
 
+.revisions p .tag {
+  margin-left: 0.5rem;
+}
+
+.panel details + .actions {
+  margin-top: 0.75rem;
+}
+
 .tag.program {
   color: var(--accent);
   font-weight: 600;
@@ -506,6 +514,73 @@ p.count {
 
 .outcome-escalate {
   color: var(--escalate);
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.replay {
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.replay .cutoff {
+  margin: 0 0 0.5rem;
+}
+
+.replay-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.replay-controls form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.replay-controls label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  font-weight: 600;
+}
+
+.replay-controls input {
+  font-weight: 400;
+}
+
+.replay-message {
+  margin: 0.25rem 0 0;
+  min-height: 1.5em;
+  font-weight: 600;
+}
+
+.fresh-note,
+.change {
+  border-left: 4px solid var(--accent);
+  padding-left: 0.75rem;
+}
+
+.fresh-note {
+  font-weight: 600;
+}
+
+.revisit {
+  margin-left: 0.75rem;
 }
 
 .verdict {

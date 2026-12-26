@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { EMPTY_DRAFT, isBlank, type Draft } from "../drafts";
 import { printable, when } from "../format";
+import { caseHref } from "../route";
 import { ACTIONS, type CaseEvidence, type Review } from "../types";
 import { ACTION_HELP, Failure, Loading, Outcome } from "./Status";
 
@@ -206,7 +207,9 @@ export function ReviewPanel({ data, draft, update, reviews }: Props) {
           <li key={review.review_id} value={review.revision}>
             <p>
               <Outcome action={review.action} /> judged as of {when(review.as_of, data.as_of)}
-              {review.after_reveal && <span className="tag">after viewing the recommendation</span>}
+              {review.after_reveal && (
+                <span className="tag">after a recommendation for this or a later time was shown</span>
+              )}
               {review.evidence_version !== data.evidence_version && (
                 <span className="tag warn">evidence version {review.evidence_version}</span>
               )}
@@ -235,6 +238,11 @@ export function ReviewPanel({ data, draft, update, reviews }: Props) {
             >
               Copy into draft
             </button>
+            {Date.parse(review.as_of) !== Date.parse(data.as_of) && (
+              <a className="revisit" href={caseHref(data.case_id, review.as_of)}>
+                Show the evidence at {when(review.as_of, data.as_of)}
+              </a>
+            )}
           </li>
         ))}
       </ol>

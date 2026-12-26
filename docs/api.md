@@ -64,7 +64,7 @@ cutoff applies.
 | `GET /api/cases/{id}/step?direction=&as_of=` | Next, previous or first cutoff where the view changes |
 | `POST /api/cases/{id}/evaluations?as_of=` | Run the engine and store the answer |
 | `GET /api/cases/{id}/evaluations?as_of=` | Stored answers up to the cutoff |
-| `POST /api/cases/{id}/reviews` | Append an analyst judgment |
+| `POST /api/cases/{id}/reviews` | Append an analyst judgment (`after_reveal` marks one saved after an answer for that time or later) |
 | `GET /api/cases/{id}/reviews?as_of=` | Judgments recorded at or before the cutoff |
 | `GET /api/cases/{id}/report?format=&as_of=` | `markdown`, `html`, `json` or `text` |
 

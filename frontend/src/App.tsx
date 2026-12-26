@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { CaseView } from "./components/CaseView";
+import { CompareView } from "./components/CompareView";
 import { QueueView } from "./components/QueueView";
 import { parseRoute, queueHref, useHash } from "./route";
 
@@ -10,11 +11,13 @@ export function App() {
   const queue = useRef(new URLSearchParams());
   const opened = useRef<string | null>(null);
   if (route.view === "queue") queue.current = route.search;
-  else opened.current = route.caseId;
+  else if (route.view === "case") opened.current = route.caseId;
 
+  const title =
+    route.view === "case" ? route.caseId : route.view === "compare" ? "Compare" : "Queue";
   useEffect(() => {
-    document.title = route.view === "case" ? `${route.caseId} · Overstay` : "Queue · Overstay";
-  }, [route.view, route.view === "case" ? route.caseId : null]);
+    document.title = `${title} · Overstay`;
+  }, [title]);
 
   return (
     <>
@@ -35,6 +38,8 @@ export function App() {
             asOf={route.search.get("as_of")}
             backHref={queueHref(queue.current)}
           />
+        ) : route.view === "compare" ? (
+          <CompareView search={route.search} backHref={queueHref(queue.current)} />
         ) : (
           <QueueView search={route.search} returnTo={opened.current} />
         )}

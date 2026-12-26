@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
-import { printable } from "../format";
+import { printable, when } from "../format";
 import type { CaseEvidence, Decision, Review } from "../types";
 import { recordId } from "./EvidenceList";
 import { Failure, Outcome } from "./Status";
@@ -10,6 +10,14 @@ interface Props {
   decision?: Decision;
   onReveal: (decision: Decision) => void;
   reviews?: Review[];
+  /** The answer already shown for an earlier cutoff of this case, if any. */
+  earlier?: Earlier;
+}
+
+export interface Earlier {
+  asOf: string;
+  decision: Decision;
+  refs: Set<string>;
 }
 
 export function showRecord(ref: string) {
@@ -40,7 +48,7 @@ function download(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function RecommendationPanel({ data, decision, onReveal, reviews }: Props) {
+export function RecommendationPanel({ data, decision, onReveal, reviews, earlier }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error>();
   const [exportState, setExportState] = useState<{ error?: Error; done?: boolean }>({});
@@ -100,6 +108,29 @@ export function RecommendationPanel({ data, decision, onReveal, reviews }: Props
               <code>{decision.reason_code}</code>
             </p>
             <p className="summary">{printable(decision.summary)}</p>
+            {earlier && (
+              <div className="change">
+                <p>
+                  {earlier.decision.reason_code === decision.reason_code ? (
+                    <>Same answer as at {when(earlier.asOf, data.as_of)}.</>
+                  ) : (
+                    <>
+                      <strong>Changed.</strong> At {when(earlier.asOf, data.as_of)} it was{" "}
+                      <Outcome action={earlier.decision.recommendation} />{" "}
+                      <code>{earlier.decision.reason_code}</code>.
+                    </>
+                  )}
+                </p>
+                <p className="chips">
+                  Newly visible since then:{" "}
+                  {data.records
+                    .filter((r) => !earlier.refs.has(r.ref))
+                    .map((r) => <RecordLink key={r.ref} value={r.ref} />)}
+                  {data.records.every((r) => earlier.refs.has(r.ref)) &&
+                    "no new record; the time itself moved."}
+                </p>
+              </div>
+            )}
             <p className="compare">
               {mine ? (
                 <>
@@ -130,7 +161,7 @@ export function RecommendationPanel({ data, decision, onReveal, reviews }: Props
                 ))}
                 {decision.supporting_refs.length === 0 && "None"}
               </dd>
-              {decision.delay_display && (
+              {Boolean(decision.delay_seconds) && (
                 <>
                   <dt>Time past the deadline</dt>
                   <dd>

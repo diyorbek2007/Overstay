@@ -16,27 +16,46 @@ from overstay import service, storage  # noqa: E402
 
 TARGET = ROOT / "frontend" / "src" / "test" / "fixtures.json"
 CASES = ("CASE-01", "CASE-02", "CASE-18")
-CUTOFFS = {"CASE-02": ("2026-12-10T09:42:01+05:00",), "CASE-18": ("2026-12-10T09:51:00+05:00",)}
+# Every cutoff the replay can reach for these cases, plus the hand-picked ones.
+WALKED = ("CASE-01", "CASE-18")
+CUTOFFS = {
+    "CASE-02": ("2026-12-10T09:42:01+05:00",),
+    "CASE-18": ("2026-12-10T09:20:00+05:00", "2026-12-10T09:51:00+05:00"),
+}
+
+
+def walk(db, case_id: str) -> list[str]:
+    """Each cutoff where the case view changes, from the first record onwards."""
+    found = [service.step_cutoff(db, case_id, None, "start")]
+    while following := service.step_cutoff(db, case_id, service.parse_as_of(found[-1]), "next"):
+        found.append(following)
+    return found
 
 
 def build() -> str:
     with tempfile.TemporaryDirectory() as folder:
         database = Path(folder) / "fixtures.db"
         storage.initialize(database)
-        data: dict = {"queue": None, "evidence": {}, "decision": {}}
+        data: dict = {"queue": None, "evidence": {}, "steps": {}, "decision": {}}
         with storage.connect(database) as db:
             for case_id in CASES:
                 text = (ROOT / "cases" / "catalog" / f"{case_id}.json").read_text(encoding="utf-8")
                 service.import_case(db, text)
             data["queue"] = service.list_cases(db)
             for case_id in CASES:
-                for cutoff in (None, *CUTOFFS.get(case_id, ())):
-                    evidence = service.case_evidence(db, case_id, service.parse_as_of(cutoff))
+                walked = walk(db, case_id) if case_id in WALKED else []
+                for cutoff in (None, *CUTOFFS.get(case_id, ()), *walked):
+                    moment = service.parse_as_of(cutoff)
+                    evidence = service.case_evidence(db, case_id, moment)
                     evidence["imported_at"] = "2026-01-01T00:00:00.000000Z"
                     key = f"{case_id}@{evidence['as_of']}"
                     data["evidence"][key] = evidence
-                    answer = service.evaluate_case(db, case_id, service.parse_as_of(cutoff))
-                    data["decision"][key] = answer["decision"]
+                    moment = service.parse_as_of(evidence["as_of"])
+                    data["steps"][key] = {
+                        direction: service.step_cutoff(db, case_id, moment, direction)
+                        for direction in ("start", "previous", "next")
+                    }
+                    data["decision"][key] = service.evaluate_case(db, case_id, moment)["decision"]
     return json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
 
 

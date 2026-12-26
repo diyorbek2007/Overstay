@@ -47,3 +47,22 @@ python3 -m overstay evaluate cases/catalog --expected tests/expected/catalog.jso
 
 20 of 20 designed answers match; "escalate every grant" matches 7 of 20. These are acceptance
 tests for a fictional lab policy, not a detection accuracy figure.
+
+---
+
+# Two-minute walkthrough: replay (browser)
+
+Start with `scripts/start.sh` and open `http://127.0.0.1:8000`. Use synthetic data only.
+
+1. Open **CASE-18**. It is 09:45. The approval ended at 09:30 and no removal is visible.
+2. Type `09:20:00` under **Go to time**. Decide, save, then show the recommendation: `WATCH`.
+3. Press **Next change** until 09:30, then go to 09:45. Decide again: `VERIFY`.
+4. Press **Next change**. At 09:50 record `R418` arrives: a removal that *happened* at 09:26.
+   Show the recommendation: `CLOSE`, with "Changed" and the one new record.
+5. Press **Previous change**. `R418` is gone again; your earlier judgments are as you wrote them.
+6. Choose **Compare with another timeline**, set A to `CASE-01` and B to `CASE-18` at 09:45.
+   A has the 09:26 removal on time: `CLOSE` there, `VERIFY` here. Set the time to 09:50 and both
+   hold the same log entry, marked with its differing arrival time.
+
+The lesson: a timely action can be invisible to an earlier reviewer. A judgment is measured
+against what had arrived, not against what had happened.

@@ -361,9 +361,11 @@ def add_review(db: sqlite3.Connection, case_id: str, text: str) -> tuple[dict, b
         revision = db.execute(
             "SELECT coalesce(max(revision), 0) + 1 AS next FROM reviews WHERE case_id = ?",
             (case_id,)).fetchone()["next"]
+        # An answer for this moment or a later one, on any evidence version, means the
+        # judgment may no longer be independent.
         revealed = db.execute(
-            "SELECT 1 FROM evaluations WHERE evidence_id = ? AND as_of = ?",
-            (evidence.id, stamp)).fetchone() is not None
+            "SELECT 1 FROM evaluations e JOIN evidence_versions v ON v.id = e.evidence_id "
+            "WHERE v.case_id = ? AND e.as_of >= ?", (case_id, stamp)).fetchone() is not None
         cursor = db.execute(
             "INSERT INTO reviews (case_id, revision, evidence_id, as_of, action, rationale, "
             "next_action, after_reveal, request_id, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",

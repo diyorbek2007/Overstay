@@ -1,5 +1,594 @@
 {
  "decision": {
+  "CASE-01@2026-12-10T08:55:00+05:00": {
+   "anchored_grant_ref": null,
+   "approved_end": null,
+   "approved_start": null,
+   "as_of": "2026-12-10T08:55:00+05:00",
+   "case_id": "CASE-01",
+   "controlling_evidence_ref": null,
+   "decision_id": "DEC-CASE-01-20261210T035500Z",
+   "delay_display": null,
+   "delay_seconds": null,
+   "display_timezone": "+05:00",
+   "exclusions": [],
+   "expiry_coincided": false,
+   "grant_operator": null,
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "limitations": [
+    "Direct group membership at observation times only. This does not establish continuous membership, privilege use, existing logon access tokens, nested membership, intent or compromise.",
+    "Only evidence that had both occurred and arrived by the review cutoff was considered.",
+    "A synthetic lab policy. It is not a measure of real-world detection accuracy."
+   ],
+   "matched_removal_refs": [],
+   "matched_ticket_id": null,
+   "matched_ticket_revision_id": null,
+   "next_human_action": "Confirm the investigation target and that addition events are being collected.",
+   "open_questions": [],
+   "ordering_ambiguous": false,
+   "policy_version": "lab-policy-1.1",
+   "reason_code": "NO_FOCAL_GRANT_OBSERVED",
+   "recommendation": "VERIFY",
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": false,
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": true,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    }
+   ],
+   "subject": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "summary": "No addition of field.tech to the group on BRANCH-PC07 is visible at 08:55.",
+   "supporting_refs": [
+    "TX-01"
+   ],
+   "timeline": [],
+   "title": "BRANCH-PC07 — Temporary administrator grant"
+  },
+  "CASE-01@2026-12-10T09:04:05+05:00": {
+   "anchored_grant_ref": "E401",
+   "approved_end": "2026-12-10T09:30:00+05:00",
+   "approved_start": "2026-12-10T09:00:00+05:00",
+   "as_of": "2026-12-10T09:04:05+05:00",
+   "case_id": "CASE-01",
+   "controlling_evidence_ref": "E401",
+   "decision_id": "DEC-CASE-01-20261210T040405Z",
+   "delay_display": null,
+   "delay_seconds": null,
+   "display_timezone": "+05:00",
+   "exclusions": [],
+   "expiry_coincided": false,
+   "grant_operator": {
+    "name": "helpdesk.04",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+   },
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "limitations": [
+    "Direct group membership at observation times only. This does not establish continuous membership, privilege use, existing logon access tokens, nested membership, intent or compromise.",
+    "Only evidence that had both occurred and arrived by the review cutoff was considered.",
+    "A synthetic lab policy. It is not a measure of real-world detection accuracy."
+   ],
+   "matched_removal_refs": [],
+   "matched_ticket_id": "CHG-184",
+   "matched_ticket_revision_id": "CHG-184-r1",
+   "next_human_action": "Recheck after the approved end for a removal record or a new membership snapshot.",
+   "open_questions": [],
+   "ordering_ambiguous": false,
+   "policy_version": "lab-policy-1.1",
+   "reason_code": "GRANT_ACTIVE_WITHIN_WINDOW",
+   "recommendation": "WATCH",
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": true,
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": true,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    },
+    {
+     "action": "added",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "cited": true,
+     "event_id": 4732,
+     "event_record_id": 174856,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "E401",
+     "source": "windows_security_evtx_normalized"
+    }
+   ],
+   "subject": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "summary": "E401 added field.tech at 09:04 under CHG-184 (CHG-184-r1). The approved window runs until 09:30 and no removal is visible at 09:04:05.",
+   "supporting_refs": [
+    "TX-01",
+    "CHG-184-r1",
+    "E401"
+   ],
+   "timeline": [
+    {
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T09:00:00+05:00",
+     "kind": "window_start",
+     "note": "Approved window opens",
+     "ref": "CHG-184-r1"
+    },
+    {
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "kind": "addition",
+     "note": "helpdesk.04 added field.tech (4732)",
+     "ref": "E401"
+    },
+    {
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T09:30:00+05:00",
+     "kind": "window_end",
+     "note": "Approved window ends",
+     "ref": "CHG-184-r1"
+    }
+   ],
+   "title": "BRANCH-PC07 — Temporary administrator grant"
+  },
+  "CASE-01@2026-12-10T09:26:00+05:00": {
+   "anchored_grant_ref": "E401",
+   "approved_end": "2026-12-10T09:30:00+05:00",
+   "approved_start": "2026-12-10T09:00:00+05:00",
+   "as_of": "2026-12-10T09:26:00+05:00",
+   "case_id": "CASE-01",
+   "controlling_evidence_ref": "R402",
+   "decision_id": "DEC-CASE-01-20261210T042600Z",
+   "delay_display": "0m 00s",
+   "delay_seconds": 0,
+   "display_timezone": "+05:00",
+   "exclusions": [],
+   "expiry_coincided": false,
+   "grant_operator": {
+    "name": "helpdesk.04",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+   },
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "limitations": [
+    "Direct group membership at observation times only. This does not establish continuous membership, privilege use, existing logon access tokens, nested membership, intent or compromise.",
+    "Only evidence that had both occurred and arrived by the review cutoff was considered.",
+    "A synthetic lab policy. It is not a measure of real-world detection accuracy."
+   ],
+   "matched_removal_refs": [
+    "R402"
+   ],
+   "matched_ticket_id": "CHG-184",
+   "matched_ticket_revision_id": "CHG-184-r1",
+   "next_human_action": "Close the routine ticket review and note the removal reference.",
+   "open_questions": [
+    "Existing logon tokens and privilege use were not checked."
+   ],
+   "ordering_ambiguous": false,
+   "policy_version": "lab-policy-1.1",
+   "reason_code": "TIMELY_REMOVAL_RECORDED",
+   "recommendation": "CLOSE",
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": true,
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": true,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    },
+    {
+     "action": "added",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "cited": true,
+     "event_id": 4732,
+     "event_record_id": 174856,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "E401",
+     "source": "windows_security_evtx_normalized"
+    },
+    {
+     "action": "removed",
+     "arrival_assumed": true,
+     "arrived_at": "2026-12-10T09:26:00+05:00",
+     "at": "2026-12-10T09:26:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "cited": true,
+     "event_id": 4733,
+     "event_record_id": 174902,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "R402",
+     "source": "windows_security_evtx_normalized"
+    }
+   ],
+   "subject": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "summary": "R402 records removal of field.tech at 09:26, before the 09:30 end of CHG-184 (CHG-184-r1).",
+   "supporting_refs": [
+    "TX-01",
+    "CHG-184-r1",
+    "E401",
+    "R402"
+   ],
+   "timeline": [
+    {
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T09:00:00+05:00",
+     "kind": "window_start",
+     "note": "Approved window opens",
+     "ref": "CHG-184-r1"
+    },
+    {
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "kind": "addition",
+     "note": "helpdesk.04 added field.tech (4732)",
+     "ref": "E401"
+    },
+    {
+     "arrived_at": "2026-12-10T09:26:00+05:00",
+     "at": "2026-12-10T09:26:00+05:00",
+     "kind": "removal",
+     "note": "helpdesk.04 removed field.tech (4733)",
+     "ref": "R402"
+    },
+    {
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T09:30:00+05:00",
+     "kind": "window_end",
+     "note": "Approved window ends",
+     "ref": "CHG-184-r1"
+    }
+   ],
+   "title": "BRANCH-PC07 — Temporary administrator grant"
+  },
+  "CASE-01@2026-12-10T09:30:00+05:00": {
+   "anchored_grant_ref": "E401",
+   "approved_end": "2026-12-10T09:30:00+05:00",
+   "approved_start": "2026-12-10T09:00:00+05:00",
+   "as_of": "2026-12-10T09:30:00+05:00",
+   "case_id": "CASE-01",
+   "controlling_evidence_ref": "R402",
+   "decision_id": "DEC-CASE-01-20261210T043000Z",
+   "delay_display": "0m 00s",
+   "delay_seconds": 0,
+   "display_timezone": "+05:00",
+   "exclusions": [],
+   "expiry_coincided": false,
+   "grant_operator": {
+    "name": "helpdesk.04",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+   },
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "limitations": [
+    "Direct group membership at observation times only. This does not establish continuous membership, privilege use, existing logon access tokens, nested membership, intent or compromise.",
+    "Only evidence that had both occurred and arrived by the review cutoff was considered.",
+    "A synthetic lab policy. It is not a measure of real-world detection accuracy."
+   ],
+   "matched_removal_refs": [
+    "R402"
+   ],
+   "matched_ticket_id": "CHG-184",
+   "matched_ticket_revision_id": "CHG-184-r1",
+   "next_human_action": "Close the routine ticket review and note the removal reference.",
+   "open_questions": [
+    "Existing logon tokens and privilege use were not checked."
+   ],
+   "ordering_ambiguous": false,
+   "policy_version": "lab-policy-1.1",
+   "reason_code": "TIMELY_REMOVAL_RECORDED",
+   "recommendation": "CLOSE",
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": true,
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": true,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    },
+    {
+     "action": "added",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "cited": true,
+     "event_id": 4732,
+     "event_record_id": 174856,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "E401",
+     "source": "windows_security_evtx_normalized"
+    },
+    {
+     "action": "removed",
+     "arrival_assumed": true,
+     "arrived_at": "2026-12-10T09:26:00+05:00",
+     "at": "2026-12-10T09:26:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "cited": true,
+     "event_id": 4733,
+     "event_record_id": 174902,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "R402",
+     "source": "windows_security_evtx_normalized"
+    }
+   ],
+   "subject": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "summary": "R402 records removal of field.tech at 09:26, before the 09:30 end of CHG-184 (CHG-184-r1).",
+   "supporting_refs": [
+    "TX-01",
+    "CHG-184-r1",
+    "E401",
+    "R402"
+   ],
+   "timeline": [
+    {
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T09:00:00+05:00",
+     "kind": "window_start",
+     "note": "Approved window opens",
+     "ref": "CHG-184-r1"
+    },
+    {
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "kind": "addition",
+     "note": "helpdesk.04 added field.tech (4732)",
+     "ref": "E401"
+    },
+    {
+     "arrived_at": "2026-12-10T09:26:00+05:00",
+     "at": "2026-12-10T09:26:00+05:00",
+     "kind": "removal",
+     "note": "helpdesk.04 removed field.tech (4733)",
+     "ref": "R402"
+    },
+    {
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T09:30:00+05:00",
+     "kind": "window_end",
+     "note": "Approved window ends",
+     "ref": "CHG-184-r1"
+    }
+   ],
+   "title": "BRANCH-PC07 — Temporary administrator grant"
+  },
   "CASE-01@2026-12-10T09:45:00+05:00": {
    "anchored_grant_ref": "E401",
    "approved_end": "2026-12-10T09:30:00+05:00",
@@ -501,6 +1090,515 @@
    ],
    "title": "BRANCH-PC07 — Temporary administrator grant"
   },
+  "CASE-18@2026-12-10T08:55:00+05:00": {
+   "anchored_grant_ref": null,
+   "approved_end": null,
+   "approved_start": null,
+   "as_of": "2026-12-10T08:55:00+05:00",
+   "case_id": "CASE-18",
+   "controlling_evidence_ref": null,
+   "decision_id": "DEC-CASE-18-20261210T035500Z",
+   "delay_display": null,
+   "delay_seconds": null,
+   "display_timezone": "+05:00",
+   "exclusions": [],
+   "expiry_coincided": false,
+   "grant_operator": null,
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "limitations": [
+    "Direct group membership at observation times only. This does not establish continuous membership, privilege use, existing logon access tokens, nested membership, intent or compromise.",
+    "Only evidence that had both occurred and arrived by the review cutoff was considered.",
+    "A synthetic lab policy. It is not a measure of real-world detection accuracy."
+   ],
+   "matched_removal_refs": [],
+   "matched_ticket_id": null,
+   "matched_ticket_revision_id": null,
+   "next_human_action": "Confirm the investigation target and that addition events are being collected.",
+   "open_questions": [],
+   "ordering_ambiguous": false,
+   "policy_version": "lab-policy-1.1",
+   "reason_code": "NO_FOCAL_GRANT_OBSERVED",
+   "recommendation": "VERIFY",
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": false,
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": true,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    }
+   ],
+   "subject": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "summary": "No addition of field.tech to the group on BRANCH-PC07 is visible at 08:55.",
+   "supporting_refs": [
+    "TX-01"
+   ],
+   "timeline": [],
+   "title": "BRANCH-PC07 — Temporary administrator grant"
+  },
+  "CASE-18@2026-12-10T09:04:05+05:00": {
+   "anchored_grant_ref": "E401",
+   "approved_end": "2026-12-10T09:30:00+05:00",
+   "approved_start": "2026-12-10T09:00:00+05:00",
+   "as_of": "2026-12-10T09:04:05+05:00",
+   "case_id": "CASE-18",
+   "controlling_evidence_ref": "E401",
+   "decision_id": "DEC-CASE-18-20261210T040405Z",
+   "delay_display": null,
+   "delay_seconds": null,
+   "display_timezone": "+05:00",
+   "exclusions": [],
+   "expiry_coincided": false,
+   "grant_operator": {
+    "name": "helpdesk.04",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+   },
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "limitations": [
+    "Direct group membership at observation times only. This does not establish continuous membership, privilege use, existing logon access tokens, nested membership, intent or compromise.",
+    "Only evidence that had both occurred and arrived by the review cutoff was considered.",
+    "A synthetic lab policy. It is not a measure of real-world detection accuracy."
+   ],
+   "matched_removal_refs": [],
+   "matched_ticket_id": "CHG-184",
+   "matched_ticket_revision_id": "CHG-184-r1",
+   "next_human_action": "Recheck after the approved end for a removal record or a new membership snapshot.",
+   "open_questions": [],
+   "ordering_ambiguous": false,
+   "policy_version": "lab-policy-1.1",
+   "reason_code": "GRANT_ACTIVE_WITHIN_WINDOW",
+   "recommendation": "WATCH",
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": true,
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": true,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    },
+    {
+     "action": "added",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "cited": true,
+     "event_id": 4732,
+     "event_record_id": 174856,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "E401",
+     "source": "windows_security_evtx_normalized"
+    }
+   ],
+   "subject": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "summary": "E401 added field.tech at 09:04 under CHG-184 (CHG-184-r1). The approved window runs until 09:30 and no removal is visible at 09:04:05.",
+   "supporting_refs": [
+    "TX-01",
+    "CHG-184-r1",
+    "E401"
+   ],
+   "timeline": [
+    {
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T09:00:00+05:00",
+     "kind": "window_start",
+     "note": "Approved window opens",
+     "ref": "CHG-184-r1"
+    },
+    {
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "kind": "addition",
+     "note": "helpdesk.04 added field.tech (4732)",
+     "ref": "E401"
+    },
+    {
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T09:30:00+05:00",
+     "kind": "window_end",
+     "note": "Approved window ends",
+     "ref": "CHG-184-r1"
+    }
+   ],
+   "title": "BRANCH-PC07 — Temporary administrator grant"
+  },
+  "CASE-18@2026-12-10T09:20:00+05:00": {
+   "anchored_grant_ref": "E401",
+   "approved_end": "2026-12-10T09:30:00+05:00",
+   "approved_start": "2026-12-10T09:00:00+05:00",
+   "as_of": "2026-12-10T09:20:00+05:00",
+   "case_id": "CASE-18",
+   "controlling_evidence_ref": "E401",
+   "decision_id": "DEC-CASE-18-20261210T042000Z",
+   "delay_display": null,
+   "delay_seconds": null,
+   "display_timezone": "+05:00",
+   "exclusions": [],
+   "expiry_coincided": false,
+   "grant_operator": {
+    "name": "helpdesk.04",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+   },
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "limitations": [
+    "Direct group membership at observation times only. This does not establish continuous membership, privilege use, existing logon access tokens, nested membership, intent or compromise.",
+    "Only evidence that had both occurred and arrived by the review cutoff was considered.",
+    "A synthetic lab policy. It is not a measure of real-world detection accuracy."
+   ],
+   "matched_removal_refs": [],
+   "matched_ticket_id": "CHG-184",
+   "matched_ticket_revision_id": "CHG-184-r1",
+   "next_human_action": "Recheck after the approved end for a removal record or a new membership snapshot.",
+   "open_questions": [],
+   "ordering_ambiguous": false,
+   "policy_version": "lab-policy-1.1",
+   "reason_code": "GRANT_ACTIVE_WITHIN_WINDOW",
+   "recommendation": "WATCH",
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": true,
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": true,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    },
+    {
+     "action": "added",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "cited": true,
+     "event_id": 4732,
+     "event_record_id": 174856,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "E401",
+     "source": "windows_security_evtx_normalized"
+    }
+   ],
+   "subject": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "summary": "E401 added field.tech at 09:04 under CHG-184 (CHG-184-r1). The approved window runs until 09:30 and no removal is visible at 09:20.",
+   "supporting_refs": [
+    "TX-01",
+    "CHG-184-r1",
+    "E401"
+   ],
+   "timeline": [
+    {
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T09:00:00+05:00",
+     "kind": "window_start",
+     "note": "Approved window opens",
+     "ref": "CHG-184-r1"
+    },
+    {
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "kind": "addition",
+     "note": "helpdesk.04 added field.tech (4732)",
+     "ref": "E401"
+    },
+    {
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T09:30:00+05:00",
+     "kind": "window_end",
+     "note": "Approved window ends",
+     "ref": "CHG-184-r1"
+    }
+   ],
+   "title": "BRANCH-PC07 — Temporary administrator grant"
+  },
+  "CASE-18@2026-12-10T09:30:00+05:00": {
+   "anchored_grant_ref": "E401",
+   "approved_end": "2026-12-10T09:30:00+05:00",
+   "approved_start": "2026-12-10T09:00:00+05:00",
+   "as_of": "2026-12-10T09:30:00+05:00",
+   "case_id": "CASE-18",
+   "controlling_evidence_ref": "E401",
+   "decision_id": "DEC-CASE-18-20261210T043000Z",
+   "delay_display": null,
+   "delay_seconds": null,
+   "display_timezone": "+05:00",
+   "exclusions": [],
+   "expiry_coincided": false,
+   "grant_operator": {
+    "name": "helpdesk.04",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+   },
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "limitations": [
+    "Direct group membership at observation times only. This does not establish continuous membership, privilege use, existing logon access tokens, nested membership, intent or compromise.",
+    "Only evidence that had both occurred and arrived by the review cutoff was considered.",
+    "A synthetic lab policy. It is not a measure of real-world detection accuracy."
+   ],
+   "matched_removal_refs": [],
+   "matched_ticket_id": "CHG-184",
+   "matched_ticket_revision_id": "CHG-184-r1",
+   "next_human_action": "Request a fresh membership snapshot and check that Security log forwarding is working.",
+   "open_questions": [],
+   "ordering_ambiguous": false,
+   "policy_version": "lab-policy-1.1",
+   "reason_code": "OUTCOME_UNKNOWN_NO_REMOVAL_OR_SNAPSHOT",
+   "recommendation": "VERIFY",
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": true,
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": true,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    },
+    {
+     "action": "added",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "cited": true,
+     "event_id": 4732,
+     "event_record_id": 174856,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "E401",
+     "source": "windows_security_evtx_normalized"
+    }
+   ],
+   "subject": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "summary": "The 09:30 end of CHG-184 (CHG-184-r1) has passed and no matching removal or usable snapshot is visible by 09:30.",
+   "supporting_refs": [
+    "TX-01",
+    "CHG-184-r1",
+    "E401"
+   ],
+   "timeline": [
+    {
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T09:00:00+05:00",
+     "kind": "window_start",
+     "note": "Approved window opens",
+     "ref": "CHG-184-r1"
+    },
+    {
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "kind": "addition",
+     "note": "helpdesk.04 added field.tech (4732)",
+     "ref": "E401"
+    },
+    {
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T09:30:00+05:00",
+     "kind": "window_end",
+     "note": "Approved window ends",
+     "ref": "CHG-184-r1"
+    }
+   ],
+   "title": "BRANCH-PC07 — Temporary administrator grant"
+  },
   "CASE-18@2026-12-10T09:45:00+05:00": {
    "anchored_grant_ref": "E401",
    "approved_end": "2026-12-10T09:30:00+05:00",
@@ -631,6 +1729,187 @@
      "kind": "addition",
      "note": "helpdesk.04 added field.tech (4732)",
      "ref": "E401"
+    },
+    {
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T09:30:00+05:00",
+     "kind": "window_end",
+     "note": "Approved window ends",
+     "ref": "CHG-184-r1"
+    }
+   ],
+   "title": "BRANCH-PC07 — Temporary administrator grant"
+  },
+  "CASE-18@2026-12-10T09:50:00+05:00": {
+   "anchored_grant_ref": "E401",
+   "approved_end": "2026-12-10T09:30:00+05:00",
+   "approved_start": "2026-12-10T09:00:00+05:00",
+   "as_of": "2026-12-10T09:50:00+05:00",
+   "case_id": "CASE-18",
+   "controlling_evidence_ref": "R418",
+   "decision_id": "DEC-CASE-18-20261210T045000Z",
+   "delay_display": "0m 00s",
+   "delay_seconds": 0,
+   "display_timezone": "+05:00",
+   "exclusions": [],
+   "expiry_coincided": false,
+   "grant_operator": {
+    "name": "helpdesk.04",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+   },
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "limitations": [
+    "Direct group membership at observation times only. This does not establish continuous membership, privilege use, existing logon access tokens, nested membership, intent or compromise.",
+    "Only evidence that had both occurred and arrived by the review cutoff was considered.",
+    "A synthetic lab policy. It is not a measure of real-world detection accuracy."
+   ],
+   "matched_removal_refs": [
+    "R418"
+   ],
+   "matched_ticket_id": "CHG-184",
+   "matched_ticket_revision_id": "CHG-184-r1",
+   "next_human_action": "Close the routine ticket review and note the removal reference.",
+   "open_questions": [
+    "Existing logon tokens and privilege use were not checked."
+   ],
+   "ordering_ambiguous": false,
+   "policy_version": "lab-policy-1.1",
+   "reason_code": "TIMELY_REMOVAL_RECORDED",
+   "recommendation": "CLOSE",
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": true,
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "cited": true,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    },
+    {
+     "action": "added",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "cited": true,
+     "event_id": 4732,
+     "event_record_id": 174856,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "E401",
+     "source": "windows_security_evtx_normalized"
+    },
+    {
+     "action": "removed",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T09:50:00+05:00",
+     "at": "2026-12-10T09:26:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "cited": true,
+     "event_id": 4733,
+     "event_record_id": 174902,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "R418",
+     "source": "windows_security_evtx_normalized"
+    }
+   ],
+   "subject": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "summary": "R418 records removal of field.tech at 09:26, before the 09:30 end of CHG-184 (CHG-184-r1).",
+   "supporting_refs": [
+    "TX-01",
+    "CHG-184-r1",
+    "E401",
+    "R418"
+   ],
+   "timeline": [
+    {
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T09:00:00+05:00",
+     "kind": "window_start",
+     "note": "Approved window opens",
+     "ref": "CHG-184-r1"
+    },
+    {
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "kind": "addition",
+     "note": "helpdesk.04 added field.tech (4732)",
+     "ref": "E401"
+    },
+    {
+     "arrived_at": "2026-12-10T09:50:00+05:00",
+     "at": "2026-12-10T09:26:00+05:00",
+     "kind": "removal",
+     "note": "helpdesk.04 removed field.tech (4733)",
+     "ref": "R418"
     },
     {
      "arrived_at": "2026-12-10T08:55:00+05:00",
@@ -825,6 +2104,433 @@
   }
  },
  "evidence": {
+  "CASE-01@2026-12-10T08:55:00+05:00": {
+   "as_of": "2026-12-10T08:55:00+05:00",
+   "case_id": "CASE-01",
+   "contradictions": [],
+   "deadline": "2026-12-10T09:30:00+05:00",
+   "default_as_of": "2026-12-10T09:45:00+05:00",
+   "display_timezone": "+05:00",
+   "duplicates": [],
+   "evidence_sha256": "a723693a8e0124a27bbc72e3a83a960cca9fddef7a3f85327ff21a819222a39a",
+   "evidence_version": 1,
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "imported_at": "2026-01-01T00:00:00.000000Z",
+   "latest_record_at": "2026-12-10T08:55:00+05:00",
+   "member": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    }
+   ],
+   "sources": [
+    {
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "status": "complete"
+    }
+   ],
+   "title": "BRANCH-PC07 — Temporary administrator grant",
+   "versions": [
+    1
+   ]
+  },
+  "CASE-01@2026-12-10T09:04:05+05:00": {
+   "as_of": "2026-12-10T09:04:05+05:00",
+   "case_id": "CASE-01",
+   "contradictions": [],
+   "deadline": "2026-12-10T09:30:00+05:00",
+   "default_as_of": "2026-12-10T09:45:00+05:00",
+   "display_timezone": "+05:00",
+   "duplicates": [],
+   "evidence_sha256": "a723693a8e0124a27bbc72e3a83a960cca9fddef7a3f85327ff21a819222a39a",
+   "evidence_version": 1,
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "imported_at": "2026-01-01T00:00:00.000000Z",
+   "latest_record_at": "2026-12-10T09:04:00+05:00",
+   "member": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    },
+    {
+     "action": "added",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "event_id": 4732,
+     "event_record_id": 174856,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "E401",
+     "source": "windows_security_evtx_normalized"
+    }
+   ],
+   "sources": [
+    {
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "status": "complete"
+    }
+   ],
+   "title": "BRANCH-PC07 — Temporary administrator grant",
+   "versions": [
+    1
+   ]
+  },
+  "CASE-01@2026-12-10T09:26:00+05:00": {
+   "as_of": "2026-12-10T09:26:00+05:00",
+   "case_id": "CASE-01",
+   "contradictions": [],
+   "deadline": "2026-12-10T09:30:00+05:00",
+   "default_as_of": "2026-12-10T09:45:00+05:00",
+   "display_timezone": "+05:00",
+   "duplicates": [],
+   "evidence_sha256": "a723693a8e0124a27bbc72e3a83a960cca9fddef7a3f85327ff21a819222a39a",
+   "evidence_version": 1,
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "imported_at": "2026-01-01T00:00:00.000000Z",
+   "latest_record_at": "2026-12-10T09:26:00+05:00",
+   "member": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    },
+    {
+     "action": "added",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "event_id": 4732,
+     "event_record_id": 174856,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "E401",
+     "source": "windows_security_evtx_normalized"
+    },
+    {
+     "action": "removed",
+     "arrival_assumed": true,
+     "arrived_at": "2026-12-10T09:26:00+05:00",
+     "at": "2026-12-10T09:26:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "event_id": 4733,
+     "event_record_id": 174902,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "R402",
+     "source": "windows_security_evtx_normalized"
+    }
+   ],
+   "sources": [
+    {
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "status": "complete"
+    }
+   ],
+   "title": "BRANCH-PC07 — Temporary administrator grant",
+   "versions": [
+    1
+   ]
+  },
+  "CASE-01@2026-12-10T09:30:00+05:00": {
+   "as_of": "2026-12-10T09:30:00+05:00",
+   "case_id": "CASE-01",
+   "contradictions": [],
+   "deadline": "2026-12-10T09:30:00+05:00",
+   "default_as_of": "2026-12-10T09:45:00+05:00",
+   "display_timezone": "+05:00",
+   "duplicates": [],
+   "evidence_sha256": "a723693a8e0124a27bbc72e3a83a960cca9fddef7a3f85327ff21a819222a39a",
+   "evidence_version": 1,
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "imported_at": "2026-01-01T00:00:00.000000Z",
+   "latest_record_at": "2026-12-10T09:26:00+05:00",
+   "member": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    },
+    {
+     "action": "added",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "event_id": 4732,
+     "event_record_id": 174856,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "E401",
+     "source": "windows_security_evtx_normalized"
+    },
+    {
+     "action": "removed",
+     "arrival_assumed": true,
+     "arrived_at": "2026-12-10T09:26:00+05:00",
+     "at": "2026-12-10T09:26:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "event_id": 4733,
+     "event_record_id": 174902,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "R402",
+     "source": "windows_security_evtx_normalized"
+    }
+   ],
+   "sources": [
+    {
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "status": "complete"
+    }
+   ],
+   "title": "BRANCH-PC07 — Temporary administrator grant",
+   "versions": [
+    1
+   ]
+  },
   "CASE-01@2026-12-10T09:45:00+05:00": {
    "as_of": "2026-12-10T09:45:00+05:00",
    "case_id": "CASE-01",
@@ -1183,6 +2889,379 @@
     1
    ]
   },
+  "CASE-18@2026-12-10T08:55:00+05:00": {
+   "as_of": "2026-12-10T08:55:00+05:00",
+   "case_id": "CASE-18",
+   "contradictions": [],
+   "deadline": "2026-12-10T09:30:00+05:00",
+   "default_as_of": "2026-12-10T09:45:00+05:00",
+   "display_timezone": "+05:00",
+   "duplicates": [],
+   "evidence_sha256": "c387cd56436d203b990cc420ab2602152b6485916fa69d234e6143a34f016724",
+   "evidence_version": 1,
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "imported_at": "2026-01-01T00:00:00.000000Z",
+   "latest_record_at": "2026-12-10T08:55:00+05:00",
+   "member": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    }
+   ],
+   "sources": [
+    {
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "status": "complete"
+    }
+   ],
+   "title": "BRANCH-PC07 — Temporary administrator grant",
+   "versions": [
+    1
+   ]
+  },
+  "CASE-18@2026-12-10T09:04:05+05:00": {
+   "as_of": "2026-12-10T09:04:05+05:00",
+   "case_id": "CASE-18",
+   "contradictions": [],
+   "deadline": "2026-12-10T09:30:00+05:00",
+   "default_as_of": "2026-12-10T09:45:00+05:00",
+   "display_timezone": "+05:00",
+   "duplicates": [],
+   "evidence_sha256": "c387cd56436d203b990cc420ab2602152b6485916fa69d234e6143a34f016724",
+   "evidence_version": 1,
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "imported_at": "2026-01-01T00:00:00.000000Z",
+   "latest_record_at": "2026-12-10T09:04:00+05:00",
+   "member": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    },
+    {
+     "action": "added",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "event_id": 4732,
+     "event_record_id": 174856,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "E401",
+     "source": "windows_security_evtx_normalized"
+    }
+   ],
+   "sources": [
+    {
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "status": "complete"
+    }
+   ],
+   "title": "BRANCH-PC07 — Temporary administrator grant",
+   "versions": [
+    1
+   ]
+  },
+  "CASE-18@2026-12-10T09:20:00+05:00": {
+   "as_of": "2026-12-10T09:20:00+05:00",
+   "case_id": "CASE-18",
+   "contradictions": [],
+   "deadline": "2026-12-10T09:30:00+05:00",
+   "default_as_of": "2026-12-10T09:45:00+05:00",
+   "display_timezone": "+05:00",
+   "duplicates": [],
+   "evidence_sha256": "c387cd56436d203b990cc420ab2602152b6485916fa69d234e6143a34f016724",
+   "evidence_version": 1,
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "imported_at": "2026-01-01T00:00:00.000000Z",
+   "latest_record_at": "2026-12-10T09:04:00+05:00",
+   "member": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    },
+    {
+     "action": "added",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "event_id": 4732,
+     "event_record_id": 174856,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "E401",
+     "source": "windows_security_evtx_normalized"
+    }
+   ],
+   "sources": [
+    {
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "status": "complete"
+    }
+   ],
+   "title": "BRANCH-PC07 — Temporary administrator grant",
+   "versions": [
+    1
+   ]
+  },
+  "CASE-18@2026-12-10T09:30:00+05:00": {
+   "as_of": "2026-12-10T09:30:00+05:00",
+   "case_id": "CASE-18",
+   "contradictions": [],
+   "deadline": "2026-12-10T09:30:00+05:00",
+   "default_as_of": "2026-12-10T09:45:00+05:00",
+   "display_timezone": "+05:00",
+   "duplicates": [],
+   "evidence_sha256": "c387cd56436d203b990cc420ab2602152b6485916fa69d234e6143a34f016724",
+   "evidence_version": 1,
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "imported_at": "2026-01-01T00:00:00.000000Z",
+   "latest_record_at": "2026-12-10T09:04:00+05:00",
+   "member": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    },
+    {
+     "action": "added",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "event_id": 4732,
+     "event_record_id": 174856,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "E401",
+     "source": "windows_security_evtx_normalized"
+    }
+   ],
+   "sources": [
+    {
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "status": "complete"
+    }
+   ],
+   "title": "BRANCH-PC07 — Temporary administrator grant",
+   "versions": [
+    1
+   ]
+  },
   "CASE-18@2026-12-10T09:45:00+05:00": {
    "as_of": "2026-12-10T09:45:00+05:00",
    "case_id": "CASE-18",
@@ -1268,6 +3347,133 @@
       "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
      },
      "ref": "E401",
+     "source": "windows_security_evtx_normalized"
+    }
+   ],
+   "sources": [
+    {
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "status": "complete"
+    }
+   ],
+   "title": "BRANCH-PC07 — Temporary administrator grant",
+   "versions": [
+    1
+   ]
+  },
+  "CASE-18@2026-12-10T09:50:00+05:00": {
+   "as_of": "2026-12-10T09:50:00+05:00",
+   "case_id": "CASE-18",
+   "contradictions": [],
+   "deadline": "2026-12-10T09:30:00+05:00",
+   "default_as_of": "2026-12-10T09:45:00+05:00",
+   "display_timezone": "+05:00",
+   "duplicates": [],
+   "evidence_sha256": "c387cd56436d203b990cc420ab2602152b6485916fa69d234e6143a34f016724",
+   "evidence_version": 1,
+   "group": {
+    "name": "local Administrators",
+    "sid": "S-1-5-32-544"
+   },
+   "host": "BRANCH-PC07",
+   "imported_at": "2026-01-01T00:00:00.000000Z",
+   "latest_record_at": "2026-12-10T09:26:00+05:00",
+   "member": {
+    "name": "field.tech",
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+   },
+   "records": [
+    {
+     "approved_end": "2026-12-10T09:30:00+05:00",
+     "approved_start": "2026-12-10T09:00:00+05:00",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "effective_at": "2026-12-10T08:55:00+05:00",
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "ticket",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "reason_text": "Printer repair on BRANCH-PC07",
+     "ref": "CHG-184-r1",
+     "revision_id": "CHG-184-r1",
+     "status": "approved",
+     "supersedes_revision_id": null,
+     "ticket_id": "CHG-184"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T08:55:00+05:00",
+     "at": "2026-12-10T08:55:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "ticket_export",
+     "ref": "TX-01",
+     "source": "itsm_change_export"
+    },
+    {
+     "action": "added",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T09:04:05+05:00",
+     "at": "2026-12-10T09:04:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "event_id": 4732,
+     "event_record_id": 174856,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "E401",
+     "source": "windows_security_evtx_normalized"
+    },
+    {
+     "action": "removed",
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-10T09:50:00+05:00",
+     "at": "2026-12-10T09:26:00+05:00",
+     "capture_id": "CAP-PC07-20261210",
+     "channel": "Security",
+     "event_id": 4733,
+     "event_record_id": 174902,
+     "group": {
+      "name": "local Administrators",
+      "sid": "S-1-5-32-544"
+     },
+     "host": "BRANCH-PC07",
+     "kind": "event",
+     "member": {
+      "name": "field.tech",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1128"
+     },
+     "member_name_raw": "-",
+     "operator": {
+      "name": "helpdesk.04",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-1104"
+     },
+     "ref": "R418",
      "source": "windows_security_evtx_normalized"
     }
    ],
@@ -1484,5 +3690,77 @@
    },
    "title": "BRANCH-PC07 — Temporary administrator grant"
   }
- ]
+ ],
+ "steps": {
+  "CASE-01@2026-12-10T08:55:00+05:00": {
+   "next": "2026-12-10T09:04:05+05:00",
+   "previous": null,
+   "start": "2026-12-10T08:55:00+05:00"
+  },
+  "CASE-01@2026-12-10T09:04:05+05:00": {
+   "next": "2026-12-10T09:26:00+05:00",
+   "previous": "2026-12-10T08:55:00+05:00",
+   "start": "2026-12-10T08:55:00+05:00"
+  },
+  "CASE-01@2026-12-10T09:26:00+05:00": {
+   "next": "2026-12-10T09:30:00+05:00",
+   "previous": "2026-12-10T09:04:05+05:00",
+   "start": "2026-12-10T08:55:00+05:00"
+  },
+  "CASE-01@2026-12-10T09:30:00+05:00": {
+   "next": null,
+   "previous": "2026-12-10T09:26:00+05:00",
+   "start": "2026-12-10T08:55:00+05:00"
+  },
+  "CASE-01@2026-12-10T09:45:00+05:00": {
+   "next": null,
+   "previous": "2026-12-10T09:30:00+05:00",
+   "start": "2026-12-10T08:55:00+05:00"
+  },
+  "CASE-02@2026-12-10T09:42:01+05:00": {
+   "next": "2026-12-10T09:42:02+05:00",
+   "previous": "2026-12-10T09:30:00+05:00",
+   "start": "2026-12-10T08:55:00+05:00"
+  },
+  "CASE-02@2026-12-10T09:45:00+05:00": {
+   "next": null,
+   "previous": "2026-12-10T09:42:02+05:00",
+   "start": "2026-12-10T08:55:00+05:00"
+  },
+  "CASE-18@2026-12-10T08:55:00+05:00": {
+   "next": "2026-12-10T09:04:05+05:00",
+   "previous": null,
+   "start": "2026-12-10T08:55:00+05:00"
+  },
+  "CASE-18@2026-12-10T09:04:05+05:00": {
+   "next": "2026-12-10T09:30:00+05:00",
+   "previous": "2026-12-10T08:55:00+05:00",
+   "start": "2026-12-10T08:55:00+05:00"
+  },
+  "CASE-18@2026-12-10T09:20:00+05:00": {
+   "next": "2026-12-10T09:30:00+05:00",
+   "previous": "2026-12-10T09:04:05+05:00",
+   "start": "2026-12-10T08:55:00+05:00"
+  },
+  "CASE-18@2026-12-10T09:30:00+05:00": {
+   "next": "2026-12-10T09:50:00+05:00",
+   "previous": "2026-12-10T09:04:05+05:00",
+   "start": "2026-12-10T08:55:00+05:00"
+  },
+  "CASE-18@2026-12-10T09:45:00+05:00": {
+   "next": "2026-12-10T09:50:00+05:00",
+   "previous": "2026-12-10T09:30:00+05:00",
+   "start": "2026-12-10T08:55:00+05:00"
+  },
+  "CASE-18@2026-12-10T09:50:00+05:00": {
+   "next": null,
+   "previous": "2026-12-10T09:30:00+05:00",
+   "start": "2026-12-10T08:55:00+05:00"
+  },
+  "CASE-18@2026-12-10T09:51:00+05:00": {
+   "next": null,
+   "previous": "2026-12-10T09:50:00+05:00",
+   "start": "2026-12-10T08:55:00+05:00"
+  }
+ }
 }

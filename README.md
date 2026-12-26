@@ -7,7 +7,7 @@ approved change ticket, Windows group-change events (`4732` / `4733`) and member
 and states what was approved, what was observed by a chosen time, what is still unknown and what
 a human should do next. It never changes an account.
 
-> **Status: v0.1.0 local candidate.** Synthetic data only. Not published, not independently
+> **Status: v0.2.0 local candidate.** Synthetic data only. Not published, not independently
 > reviewed, no licence chosen.
 
 ## Try it (Python 3.11+, nothing to install)

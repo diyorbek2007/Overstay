@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { draftKey, useDraft } from "../drafts";
 import { clock, day, printable, when, zoneLabel } from "../format";
+import { caseHref, compareHref } from "../route";
 import type { CaseEvidence, Decision } from "../types";
 import { useResource } from "../useResource";
 import { ApprovalPanel } from "./ApprovalPanel";
 import { EvidenceList } from "./EvidenceList";
 import { Identity } from "./Identity";
-import { RecommendationPanel } from "./RecommendationPanel";
+import { RecommendationPanel, type Earlier } from "./RecommendationPanel";
+import { ReplayBar } from "./ReplayBar";
 import { ReviewPanel } from "./ReviewPanel";
 import { Failure, Loading } from "./Status";
 
@@ -17,43 +19,92 @@ interface Props {
   backHref: string;
 }
 
+interface Viewed {
+  asOf: string;
+  refs: Set<string>;
+}
+
 export function CaseView({ caseId, asOf, backHref }: Props) {
   const evidence = useResource(`${caseId}@${asOf ?? ""}`, (signal) =>
     api.evidence(caseId, asOf, signal),
   );
   const heading = useRef<HTMLHeadingElement>(null);
+  const data = evidence.data;
+
+  // What the replay controls need survives while the next cutoff is loading.
+  const last = useRef<CaseEvidence>(undefined);
+  if (data) last.current = data;
+  const shown = data ?? last.current;
+
+  // The cutoff viewed just before this one, and answers already revealed for this case.
+  const trail = useRef<{ current?: Viewed; previous?: Viewed }>({});
+  if (data && trail.current.current?.asOf !== data.as_of) {
+    trail.current = {
+      previous: trail.current.current,
+      current: { asOf: data.as_of, refs: new Set(data.records.map((r) => r.ref)) },
+    };
+  }
+  const revealed = useRef(new Map<string, Earlier>());
 
   useEffect(() => {
     heading.current?.focus();
     window.scrollTo?.(0, 0);
   }, []);
 
-  const data = evidence.data;
+  const go = (target: string | null) => {
+    window.location.hash = caseHref(caseId, target);
+  };
+  const cutoff = data?.as_of ?? asOf ?? shown?.default_as_of;
 
   return (
     <article aria-labelledby="case-heading">
-      <p>
+      <p className="crumbs">
         <a href={backHref}>
           <span aria-hidden="true">← </span>Back to queue
         </a>
+        <a href={compareHref(caseId, null, cutoff)}>Compare with another timeline</a>
       </p>
       <h1 id="case-heading" ref={heading} tabIndex={-1}>
         {caseId}
-        {data && <span className="title"> {printable(data.title)}</span>}
+        {shown && <span className="title"> {printable(shown.title)}</span>}
       </h1>
+      {shown && cutoff && (
+        <ReplayBar
+          asOf={cutoff}
+          zone={shown.display_timezone}
+          isDefault={Date.parse(cutoff) === Date.parse(shown.default_as_of)}
+          step={(direction) => api.step(caseId, direction, cutoff)}
+          onGo={go}
+        />
+      )}
       {evidence.loading && <Loading what="the case" />}
       {evidence.error && (
         <Failure title="The case could not be loaded." error={evidence.error} onRetry={evidence.reload} />
       )}
       {data && (
-        <Workspace key={`${data.case_id}@${data.as_of}#${data.evidence_version}`} data={data} />
+        <Workspace
+          key={`${data.as_of}#${data.evidence_version}`}
+          data={data}
+          previous={trail.current.previous}
+          revealed={revealed.current}
+        />
       )}
     </article>
   );
 }
 
+const earlierThan = (a: string, b: string) => Date.parse(a) < Date.parse(b);
+
 /** Everything about one case at one cutoff. A different key starts it from nothing. */
-function Workspace({ data }: { data: CaseEvidence }) {
+function Workspace({
+  data,
+  previous,
+  revealed,
+}: {
+  data: CaseEvidence;
+  previous?: Viewed;
+  revealed: Map<string, Earlier>;
+}) {
   const [draft, update] = useDraft(draftKey(data.case_id, data.as_of));
   const [decision, setDecision] = useState<Decision>();
   const reviews = useResource(`reviews ${data.case_id}@${data.as_of}`, (signal) =>
@@ -65,6 +116,28 @@ function Workspace({ data }: { data: CaseEvidence }) {
       ...old,
       cited: cited ? [...old.cited.filter((r) => r !== ref), ref] : old.cited.filter((r) => r !== ref),
     }));
+
+  // Only ever compare with the past: nothing from a later cutoff is carried back.
+  const fresh =
+    previous && earlierThan(previous.asOf, data.as_of)
+      ? {
+          since: previous.asOf,
+          refs: data.records.map((r) => r.ref).filter((ref) => !previous.refs.has(ref)),
+        }
+      : undefined;
+  const earlier = [...revealed.values()]
+    .filter((entry) => earlierThan(entry.asOf, data.as_of))
+    .sort((a, b) => Date.parse(a.asOf) - Date.parse(b.asOf))
+    .at(-1);
+
+  const reveal = (answer: Decision) => {
+    revealed.set(data.as_of, {
+      asOf: data.as_of,
+      decision: answer,
+      refs: new Set(data.records.map((r) => r.ref)),
+    });
+    setDecision(answer);
+  };
 
   return (
     <>
@@ -109,15 +182,22 @@ function Workspace({ data }: { data: CaseEvidence }) {
 
       <div className="columns">
         <ApprovalPanel data={data} />
-        <EvidenceList data={data} cited={draft.cited} onCite={cite} decision={decision} />
+        <EvidenceList
+          data={data}
+          cited={draft.cited}
+          onCite={cite}
+          decision={decision}
+          fresh={fresh}
+        />
       </div>
       <div className="columns even">
         <ReviewPanel data={data} draft={draft} update={update} reviews={reviews} />
         <RecommendationPanel
           data={data}
           decision={decision}
-          onReveal={setDecision}
+          onReveal={reveal}
           reviews={reviews.data}
+          earlier={earlier}
         />
       </div>
     </>

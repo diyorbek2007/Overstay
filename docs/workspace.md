@@ -22,7 +22,11 @@ Needs Python 3.11 or newer and Node 22.12 or newer. `PORT` and `OVERSTAY_DB` cha
 3. **Judgment.** Tick "Cite" on records, choose CLOSE, WATCH, VERIFY or ESCALATE, write why, save.
    Each save is a new revision. A draft stays in the browser tab until saved or discarded.
 4. **Recommendation.** Shown only when you ask. Judgments saved after viewing are marked.
-5. **Export.** "Download Markdown report" includes the recommendation and your judgments up to
+5. **Replay.** "Start", "Previous change", "Next change", "Reset" or a typed time set the
+   cutoff. A record appears only once it had both happened and arrived. Drafts and judgments stay
+   with their time.
+6. **Compare.** Two timelines at the same cutoff, side by side, with differing records marked.
+7. **Export.** "Download Markdown report" includes the recommendation and your judgments up to
    the same time.
 
 Everything works from the keyboard: Tab between controls, Space to cite, arrow keys between the

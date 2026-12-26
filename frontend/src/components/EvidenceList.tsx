@@ -116,21 +116,35 @@ function Details({ record, data }: { record: EvidenceRecord; data: CaseEvidence 
   }
 }
 
+const HAPPENED: Record<EvidenceRecord["kind"], string> = {
+  event: "Happened",
+  snapshot: "Collected",
+  ticket_export: "Collected",
+  ticket: "Available",
+};
+
 interface Props {
   data: CaseEvidence;
+  /** Records that were not visible at the earlier cutoff the reviewer just came from. */
+  fresh?: { since: string; refs: string[] };
   cited: string[];
   onCite: (ref: string, cited: boolean) => void;
   /** Present only after the reviewer asked to see the recommendation. */
   decision?: Decision;
 }
 
-export function EvidenceList({ data, cited, onCite, decision }: Props) {
+export function EvidenceList({ data, cited, onCite, decision, fresh }: Props) {
   return (
     <section className="panel" aria-labelledby="evidence-heading">
       <h2 id="evidence-heading">Evidence in time order</h2>
       <p className="muted">
         {data.records.length} records. Tick “Cite” to attach a record to your judgment.
       </p>
+      {fresh && fresh.refs.length > 0 && (
+        <p className="fresh-note">
+          Newly visible since {when(fresh.since, data.as_of)}: {fresh.refs.join(", ")}
+        </p>
+      )}
       {data.records.length === 0 && <p>Nothing had arrived by this time.</p>}
       <ol className="evidence">
         {data.records.map((record) => (
@@ -154,6 +168,7 @@ export function EvidenceList({ data, cited, onCite, decision }: Props) {
                 Cite
               </label>
             </header>
+            {fresh?.refs.includes(record.ref) && <span className="tag program">New</span>}
             {differences(record, data).map((note) => (
               <span className="tag warn" key={note}>
                 {note}
@@ -167,7 +182,8 @@ export function EvidenceList({ data, cited, onCite, decision }: Props) {
             )}
             <Details record={record} data={data} />
             <p className="arrived">
-              Arrived {when(record.arrived_at, data.as_of)}
+              {HAPPENED[record.kind]} {when(record.at, data.as_of)} · arrived{" "}
+              {when(record.arrived_at, data.as_of)}
               {record.arrival_assumed && " (assumed: not recorded)"}
             </p>
           </li>
