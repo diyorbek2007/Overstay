@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .engine import assess
 from .errors import InputError
+from .lifecycle.engine import LifecycleDecision
 from .loader import load_case_file, parse_json, read_bounded
 from .policy import CLOSE, ESCALATE, VERIFY, WATCH
 
@@ -72,9 +73,11 @@ def evaluate(cases_dir: str | Path, manifest_path: str | Path) -> dict:
                    and decision.reason_code == entry["reason_code"] and not missing)
         full += matches
         rows.append((entry, decision.recommendation))
-        # "Escalate every grant": the comparison point for any detection that only alerts.
-        baseline.append(
-            (entry, ESCALATE if decision.anchored_grant_ref else VERIFY))
+        # "Escalate every grant" (or every known change): the comparison point for any
+        # detection that only alerts.
+        anchor = (decision.change if isinstance(decision, LifecycleDecision)
+                  else decision.anchored_grant_ref)
+        baseline.append((entry, ESCALATE if anchor else VERIFY))
         results.append({
             "case_id": case.case_id,
             "expected": entry["action"],
@@ -115,7 +118,7 @@ def to_text(report: dict) -> str:
                   f"Excluded: {len(report['excluded'])}."]
     lines += [f"  {x['case_id']}: {x['why']}" for x in report["excluded"]]
     for name, label in (("engine", "Overstay policy"),
-                        ("escalate_every_grant", "Baseline: escalate every grant")):
+                        ("escalate_every_grant", "Baseline: escalate every grant or change")):
         data = report[name]
         lines += ["", label, f"  action agreement:    {data['action_agreement']}/{total}"]
         if "full_matches" in data:

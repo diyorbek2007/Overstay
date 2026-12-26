@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { printable, when } from "../format";
 import { caseHref, compareHref } from "../route";
+import { setting, underReview } from "../subject";
 import type { CaseEvidence, Decision, EvidenceRecord, QueueCase } from "../types";
 import { useResource } from "../useResource";
 import { recordTitle } from "./EvidenceList";
@@ -124,7 +125,8 @@ function CasePicker({
         <option value="">Choose a case</option>
         {cases.map((item) => (
           <option key={item.case_id} value={item.case_id}>
-            {item.case_id} · {printable(item.member.name)} on {printable(item.host)}
+            {item.case_id} · {printable(underReview(item))},{" "}
+            {printable(setting(item))}
           </option>
         ))}
       </select>

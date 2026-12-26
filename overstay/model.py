@@ -9,6 +9,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Mapping
 
+#: The kind of case this module describes; see lifecycle/model.py for the others.
+ADMIN_GRANT = "admin_grant"
 ADDED = 4732
 REMOVED = 4733
 ADMINISTRATORS_SID = "S-1-5-32-544"

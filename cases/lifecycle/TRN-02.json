@@ -1,0 +1,123 @@
+{
+  "schema_version": "0.2",
+  "case_type": "transfer",
+  "case_id": "TRN-02",
+  "title": "Employee change review for P-2002",
+  "person_id": "P-2002",
+  "as_of": "2026-12-10T09:00:00+05:00",
+  "display_timezone": "+05:00",
+  "names": {
+    "P-2002": "Dilfuza K.",
+    "S-1-5-21-3623811015-3361044348-30300820-2202": "dilfuzak.t2",
+    "RES-LEDGER": "General ledger",
+    "RES-PAYROLL": "Payroll share",
+    "RES-INTRANET": "Intranet",
+    "RES-CRM": "Customer database",
+    "ROLE-FINANCE-CLERK": "Finance clerk",
+    "ROLE-SALES-REP": "Sales representative"
+  },
+  "hr_records": [
+    {
+      "ref": "HR-2002",
+      "source": "hr_export",
+      "person_id": "P-2002",
+      "change": "transfer",
+      "status": "confirmed",
+      "effective_at": "2026-12-07T09:00:00+05:00",
+      "available_at": "2026-12-01T10:00:00+05:00",
+      "from_role": "ROLE-FINANCE-CLERK",
+      "to_role": "ROLE-SALES-REP",
+      "supersedes_ref": null
+    }
+  ],
+  "role_definitions": [
+    {
+      "ref": "ROLE-FIN-v1",
+      "source": "role_catalog",
+      "role_id": "ROLE-FINANCE-CLERK",
+      "permissions": [
+        {
+          "resource_id": "RES-LEDGER",
+          "permission": "read"
+        },
+        {
+          "resource_id": "RES-PAYROLL",
+          "permission": "modify"
+        },
+        {
+          "resource_id": "RES-INTRANET",
+          "permission": "read"
+        }
+      ],
+      "available_at": "2026-12-01T10:00:00+05:00"
+    },
+    {
+      "ref": "ROLE-SAL-v1",
+      "source": "role_catalog",
+      "role_id": "ROLE-SALES-REP",
+      "permissions": [
+        {
+          "resource_id": "RES-CRM",
+          "permission": "modify"
+        },
+        {
+          "resource_id": "RES-INTRANET",
+          "permission": "read"
+        }
+      ],
+      "available_at": "2026-12-01T10:00:00+05:00"
+    }
+  ],
+  "account_links": [
+    {
+      "ref": "LNK-2202",
+      "source": "identity_register",
+      "person_id": "P-2002",
+      "account_sid": "S-1-5-21-3623811015-3361044348-30300820-2202",
+      "link_status": "confirmed",
+      "valid_from": "2026-01-01T09:00:00+05:00",
+      "valid_until": null,
+      "available_at": "2026-12-01T10:00:00+05:00"
+    }
+  ],
+  "status_observations": [],
+  "access_observations": [
+    {
+      "ref": "AL-1",
+      "source": "resource_access_export",
+      "account_sid": "S-1-5-21-3623811015-3361044348-30300820-2202",
+      "permissions": [
+        {
+          "resource_id": "RES-LEDGER",
+          "permission": "read"
+        },
+        {
+          "resource_id": "RES-PAYROLL",
+          "permission": "modify"
+        },
+        {
+          "resource_id": "RES-INTRANET",
+          "permission": "read"
+        },
+        {
+          "resource_id": "RES-CRM",
+          "permission": "modify"
+        }
+      ],
+      "collected_at": "2026-12-09T09:00:00+05:00",
+      "available_at": "2026-12-09T09:00:05+05:00",
+      "collection_status": "complete",
+      "error_detail": null
+    }
+  ],
+  "activity_records": [],
+  "exception_export": {
+    "ref": "XL-TRN-02",
+    "source": "exception_register",
+    "collected_at": "2026-12-10T08:30:00+05:00",
+    "available_at": "2026-12-10T08:30:00+05:00",
+    "collection_status": "complete",
+    "error_detail": null,
+    "exceptions": []
+  }
+}

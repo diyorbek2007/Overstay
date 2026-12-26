@@ -11,16 +11,18 @@ import sqlite3
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
-from . import POLICY_VERSION, report
+from . import records as admin_records
+from . import report
 from .engine import assess_view
 from .errors import InputError
+from .lifecycle import records as lifecycle_records
+from .lifecycle.model import LifecycleCase
 from .loader import Fields, check_ref, parse_case, parse_json
-from .model import Case
+from .model import ADMIN_GRANT, Case
 from .policy import CLOSE, ESCALATE, VERIFY, WATCH
-from .records import describe_records, group, identity, visible_deadline
 from .storage import transaction
 from .timeutil import format_time, parse_timestamp
-from .visibility import View, build_view
+from .visibility import LifecycleView, View, build_view
 
 ACTIONS = (CLOSE, WATCH, VERIFY, ESCALATE)
 MAX_RATIONALE = 2000
@@ -35,6 +37,19 @@ class NotFound(Exception):
 
 class Conflict(Exception):
     pass
+
+
+AnyCase = Case | LifecycleCase
+AnyView = View | LifecycleView
+
+
+def _describer(case: AnyCase):
+    """The module that describes this kind of case. Both offer the same functions."""
+    return lifecycle_records if isinstance(case, LifecycleCase) else admin_records
+
+
+def _case_type(case: AnyCase) -> str:
+    return case.case_type if isinstance(case, LifecycleCase) else ADMIN_GRANT
 
 
 def _now() -> str:
@@ -52,7 +67,7 @@ class Evidence:
     version: int
     sha256: str
     imported_at: str
-    case: Case
+    case: AnyCase
 
 
 def _evidence(row: sqlite3.Row) -> Evidence:
@@ -87,6 +102,11 @@ def import_case(db: sqlite3.Connection, text: str, *, new_version: bool = False)
     digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
     with transaction(db):
+        stored = db.execute(
+            "SELECT case_type FROM cases WHERE case_id = ?", (case.case_id,)).fetchone()
+        if stored and stored["case_type"] != _case_type(case):
+            raise Conflict(
+                f"case {case.case_id} is stored as another kind of case; nothing was changed.")
         same = db.execute(
             "SELECT version FROM evidence_versions WHERE case_id = ? AND sha256 = ?",
             (case.case_id, digest)).fetchone()
@@ -98,7 +118,8 @@ def import_case(db: sqlite3.Connection, text: str, *, new_version: bool = False)
             (case.case_id,)).fetchone()["version"]
         if latest is None:
             status, version = "created", 1
-            db.execute("INSERT INTO cases VALUES (?, ?)", (case.case_id, _now()))
+            db.execute("INSERT INTO cases (case_id, created_at, case_type) VALUES (?, ?, ?)",
+                       (case.case_id, _now(), _case_type(case)))
         elif new_version:
             status, version = "new_version", latest + 1
         else:
@@ -111,14 +132,12 @@ def import_case(db: sqlite3.Connection, text: str, *, new_version: bool = False)
     return {"status": status, "case_id": case.case_id, "version": version, "sha256": digest}
 
 
-def _latest_visible_record(view: View) -> str | None:
-    times = [e.occurred_at for e in view.events] + [s.collected_at for s in view.snapshots]
-    if view.export is not None:
-        times.append(view.export.collected_at)
+def _latest_visible_record(view: AnyView) -> str | None:
+    times = _describer(view.case).observation_times(view)
     return format_time(max(times), view.case.zone) if times else None
 
 
-def _review_state(db: sqlite3.Connection, evidence: Evidence, view: View) -> dict:
+def _review_state(db: sqlite3.Connection, evidence: Evidence, view: AnyView) -> dict:
     """What has been judged at or before this cutoff. Later notes stay hidden."""
     row = db.execute(
         "SELECT revision, action, evidence_id FROM reviews WHERE case_id = ? AND as_of <= ? "
@@ -129,19 +148,17 @@ def _review_state(db: sqlite3.Connection, evidence: Evidence, view: View) -> dic
     return {"state": state, "revision": row["revision"], "action": row["action"]}
 
 
-def _header(evidence: Evidence, view: View) -> dict:
+def _header(evidence: Evidence, view: AnyView) -> dict:
     """Case facts that are safe to show before any recommendation."""
     case = evidence.case
     return {
         "case_id": case.case_id,
+        "case_type": _case_type(case),
         "title": case.title,
-        "host": case.focal_host,
-        "member": identity(view, case.focal_member_sid),
-        "group": group(view, case.focal_group_sid),
+        **_describer(case).header(view),
         "as_of": format_time(view.as_of, case.zone),
         "default_as_of": format_time(case.as_of, case.zone),
         "display_timezone": case.display_timezone,
-        "deadline": visible_deadline(view),
         "latest_record_at": _latest_visible_record(view),
         "evidence_version": evidence.version,
     }
@@ -170,21 +187,14 @@ def case_evidence(
     view = build_view(evidence.case, as_of)
     versions = [row["version"] for row in db.execute(
         "SELECT version FROM evidence_versions WHERE case_id = ? ORDER BY version", (case_id,))]
-    sources = []
-    if view.export is None:
-        sources.append({"ref": None, "kind": "ticket_export", "status": "not_available"})
-    else:
-        sources.append({"ref": view.export.ref, "kind": "ticket_export",
-                        "status": view.export.collection_status})
-    sources += [{"ref": s.ref, "kind": "snapshot", "status": s.collection_status}
-                for s in view.snapshots]
+    describe = _describer(evidence.case)
     return {
         **_header(evidence, view),
         "evidence_sha256": evidence.sha256,
         "imported_at": evidence.imported_at,
         "versions": versions,
-        "sources": sources,
-        "records": describe_records(view),
+        "sources": describe.sources(view),
+        "records": describe.describe_records(view),
         "duplicates": [{"kept": kept, "duplicate": dup} for kept, dup in view.duplicates],
         "contradictions": [list(refs) for refs in view.contradictions],
     }
@@ -204,18 +214,13 @@ def step_cutoff(
     evidence = load_evidence(db, case_id, version)
     case = evidence.case
     current = as_of or case.as_of
-    export = case.ticket_export
-    exported = max(export.collected_at, export.available_at)
-    moments = {exported}
-    moments.update(max(e.occurred_at, e.available_at) for e in case.group_events)
-    moments.update(max(s.collected_at, s.available_at) for s in case.snapshots)
-    moments.update(max(exported, t.available_at, t.effective_at) for t in export.tickets)
+    describe = _describer(case)
+    moments = describe.arrival_moments(case)
     if direction == "start":
         chosen = min(moments)
     else:
-        # A visible approval deadline is also a step, because WATCH ends there.
-        view = build_view(case, current)
-        moments.update(t.approved_end for t in view.tickets if t.status == "approved")
+        # A visible deadline is also a step, because WATCH ends there.
+        moments |= describe.known_deadlines(build_view(case, current))
         if direction == "next":
             later = [m for m in moments if m > current]
             chosen = min(later, default=None)
@@ -233,7 +238,7 @@ def evaluate_case(
     evidence = load_evidence(db, case_id, version)
     decision = assess_view(build_view(evidence.case, as_of))
     view_moment = _stamp(as_of or evidence.case.as_of)
-    key = (evidence.id, view_moment, POLICY_VERSION)
+    key = (evidence.id, view_moment, decision.policy_version)
     with transaction(db):
         row = db.execute(
             "SELECT * FROM evaluations WHERE evidence_id = ? AND as_of = ? AND policy_version = ?",
@@ -341,7 +346,7 @@ def add_review(db: sqlite3.Connection, case_id: str, text: str) -> tuple[dict, b
 
     evidence = load_evidence(db, case_id, version)
     view = build_view(evidence.case, moment)
-    visible = {record["ref"] for record in describe_records(view)}
+    visible = {record["ref"] for record in _describer(evidence.case).describe_records(view)}
     if set(cited) - visible:
         raise InputError("cites a record that is not visible at this cutoff", "review.cited_refs")
     stamp = _stamp(moment)

@@ -5,6 +5,7 @@ Every record here is invented. No real person, host or log is involved.
 | Folder | Contents |
 | --- | --- |
 | `catalog/` | The 20 design scenarios from [docs/policy-table.md](../docs/policy-table.md). |
+| `lifecycle/` | 17 departures, transfers and contract ends from [docs/lifecycle-policy.md](../docs/lifecycle-policy.md). |
 | `inputs/` | Input format examples: a case plus a CSV event file, a rejected file, and `NEW-01`, a boundary case added during implementation. |
 
 Case files hold evidence only. Designed answers are kept apart in `tests/expected/`, and the

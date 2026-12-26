@@ -1,0 +1,118 @@
+# Lifecycle review policies
+
+> Fictional operating rules for a synthetic lab, written before the code. They are not HR, legal
+> or compliance advice, and no real organisation uses them. Owner review is pending.
+
+**Question.** When a person leaves, changes department or reaches the end of a contract, what
+should an analyst verify?
+
+The administrator-grant policy ([policy-table.md](policy-table.md)) is separate and unchanged.
+Policy version: `lifecycle-policy-1.0`.
+
+## 1. Terms
+
+| Term | Meaning |
+| --- | --- |
+| Effective time | When the change applies, from the HR record. |
+| Known time | When that HR record reached the reviewer (`available_at`). It can be later. |
+| Deadline | When access must be gone. Each policy defines it from the effective time. |
+| Limit | The deadline, or the end of a valid exception if that is later. |
+| Account status | What a directory export recorded: `enabled` or `disabled`. |
+| Observed permission | What an access list showed for an account at one moment. |
+| Anticipated entitlement | What a role definition says a role should have. It is not an observation. |
+| Activity | A record that an account was used. It does not say who used it. |
+
+People are linked to accounts only by an **account link** record with a validity period. A display
+name never links anything.
+
+## 2. The three policies
+
+| | Departure | Transfer | Contract end |
+| --- | --- | --- | --- |
+| Effective time | Last working moment | Start in the new role | Contract end |
+| What must end | Every linked account is disabled | Permissions the old role has and the new role does not | Every linked account is disabled **and** holds no permission |
+| Deadline | Effective time | Effective time + 7 days overlap | Effective time |
+| Exception must be approved | By the deadline | By the deadline | By the deadline |
+| Longest exception | 14 days past the deadline | 30 days past the deadline | 90 days past the deadline |
+| Evidence for `CLOSE` | Complete status export at or after the effective time showing `disabled`, for every account | Complete access list at or after the effective time with none of those permissions, for every account | Both kinds, at or after the effective time, for every account |
+| Responsible reviewer | IT account administrator; HR confirms the last day | Owner of the old department's resource | Contract sponsor and IT account administrator |
+| Next check while waiting | Effective time, or exception end | End of the overlap, or exception end | Effective time, or exception end |
+
+Time boundaries are half-open: access is allowed **before** the limit. An observation exactly at
+the limit already counts as past it.
+
+## 3. Order of rules
+
+Case level, using only records visible at the cutoff:
+
+1. No HR record for this person and change: `VERIFY` `NO_CHANGE_RECORD_VISIBLE`.
+2. The HR record replaces one that is not visible: `VERIFY` `CHANGE_HISTORY_INCOMPLETE`. Two
+   current HR records: `VERIFY` `CONFLICTING_CHANGE_RECORDS`.
+3. The change was cancelled: `CLOSE` `CHANGE_CANCELLED`. Nothing has to be removed.
+4. The cutoff is before the effective time: `WATCH` `CHANGE_NOT_YET_EFFECTIVE`.
+5. The change is only planned although its time has passed: `VERIFY` `CHANGE_NOT_CONFIRMED`.
+6. Transfer only: a role definition is missing: `VERIFY` `ROLE_DEFINITION_MISSING`.
+7. No usable account link: `VERIFY` `NO_ACCOUNT_LINKED`.
+
+Then one check per account (departure, contract end) or per account and permission (transfer):
+
+| Order | Finding | Result |
+| --- | --- | --- |
+| a | The link is unconfirmed or names no account | `VERIFY` `ACCOUNT_LINK_UNCONFIRMED` |
+| b | The account is linked to two people at once | `VERIFY` `ACCOUNT_LINK_CONFLICT` |
+| c | Access or use seen at or after the limit, but the exception source is not complete | `VERIFY` `EXCEPTION_SOURCE_UNAVAILABLE` |
+| d | The account was used at or after the limit (departure, contract end) | `ESCALATE` `ACTIVITY_AFTER_DEADLINE` |
+| e | Access seen at or after the limit | `ESCALATE` `ACCESS_REMAINS_AFTER_DEADLINE`, `EXCEPTION_EXPIRED_ACCESS_REMAINS` or `EXCEPTION_OUTSIDE_POLICY` |
+| f | Two records from one source and moment disagree | `VERIFY` `CONTRADICTORY_RECORDS` |
+| g | The latest complete observation since the effective time shows access gone, and no later incomplete one still lists it | satisfied: `CLOSE` `ACCESS_ENDED` |
+| h | The limit has not been reached | `WATCH` `OVERLAP_PERIOD_ACTIVE` or `EXCEPTION_ACTIVE` |
+| i | The newest collection since the effective time failed or was partial | `VERIFY` `COLLECTION_FAILED` |
+| j | Only older observations exist | `VERIFY` `EVIDENCE_TOO_OLD` |
+| k | No observation exists | `VERIFY` `NO_OBSERVATION` |
+
+Contract end adds a second check per account, on permissions. A permission left on a disabled
+account is `VERIFY` `PERMISSIONS_REMAIN_ON_DISABLED_ACCOUNT`: it needs cleanup, but a disabled
+account cannot be used for a new sign-in. If the account is not known to be disabled, rule e
+applies to its permissions. Transfer adds `VERIFY` `PERMISSION_NOT_IN_EITHER_ROLE` for an
+observed permission that neither role explains.
+
+If the new role includes everything the old role had, a transfer needs no removal: `CLOSE`
+`NO_ACCESS_TO_REMOVE`.
+
+**The case result is its most serious check:** `ESCALATE`, then `VERIFY`, then `WATCH`, then
+`CLOSE`. `CLOSE` therefore needs every linked account to be satisfied.
+
+## 4. Exceptions
+
+An exception names one person, one account, optionally one resource, an approver and a period. It
+counts only if it is visible, is the current revision, is approved, was approved by the deadline,
+starts by the deadline and is not longer than the policy allows. Otherwise it is listed with the
+reason it did not count. It never covers another person's account, even one with the same name.
+
+A newer revision that revokes an exception ends it from the moment that revision is visible.
+
+## 5. What a result does and does not say
+
+- `ESCALATE` means a person must follow up on remaining access. It does **not** mean misuse. The
+  report says separately whether any use after the deadline was recorded.
+- A role definition says what was expected, not what an account had.
+- `disabled` was true when the export ran. It does not end sessions that were already open.
+- The policies do not update a directory, contact an employee or open a ticket.
+
+## 6. Records in a lifecycle case (`schema_version` `0.2`)
+
+Common to all: `ref`, `source`, `available_at` (required: arrival is never assumed here).
+
+| Record | Main fields |
+| --- | --- |
+| `hr_records` | `person_id`, `change`, `status` (`planned`, `confirmed`, `cancelled`), `effective_at`, `from_role`, `to_role`, `supersedes_ref` |
+| `role_definitions` | `role_id`, `permissions` (`resource_id` + `permission`) |
+| `account_links` | `person_id`, `account_sid`, `link_status` (`confirmed`, `unconfirmed`), `valid_from`, `valid_until` |
+| `status_observations` | `account_sid`, `status`, `collected_at`, `collection_status`, `error_detail` |
+| `access_observations` | `account_sid`, `permissions`, `collected_at`, `collection_status`, `error_detail` |
+| `activity_records` | `account_sid`, `activity`, `resource_id`, `occurred_at` |
+| `exception_export` | `collected_at`, `collection_status` and `exceptions`: `person_id`, `account_sid`, `resource_id`, `status`, `approved_by`, `approved_at`, `valid_from`, `valid_until`, `reason`, `supersedes_ref` |
+
+`person_id` and `resource_id` are invented identifiers such as `P-1001` and `RES-PAYROLL`. `names`
+holds display labels and is never used for matching. The administrator case format (`0.1`) is
+unchanged.

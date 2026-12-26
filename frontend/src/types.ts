@@ -8,12 +8,20 @@ export interface Identity {
   name: string;
 }
 
-export interface CaseHeader {
+/** A person, role or resource: a stable identifier with its display name. */
+export interface Named {
+  id: string;
+  name: string;
+}
+
+export interface Permission {
+  resource: Named;
+  permission: string;
+}
+
+interface CommonHeader {
   case_id: string;
   title: string;
-  host: string;
-  member: Identity;
-  group: Identity;
   as_of: string;
   default_as_of: string;
   display_timezone: string;
@@ -21,6 +29,32 @@ export interface CaseHeader {
   latest_record_at: string | null;
   evidence_version: number;
 }
+
+/** A temporary local administrator grant. */
+export interface AdminHeader extends CommonHeader {
+  case_type: "admin_grant";
+  host: string;
+  member: Identity;
+  group: Identity;
+}
+
+export type LifecycleType = "departure" | "transfer" | "contract_end";
+
+/** A person leaving, changing roles or reaching the end of a contract. */
+export interface LifecycleHeader extends CommonHeader {
+  case_type: LifecycleType;
+  person: Named;
+  change: {
+    ref: string;
+    status: string;
+    effective_at: string;
+    known_at: string;
+    from_role: Named | null;
+    to_role: Named | null;
+  } | null;
+}
+
+export type CaseHeader = AdminHeader | LifecycleHeader;
 
 export interface ReviewState {
   state: "not_reviewed" | "reviewed" | "evidence_changed";
@@ -86,7 +120,92 @@ export interface SnapshotRecord extends RecordBase {
   error_detail: string | null;
 }
 
-export type EvidenceRecord = TicketExportRecord | TicketRecord | EventRecord | SnapshotRecord;
+interface Collected {
+  collection_status: string;
+  error_detail: string | null;
+}
+
+export interface HrRecord extends RecordBase {
+  kind: "hr_record";
+  source: string;
+  person: Named;
+  change: LifecycleType;
+  status: string;
+  effective_at: string;
+  from_role: Named | null;
+  to_role: Named | null;
+  supersedes_ref: string | null;
+}
+
+export interface RoleRecord extends RecordBase {
+  kind: "role_definition";
+  source: string;
+  role: Named;
+  permissions: Permission[];
+}
+
+export interface LinkRecord extends RecordBase {
+  kind: "account_link";
+  source: string;
+  person: Named | null;
+  account: Identity;
+  link_status: string;
+  valid_from: string;
+  valid_until: string | null;
+}
+
+export interface StatusRecord extends RecordBase, Collected {
+  kind: "account_status";
+  source: string;
+  account: Identity;
+  status: string | null;
+}
+
+export interface AccessRecord extends RecordBase, Collected {
+  kind: "access_list";
+  source: string;
+  account: Identity;
+  permissions: Permission[];
+}
+
+export interface ActivityRecord extends RecordBase {
+  kind: "activity";
+  source: string;
+  account: Identity;
+  activity: string;
+  resource: Named | null;
+}
+
+export interface ExceptionExportRecord extends RecordBase, Collected {
+  kind: "exception_export";
+  source: string;
+}
+
+export interface ExceptionRecord extends RecordBase {
+  kind: "exception";
+  person: Named | null;
+  account: Identity;
+  resource: Named | null;
+  status: string;
+  approved_by: string | null;
+  approved_at: string | null;
+  valid_from: string;
+  valid_until: string;
+  reason_text: string | null;
+  supersedes_ref: string | null;
+}
+
+export type AdminRecord = TicketExportRecord | TicketRecord | EventRecord | SnapshotRecord;
+export type LifecycleRecord =
+  | HrRecord
+  | RoleRecord
+  | LinkRecord
+  | StatusRecord
+  | AccessRecord
+  | ActivityRecord
+  | ExceptionExportRecord
+  | ExceptionRecord;
+export type EvidenceRecord = AdminRecord | LifecycleRecord;
 
 export type CaseEvidence = CaseHeader & {
   evidence_sha256: string;
@@ -112,6 +231,17 @@ export interface Review {
   created_at: string;
 }
 
+/** One account or one permission checked in a lifecycle case. */
+export interface Check {
+  subject: string;
+  account: Identity | null;
+  permission: Permission | null;
+  result: Action;
+  reason_code: string;
+  summary: string;
+  controlling_ref: string | null;
+}
+
 export interface Decision {
   decision_id: string;
   case_id: string;
@@ -130,6 +260,9 @@ export interface Decision {
   open_questions: string[];
   next_human_action: string;
   limitations: string[];
+  checks?: Check[];
+  responsible_reviewer?: string;
+  next_check_at?: string | null;
 }
 
 export interface Evaluation {

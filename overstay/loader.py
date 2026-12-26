@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .errors import InputError
+from .lifecycle.model import LifecycleCase
 from .model import (
     ADDED,
     COLLECTION_STATUSES,
@@ -368,7 +369,16 @@ def check_revision_graph(tickets: tuple[Ticket, ...]) -> None:
             current = by_revision[current][0].supersedes_revision_id
 
 
-def parse_case(data: Any) -> Case:
+def parse_case(data: Any) -> "Case | LifecycleCase":
+    """Validate either kind of case; ``schema_version`` says which one it is."""
+    if isinstance(data, dict) and "case_type" in data:
+        from .lifecycle.loader import parse_lifecycle_case
+
+        return parse_lifecycle_case(data)
+    return _parse_admin_case(data)
+
+
+def _parse_admin_case(data: Any) -> Case:
     fields = Fields(data, "")
     version = fields.get("schema_version")
     if version != SCHEMA_VERSION:
@@ -405,16 +415,20 @@ def parse_case(data: Any) -> Case:
     return case
 
 
-def load_case_text(text: str) -> Case:
+def load_case_text(text: str) -> "Case | LifecycleCase":
     return parse_case(parse_json(text))
 
 
-def load_case_file(path: str | Path, events_csv: str | Path | None = None) -> Case:
+def load_case_file(
+    path: str | Path, events_csv: str | Path | None = None
+) -> "Case | LifecycleCase":
     """Load a case from disk, optionally adding group events from a CSV file."""
     data = parse_json(read_bounded(path))
     if events_csv is not None:
         from .csvio import parse_events_csv
 
+        if isinstance(data, dict) and "case_type" in data:
+            raise InputError("group events belong to administrator cases only", "--events-csv")
         rows = parse_events_csv(read_bounded(events_csv))
         if isinstance(data, dict) and isinstance(data.get("group_events"), list):
             data = {**data, "group_events": data["group_events"] + rows}

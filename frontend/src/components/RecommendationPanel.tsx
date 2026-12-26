@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api } from "../api";
 import { printable, when } from "../format";
-import type { CaseEvidence, Decision, Review } from "../types";
+import type { CaseEvidence, Check, Decision, Review } from "../types";
 import { recordId } from "./EvidenceList";
 import { Failure, Outcome } from "./Status";
 
@@ -36,6 +36,23 @@ function RecordLink({ value }: { value: string }) {
     >
       {value}
     </button>
+  );
+}
+
+/** Each account and permission is judged on its own; the case takes the most serious result. */
+function Checks({ checks }: { checks: Check[] }) {
+  return (
+    <>
+      <h3>Checks ({checks.length})</h3>
+      <ul className="plain-list checks">
+        {checks.map((check) => (
+          <li key={`${check.subject} ${check.account?.sid} ${check.permission?.resource.id} ${check.permission?.permission}`}>
+            <Outcome action={check.result} /> {printable(check.summary)}{" "}
+            {check.controlling_ref && <RecordLink value={check.controlling_ref} />}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -145,6 +162,9 @@ export function RecommendationPanel({ data, decision, onReveal, reviews, earlier
                 "You have not saved a judgment for this time."
               )}
             </p>
+            {decision.checks && decision.checks.length > 0 && (
+              <Checks checks={decision.checks} />
+            )}
             <dl>
               <dt>Controlling record</dt>
               <dd>
@@ -171,6 +191,18 @@ export function RecommendationPanel({ data, decision, onReveal, reviews, earlier
               )}
               <dt>Next step for a person</dt>
               <dd>{printable(decision.next_human_action)}</dd>
+              {decision.responsible_reviewer && (
+                <>
+                  <dt>Responsible reviewer</dt>
+                  <dd>{decision.responsible_reviewer}</dd>
+                </>
+              )}
+              {decision.next_check_at && (
+                <>
+                  <dt>Next check</dt>
+                  <dd>{when(decision.next_check_at, data.as_of)}</dd>
+                </>
+              )}
             </dl>
             {decision.open_questions.length > 0 && (
               <>

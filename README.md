@@ -5,7 +5,8 @@
 Overstay is a read-only, offline investigation aid for a junior SOC analyst. It takes an
 approved change ticket, Windows group-change events (`4732` / `4733`) and membership snapshots,
 and states what was approved, what was observed by a chosen time, what is still unknown and what
-a human should do next. It never changes an account.
+a human should do next. It also reviews remaining access after a departure, a transfer or a
+contract end, under separate policies. It never changes an account.
 
 > **Status: v0.2.0 local candidate.** Synthetic data only. Not published, not independently
 > reviewed, no licence chosen.
@@ -52,6 +53,16 @@ from 09:00 to 09:30. The addition happens at 09:04; the deadline stays 09:30.
 | No removal and no usable snapshot | `VERIFY` | The outcome is unknown. |
 | (At 09:20, still in the window) | `WATCH` | Cleanup is not yet due. |
 
+## Leaving, moving and contract end
+
+```bash
+python3 -m overstay review cases/lifecycle/TRN-03.json
+```
+
+A clerk moved to sales. After the seven-day overlap one finance permission is gone and one is
+still listed, so the case is `ESCALATE`: someone must remove it. That is not evidence of misuse,
+and the report says so. The rules are in [docs/lifecycle-policy.md](docs/lifecycle-policy.md).
+
 ## Commands
 
 | Command | Purpose |
@@ -71,6 +82,7 @@ Exit codes: `0` success, `1` evaluation mismatch, `2` invalid input.
 | [docs/design-note.md](docs/design-note.md) | Problem, boundaries and failure modes |
 | [docs/evidence-schema.md](docs/evidence-schema.md) | Record formats and processing rules |
 | [docs/policy-table.md](docs/policy-table.md) | Ordered policy and the 20 scenarios |
+| [docs/lifecycle-policy.md](docs/lifecycle-policy.md) | Departure, transfer and contract-end policies |
 | [docs/windows-evidence-research.md](docs/windows-evidence-research.md) | What the Windows sources do and do not show |
 | [docs/workspace.md](docs/workspace.md) | Browser workspace |
 | [docs/api.md](docs/api.md) | Local HTTP service and storage |

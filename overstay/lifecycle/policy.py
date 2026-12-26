@@ -1,0 +1,378 @@
+"""The three ordered lifecycle policies (docs/lifecycle-policy.md, sections 2-4).
+
+``review`` reads a :class:`~overstay.visibility.LifecycleView` and returns an
+:class:`Outcome`: one overall finding and one :class:`Check` per account, or per
+account and permission. Wording lives in ``explain.py``.
+"""
+
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+
+from ..policy import CLOSE, ESCALATE, VERIFY, WATCH
+from ..timeutil import late_seconds
+from ..visibility import LifecycleView
+from . import model as m
+
+LIFECYCLE_POLICY_VERSION = "lifecycle-policy-1.0"
+TRANSFER_OVERLAP = timedelta(days=7)
+LONGEST_EXCEPTION = {
+    m.DEPARTURE: timedelta(days=14), m.TRANSFER: timedelta(days=30),
+    m.CONTRACT_END: timedelta(days=90)}
+
+#: Most serious first. The case result is the first of these that any check has.
+SEVERITY = (ESCALATE, VERIFY, WATCH, CLOSE)
+ACCOUNT, PERMISSIONS = "account", "permissions"
+
+
+@dataclass(frozen=True)
+class Check:
+    """One thing that had to end, and what the records show about it."""
+
+    subject: str  # ACCOUNT, PERMISSIONS, or one permission of a transfer
+    account_sid: str | None
+    permission: m.Permission | None
+    action: str
+    reason: str
+    controlling: str | None
+    supporting: tuple[str, ...]
+    #: when this access had to be gone, including a valid exception
+    limit: datetime | None = None
+    exception_ref: str | None = None
+    delay_seconds: int | None = None
+    coincided: bool = False
+
+
+@dataclass(frozen=True)
+class Outcome:
+    action: str
+    reason: str
+    controlling: str | None
+    supporting: tuple[str, ...]
+    change: m.HrRecord | None = None
+    deadline: datetime | None = None
+    checks: tuple[Check, ...] = ()
+    #: the check that decided the case, if a check did
+    key: Check | None = None
+    #: (reference, why it was not used)
+    exclusions: tuple[tuple[str, str], ...] = ()
+    #: uses of a linked account at or after its limit
+    activity_after: tuple[str, ...] = ()
+    next_check: datetime | None = None
+
+
+@dataclass(frozen=True)
+class _Seen:
+    """An observation reduced to one question: was the access still there?"""
+
+    at: datetime
+    ref: str
+    complete: bool
+    holds: bool | None
+
+
+@dataclass
+class _Notes:
+    exclusions: set[tuple[str, str]] = field(default_factory=set)
+
+    def skip(self, ref: str, why: str) -> None:
+        self.exclusions.add((ref, why))
+
+
+def _current(records) -> list:
+    replaced = {r.supersedes_ref for r in records if r.supersedes_ref}
+    return [r for r in records if r.ref not in replaced]
+
+
+def _refs(*groups) -> tuple[str, ...]:
+    return tuple(dict.fromkeys(ref for group in groups for ref in group if ref))
+
+
+def review(view: LifecycleView) -> Outcome:
+    case, notes = view.case, _Notes()
+    mine = []
+    for record in view.hr_records:
+        if record.person_id != case.person_id:
+            notes.skip(record.ref, "HR record for a different person")
+        elif record.change != case.case_type:
+            notes.skip(record.ref, "a different kind of change, reviewed separately")
+        else:
+            mine.append(record)
+
+    def result(action, reason, controlling, supporting, **details) -> Outcome:
+        return Outcome(action, reason, controlling, tuple(supporting),
+                       exclusions=tuple(sorted(notes.exclusions)), **details)
+
+    # Rules 1 and 2: one current HR record with a complete history.
+    if not mine:
+        return result(VERIFY, "NO_CHANGE_RECORD_VISIBLE", None, ())
+    visible = {r.ref for r in mine}
+    refs = tuple(sorted(visible))
+    dangling = sorted(r.ref for r in mine if r.supersedes_ref and r.supersedes_ref not in visible)
+    if dangling:
+        return result(VERIFY, "CHANGE_HISTORY_INCOMPLETE", dangling[-1], refs)
+    current = sorted(_current(mine), key=lambda r: (r.available_at, r.ref))
+    if len(current) > 1:
+        return result(VERIFY, "CONFLICTING_CHANGE_RECORDS", current[-1].ref, refs)
+    change = current[0]
+    for record in mine:
+        if record is not change:
+            notes.skip(record.ref, f"replaced by {change.ref}")
+
+    deadline = change.effective_at
+    if case.case_type == m.TRANSFER:
+        deadline += TRANSFER_OVERLAP
+    known = {"change": change, "deadline": deadline}
+
+    # Rules 3 to 5: whether anything is due yet.
+    if change.status == "cancelled":
+        return result(CLOSE, "CHANGE_CANCELLED", change.ref, (change.ref,), change=change)
+    if view.as_of < change.effective_at:
+        return result(WATCH, "CHANGE_NOT_YET_EFFECTIVE", change.ref, (change.ref,),
+                      next_check=change.effective_at, **known)
+    if change.status == "planned":
+        return result(VERIFY, "CHANGE_NOT_CONFIRMED", change.ref, (change.ref,), **known)
+
+    # Rule 6: what the old role had that the new one does not.
+    roles: tuple[m.RoleDefinition, ...] = ()
+    if case.case_type == m.TRANSFER:
+        found = {role: _role(view, role) for role in (change.from_role, change.to_role)}
+        roles = tuple(r for r in found.values() if r)
+        if len(roles) < len(found):
+            return result(VERIFY, "ROLE_DEFINITION_MISSING", change.ref,
+                          _refs([change.ref], (r.ref for r in roles)), **known)
+    for role in view.role_definitions:
+        if role not in roles:
+            involved = role.role_id in (change.from_role, change.to_role)
+            notes.skip(role.ref, "replaced by a newer definition" if involved
+                       else "a role this change does not involve")
+
+    # Rule 7 and the checks.
+    links = _links_in_scope(view, change, notes)
+    if not links:
+        return result(VERIFY, "NO_ACCOUNT_LINKED", change.ref, (change.ref,), **known)
+    linked = {link.account_sid for link in links}
+    _skip_other_accounts(view, linked, notes)
+
+    review_one = _Accounts(view, change, deadline, roles, notes)
+    checks: list[Check] = []
+    for link in links:
+        checks += review_one.check(link)
+    if case.case_type == m.TRANSFER and not checks:
+        # The roles differ in nothing that must be removed.
+        checks = [Check(ACCOUNT, link.account_sid, None, CLOSE, "NO_ACCESS_TO_REMOVE", change.ref,
+                        _refs([change.ref], (r.ref for r in roles), [link.ref]))
+                  for link in links]
+
+    key = min(checks, key=lambda c: (SEVERITY.index(c.action), c.reason != "ACTIVITY_AFTER_DEADLINE"))
+    waiting = [c.limit for c in checks if c.action == WATCH and c.limit]
+    return result(
+        key.action, key.reason, key.controlling,
+        _refs(key.supporting, *(c.supporting for c in checks if c.action == key.action)),
+        checks=tuple(checks), key=key, activity_after=tuple(sorted(review_one.activity_after)),
+        next_check=min(waiting, default=None) if key.action == WATCH else None, **known)
+
+
+def _role(view: LifecycleView, role_id: str | None) -> m.RoleDefinition | None:
+    versions = [r for r in view.role_definitions if r.role_id == role_id]
+    return max(versions, key=lambda r: (r.available_at, r.ref), default=None)
+
+
+def _links_in_scope(
+    view: LifecycleView, change: m.HrRecord, notes: _Notes
+) -> list[m.AccountLink]:
+    chosen: dict[str, m.AccountLink] = {}
+    for link in sorted(view.links, key=lambda x: (x.account_sid or "", x.link_status, x.ref)):
+        if link.person_id != view.case.person_id:
+            notes.skip(link.ref, "links an account to a different person")
+        elif link.valid_until is not None and link.valid_until <= change.effective_at:
+            notes.skip(link.ref, "the link ended before the change")
+        elif link.valid_from > view.as_of:
+            notes.skip(link.ref, "the link is not valid yet")
+        else:
+            # A confirmed link sorts before an unconfirmed one for the same account.
+            kept = chosen.setdefault(link.account_sid or f"unknown:{link.ref}", link)
+            if kept is not link:
+                notes.skip(link.ref, f"repeats the account in {kept.ref}")
+    return list(chosen.values())
+
+
+def _skip_other_accounts(view: LifecycleView, linked: set, notes: _Notes) -> None:
+    for record in (*view.statuses, *view.access_lists, *view.activities):
+        if record.account_sid not in linked:
+            notes.skip(record.ref, "an account that is not linked to this person")
+    for exception in view.exceptions:
+        if exception.person_id != view.case.person_id:
+            notes.skip(exception.ref, "an exception for a different person")
+        elif exception.account_sid not in linked:
+            notes.skip(exception.ref, "an exception for an account not linked to this person")
+
+
+class _Accounts:
+    """Checks for one account at a time, sharing the change and its deadline."""
+
+    def __init__(self, view, change, deadline, roles, notes):
+        self.view: LifecycleView = view
+        self.change: m.HrRecord = change
+        self.deadline: datetime = deadline
+        self.roles: tuple[m.RoleDefinition, ...] = roles
+        self.notes: _Notes = notes
+        self.activity_after: set[str] = set()
+
+    def check(self, link: m.AccountLink) -> list[Check]:
+        base = _refs([self.change.ref], (r.ref for r in self.roles), [link.ref])
+
+        def verify(reason, controlling, extra=()):
+            return [Check(ACCOUNT, link.account_sid, None, VERIFY, reason, controlling,
+                          _refs(base, extra))]
+
+        if link.account_sid is None or link.link_status != "confirmed":
+            return verify("ACCOUNT_LINK_UNCONFIRMED", link.ref)
+        rivals = [other.ref for other in self.view.links
+                  if other.person_id != link.person_id and other.account_sid == link.account_sid
+                  and self._overlap(link, other)]
+        if rivals:
+            return verify("ACCOUNT_LINK_CONFLICT", rivals[-1], rivals)
+        if self.view.case.case_type == m.TRANSFER:
+            return self._transfer(link.account_sid, base)
+        checks = [self._account(link.account_sid, base)]
+        if self.view.case.case_type == m.CONTRACT_END:
+            checks.append(self._leftover_permissions(link.account_sid, base, checks[0]))
+        return checks
+
+    def _overlap(self, one: m.AccountLink, other: m.AccountLink) -> bool:
+        """Both links hold at some moment since the change took effect."""
+        start = max(one.valid_from, other.valid_from, self.change.effective_at)
+        ends = [x.valid_until for x in (one, other) if x.valid_until is not None]
+        return start <= self.view.as_of and all(start < end for end in ends)
+
+    def _limit(self, account: str, resource: str | None) -> tuple[datetime, str | None, list[str]]:
+        """(limit, exception that sets it, approved exceptions that break the policy)."""
+        relevant = [e for e in self.view.exceptions
+                    if e.person_id == self.view.case.person_id and e.account_sid == account]
+        visible, current = {e.ref for e in relevant}, _current(relevant)
+        limit, chosen, broken = self.deadline, None, []
+        for item in sorted(relevant, key=lambda e: (e.valid_until, e.ref)):
+            if item.resource_id is not None and item.resource_id != resource:
+                # Listed as unused only if no permission under review needs it.
+                continue
+            why = None
+            if item not in current:
+                why = "replaced by a newer revision"
+            elif item.supersedes_ref and item.supersedes_ref not in visible:
+                why = "it replaces a revision that is not visible"
+            elif item.status != "approved":
+                why = f"exception status is {item.status}"
+            elif item.approved_at > self.deadline:
+                why = "approved after the deadline"
+            elif item.valid_from > self.deadline:
+                why = "starts after the deadline"
+            elif item.valid_until > self.deadline + LONGEST_EXCEPTION[self.view.case.case_type]:
+                why = "longer than the policy allows"
+            if why:
+                self.notes.skip(item.ref, why)
+                if item in current and item.status == "approved":
+                    broken.append(item.ref)
+            elif item.valid_until > limit:
+                limit, chosen = item.valid_until, item.ref
+        return limit, chosen, broken
+
+    def _judge(self, subject, account, permission, base, seen: list[_Seen], used=()) -> Check:
+        """Rules c to k for one thing that had to end."""
+        view = self.view
+        limit, exception, broken = self._limit(
+            account, permission.resource_id if permission else None)
+        export = view.export
+        cited = _refs(base, [export.ref if export else None], [exception], broken)
+        contradicted = {ref for group in view.contradictions for ref in group}
+
+        def check(action, reason, controlling, extra=(), **details) -> Check:
+            return Check(subject, account, permission, action, reason, controlling,
+                         _refs(cited, extra), limit=limit, exception_ref=exception, **details)
+
+        after = [s for s in seen
+                 if s.complete and s.holds and s.at >= limit and s.ref not in contradicted]
+        late_use = [a for a in used if a.occurred_at >= limit]
+        self.activity_after.update(a.ref for a in late_use)
+        if (after or late_use) and (export is None or export.collection_status != "complete"):
+            return check(VERIFY, "EXCEPTION_SOURCE_UNAVAILABLE",
+                         export.ref if export else (after[-1].ref if after else late_use[-1].ref),
+                         [s.ref for s in after] + [a.ref for a in late_use])
+        since = [s for s in seen if s.at >= self.change.effective_at]
+        if late_use:
+            last = late_use[-1]
+            return check(ESCALATE, "ACTIVITY_AFTER_DEADLINE", last.ref,
+                         [a.ref for a in late_use] + [s.ref for s in since],
+                         delay_seconds=late_seconds(last.occurred_at, limit),
+                         coincided=last.occurred_at == limit)
+        if after:
+            last = after[-1]
+            reason = ("EXCEPTION_EXPIRED_ACCESS_REMAINS" if exception
+                      else "EXCEPTION_OUTSIDE_POLICY" if broken
+                      else "ACCESS_REMAINS_AFTER_DEADLINE")
+            return check(ESCALATE, reason, last.ref, [s.ref for s in since],
+                         delay_seconds=late_seconds(last.at, limit), coincided=last.at == limit)
+        disputed = [s.ref for s in since if s.ref in contradicted]
+        if disputed:
+            return check(VERIFY, "CONTRADICTORY_RECORDS", disputed[-1], disputed)
+
+        complete = [s for s in since if s.complete]
+        if complete and not complete[-1].holds:
+            last = complete[-1]
+            # An incomplete list cannot prove absence, but it can still show presence.
+            if not any(s.holds and s.at >= last.at for s in since if not s.complete):
+                return check(CLOSE, "ACCESS_ENDED", last.ref, [last.ref])
+        if view.as_of < limit:
+            reason = ("EXCEPTION_ACTIVE" if view.as_of >= self.deadline
+                      else "OVERLAP_PERIOD_ACTIVE")
+            return check(WATCH, reason, exception if view.as_of >= self.deadline
+                         else self.change.ref, [s.ref for s in complete[-1:]])
+        if since and not since[-1].complete:
+            return check(VERIFY, "COLLECTION_FAILED", since[-1].ref, [s.ref for s in since])
+        if seen:
+            return check(VERIFY, "EVIDENCE_TOO_OLD", seen[-1].ref, [seen[-1].ref])
+        return check(VERIFY, "NO_OBSERVATION", self.change.ref)
+
+    def _account(self, account: str, base) -> Check:
+        seen = [_Seen(s.collected_at, s.ref, s.collection_status == "complete",
+                      None if s.status is None else s.status == "enabled")
+                for s in self.view.statuses if s.account_sid == account]
+        used = [a for a in self.view.activities if a.account_sid == account]
+        return self._judge(ACCOUNT, account, None, base, seen, used)
+
+    def _lists(self, account: str) -> list[m.AccessObservation]:
+        return [a for a in self.view.access_lists if a.account_sid == account]
+
+    def _leftover_permissions(self, account: str, base, status: Check) -> Check:
+        seen = [_Seen(a.collected_at, a.ref, a.collection_status == "complete", bool(a.permissions))
+                for a in self._lists(account)]
+        found = self._judge(PERMISSIONS, account, None, base, seen)
+        if found.action == ESCALATE and status.reason == "ACCESS_ENDED":
+            return Check(
+                PERMISSIONS, account, None, VERIFY, "PERMISSIONS_REMAIN_ON_DISABLED_ACCOUNT",
+                found.controlling, _refs(found.supporting, status.supporting), limit=found.limit,
+                exception_ref=found.exception_ref)
+        return found
+
+    def _transfer(self, account: str, base) -> list[Check]:
+        old, new = (set(r.permissions) for r in self.roles)
+        lists = self._lists(account)
+        checks = []
+        for permission in sorted(old - new):
+            seen = [_Seen(a.collected_at, a.ref, a.collection_status == "complete",
+                          permission in a.permissions) for a in lists]
+            checks.append(self._judge("permission", account, permission, base, seen))
+        resources = {p.resource_id for p in old - new}
+        for item in self.view.exceptions:
+            if item.account_sid == account and item.person_id == self.view.case.person_id \
+                    and item.resource_id is not None and item.resource_id not in resources:
+                self.notes.skip(item.ref, "names a resource that does not have to be removed")
+        current = [a for a in lists if a.collection_status == "complete"
+                   and a.collected_at >= self.change.effective_at]
+        if current:
+            latest = current[-1]
+            for permission in latest.permissions:
+                if permission not in old | new:
+                    checks.append(Check(
+                        "permission", account, permission, VERIFY, "PERMISSION_NOT_IN_EITHER_ROLE",
+                        latest.ref, _refs(base, [latest.ref])))
+        return checks

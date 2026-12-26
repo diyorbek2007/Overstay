@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "overstay"
 dynamic = ["version"]
-description = "Offline review of temporary Windows local Administrators grants (synthetic lab)."
+description = "Offline review of who still has access, and whether they should (synthetic lab)."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
@@ -17,7 +17,7 @@ api = ["fastapi==0.168.5", "uvicorn==0.58.0"]
 overstay = "overstay.cli:main"
 
 [tool.setuptools]
-packages = ["overstay", "overstay.api"]
+packages = ["overstay", "overstay.api", "overstay.lifecycle"]
 
 [tool.setuptools.dynamic]
 version = { attr = "overstay.__version__" }

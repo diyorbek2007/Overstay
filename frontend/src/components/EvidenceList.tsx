@@ -1,6 +1,7 @@
 import { printable, when } from "../format";
 import type { CaseEvidence, Decision, EvidenceRecord, Identity as IdentityValue } from "../types";
 import { Identity } from "./Identity";
+import { LifecycleDetails, lifecycleTitle } from "./LifecycleDetails";
 
 export const recordId = (ref: string) => `record-${ref}`;
 
@@ -16,11 +17,17 @@ export function recordTitle(record: EvidenceRecord): string {
       return `Ticket revision · ${record.status}`;
     case "ticket_export":
       return `Ticket export · ${record.collection_status}`;
+    default:
+      return lifecycleTitle(record);
   }
 }
 
 function differences(record: EvidenceRecord, data: CaseEvidence): string[] {
-  if (record.kind === "ticket_export") return [];
+  if (data.case_type !== "admin_grant") {
+    const person = "person" in record ? record.person : null;
+    return person && person.id !== data.person.id ? ["Different person"] : [];
+  }
+  if (record.kind !== "ticket" && record.kind !== "event" && record.kind !== "snapshot") return [];
   const notes: string[] = [];
   if (record.host.toLowerCase() !== data.host.toLowerCase()) notes.push("Different host");
   const other = (value: IdentityValue, expected: IdentityValue) =>
@@ -57,11 +64,12 @@ function Details({ record, data }: { record: EvidenceRecord; data: CaseEvidence 
         </dl>
       );
     case "snapshot": {
-      const lists = record.members.some((m) => m.sid === data.member.sid);
+      const member = data.case_type === "admin_grant" ? data.member : null;
+      const lists = record.members.some((m) => m.sid === member?.sid);
       return (
         <>
           <p className="finding">
-            {lists ? "Lists" : "Does not list"} {printable(data.member.name)}.
+            {lists ? "Lists" : "Does not list"} {printable(member?.name ?? "the member")}.
             {record.collection_status !== "complete" &&
               " The collection is incomplete, so a missing name proves nothing."}
           </p>
@@ -76,10 +84,10 @@ function Details({ record, data }: { record: EvidenceRecord; data: CaseEvidence 
                 "None listed"
               ) : (
                 <ul className="members">
-                  {record.members.map((member, index) => (
-                    <li key={`${member.sid}-${index}`}>
-                      <Identity value={member} />
-                      {member.sid === data.member.sid && (
+                  {record.members.map((listed, index) => (
+                    <li key={`${listed.sid}-${index}`}>
+                      <Identity value={listed} />
+                      {listed.sid === member?.sid && (
                         <span className="tag">member under review</span>
                       )}
                     </li>
@@ -113,6 +121,8 @@ function Details({ record, data }: { record: EvidenceRecord; data: CaseEvidence 
           {record.error_detail && ` Error: ${printable(record.error_detail)}`}
         </p>
       );
+    default:
+      return <LifecycleDetails record={record} data={data} />;
   }
 }
 
@@ -121,6 +131,14 @@ const HAPPENED: Record<EvidenceRecord["kind"], string> = {
   snapshot: "Collected",
   ticket_export: "Collected",
   ticket: "Available",
+  hr_record: "Recorded",
+  role_definition: "Recorded",
+  account_link: "Recorded",
+  account_status: "Collected",
+  access_list: "Collected",
+  activity: "Happened",
+  exception_export: "Collected",
+  exception: "Recorded",
 };
 
 interface Props {

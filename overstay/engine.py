@@ -1,4 +1,4 @@
-"""The single decision engine used by the CLI, reports, API and UI.
+"""The single decision engine used by the CLI, reports, API, UI and experiments.
 
 ``assess`` runs the whole chain: visibility cutoff, correlation, ordered policy,
 wording. The returned :class:`Decision` holds only JSON-ready values, so every
@@ -12,11 +12,12 @@ from . import POLICY_VERSION
 from . import correlate as c
 from .correlate import Evidence, correlate
 from .explain import LIMITATIONS, NEXT_ACTIONS, open_questions, summarize
+from .lifecycle.engine import LifecycleDecision, assess_lifecycle
 from .model import Case
 from .policy import Finding, rule
 from .records import describe_records, group, identity
 from .timeutil import format_delay, format_time
-from .visibility import View, build_view
+from .visibility import LifecycleView, View, build_view
 
 
 @dataclass(frozen=True)
@@ -57,11 +58,17 @@ class Decision:
         return asdict(self)
 
 
-def assess(case: Case, as_of: datetime | None = None) -> Decision:
+AnyDecision = Decision | LifecycleDecision
+
+
+def assess(case: Case, as_of: datetime | None = None) -> AnyDecision:
     return assess_view(build_view(case, as_of))
 
 
-def assess_view(view: View) -> Decision:
+def assess_view(view: View | LifecycleView) -> AnyDecision:
+    """The one entry point for both kinds of case; the view decides which policy applies."""
+    if isinstance(view, LifecycleView):
+        return assess_lifecycle(view)
     evidence = correlate(view)
     finding = rule(evidence)
     case, grant, approval = view.case, evidence.grant, evidence.approval

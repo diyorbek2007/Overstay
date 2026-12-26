@@ -21,6 +21,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -t . -v
       - run: python -m overstay evaluate cases/catalog --expected tests/expected/catalog.json
+      - run: python -m overstay evaluate cases/lifecycle --expected tests/expected/lifecycle.json
       - run: python scripts/make_examples.py --check
       - run: python scripts/make_ui_fixtures.py --check
 

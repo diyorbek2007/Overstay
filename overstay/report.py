@@ -9,7 +9,8 @@ import json
 import re
 import unicodedata
 
-from .engine import Decision
+from .engine import AnyDecision
+from .lifecycle.engine import LifecycleDecision
 
 FORMATS = ("text", "json", "markdown", "html")
 
@@ -19,7 +20,11 @@ def printable(text: str) -> str:
     return "".join("?" if unicodedata.category(char)[0] == "C" else char for char in str(text))
 
 
-def to_json(decision: Decision) -> str:
+#: The label for ``delay_display``, for administrator and lifecycle cases.
+_DELAY = ("Time past approved end", "Time past the limit")
+
+
+def to_json(decision: AnyDecision) -> str:
     text = json.dumps(decision.to_dict(), indent=2, ensure_ascii=False)
     # Control characters can only occur inside JSON strings, where \uXXXX is equivalent.
     return "".join(
@@ -55,6 +60,9 @@ def _record_facts(record: dict) -> list[tuple[str, str]]:
             ("record", f"{record['capture_id']} #{record['event_record_id']}"),
             ("source", record["source"]),
         ]
+    elif kind in _LIFECYCLE_FACTS:
+        facts = [(label, value) for label, value in _LIFECYCLE_FACTS[kind](record) if value]
+        facts += [("source", record["source"])] if record["source"] else []
     else:
         members = ", ".join(_who(member) for member in record["members"]) or "none listed"
         facts = [
@@ -74,16 +82,99 @@ def _who(identity: dict) -> str:
     return sid if name == sid else f"{name} ({sid})"
 
 
+def _named(item: dict | None) -> str:
+    if item is None:
+        return ""
+    return item["id"] if item["name"] == item["id"] else f"{item['name']} ({item['id']})"
+
+
+def _permissions(items: list[dict]) -> str:
+    return ", ".join(f"{p['permission']} on {_named(p['resource'])}" for p in items) or "none listed"
+
+
+def _period(record: dict) -> str:
+    return f"{record['valid_from']} to {record['valid_until'] or 'no end recorded'}"
+
+
+_LIFECYCLE_FACTS = {
+    "hr_record": lambda r: [
+        ("person", _named(r["person"])), ("change", r["change"].replace("_", " ")),
+        ("status", r["status"]), ("takes effect", r["effective_at"]),
+        ("old role", _named(r["from_role"])), ("new role", _named(r["to_role"])),
+        ("replaces", r["supersedes_ref"])],
+    "role_definition": lambda r: [
+        ("role", _named(r["role"])), ("expected permissions", _permissions(r["permissions"]))],
+    "account_link": lambda r: [
+        ("person", _named(r["person"])), ("account", _who(r["account"])),
+        ("link", r["link_status"]), ("valid", _period(r))],
+    "account_status": lambda r: [
+        ("account", _who(r["account"])), ("status", r["status"] or "unknown"),
+        ("collection", r["collection_status"]), ("error", r["error_detail"])],
+    "access_list": lambda r: [
+        ("account", _who(r["account"])), ("permissions seen", _permissions(r["permissions"])),
+        ("collection", r["collection_status"]), ("error", r["error_detail"])],
+    "activity": lambda r: [
+        ("account", _who(r["account"])), ("activity", r["activity"]),
+        ("resource", _named(r["resource"]))],
+    "exception_export": lambda r: [
+        ("collection", r["collection_status"]), ("error", r["error_detail"])],
+    "exception": lambda r: [
+        ("person", _named(r["person"])), ("account", _who(r["account"])),
+        ("resource", _named(r["resource"]) or "whole account"), ("status", r["status"]),
+        ("approved by", r["approved_by"]), ("approved at", r["approved_at"]),
+        ("valid", _period(r)), ("reason given", r["reason_text"]),
+        ("replaces", r["supersedes_ref"])],
+}
+
 KIND_NAMES = {
     "ticket_export": "Ticket export", "ticket": "Ticket revision",
     "event": "Security event", "snapshot": "Membership snapshot",
+    "hr_record": "HR record", "role_definition": "Role definition",
+    "account_link": "Account link", "account_status": "Account status",
+    "access_list": "Access list", "activity": "Account activity",
+    "exception_export": "Exception list", "exception": "Exception",
 }
 
 
-def to_text(decision: Decision) -> str:
+def _case_facts(decision: AnyDecision) -> list[tuple[str, str]]:
+    """What the case is about: a group membership, or one person's change."""
+    if not isinstance(decision, LifecycleDecision):
+        return [("Host", decision.host), ("Member under review", _who(decision.subject)),
+                ("Group", _who(decision.group))]
+    facts = [("Person under review", _named(decision.person)),
+             ("Change", decision.case_type.replace("_", " "))]
+    if decision.change:
+        change = decision.change
+        facts += [("Takes effect", change["effective_at"]), ("Known since", change["known_at"])]
+        if change["from_role"]:
+            facts.append(("Roles", f"{_named(change['from_role'])} to {_named(change['to_role'])}"))
+    if decision.deadline:
+        facts.append(("Access should end by", decision.deadline))
+    facts.append(("Responsible reviewer", decision.responsible_reviewer))
+    return facts
+
+
+def _follow_up(decision: AnyDecision) -> list[str]:
+    """Lifecycle only: when to look again, and whether any use was recorded."""
+    if not isinstance(decision, LifecycleDecision):
+        return []
+    lines = [f"Next check: {decision.next_check_at}"] if decision.next_check_at else []
+    if decision.recommendation == "ESCALATE":
+        used = ", ".join(decision.use_after_deadline_refs)
+        lines.append(f"Use after the deadline: recorded in {used}" if used
+                     else "Use after the deadline: none recorded. The follow-up is about remaining "
+                          "access, not misuse.")
+    return lines
+
+
+def to_text(decision: AnyDecision) -> str:
+    checks = getattr(decision, "checks", [])
+    about = ([f"{label}: {value}" for label, value in _case_facts(decision)]
+             if isinstance(decision, LifecycleDecision) else [])
     lines = [
         f"{decision.case_id} — {decision.title}",
         f"As of {decision.as_of} (display zone {decision.display_timezone})",
+        *about,
         "",
         f"Recommendation: {decision.recommendation}  ({decision.reason_code})",
         decision.summary,
@@ -92,7 +183,11 @@ def to_text(decision: Decision) -> str:
         f"Controlling record: {decision.controlling_evidence_ref or 'none'}",
     ]
     if decision.delay_seconds:
-        lines.append(f"Time past approved end: {decision.delay_display}")
+        lines.append(f"{_DELAY[bool(about)]}: {decision.delay_display}")
+    lines += _follow_up(decision)
+    if checks:
+        lines += ["", "Checks:"]
+        lines += [f"  {c['result']:<9} {c['summary']}" for c in checks]
     lines += ["", "Timeline:"]
     lines += [f"  {e['at']}  {e['ref']:<14} {e['note']}" for e in decision.timeline]
     if decision.open_questions:
@@ -123,7 +218,8 @@ def md_code(value: object) -> str:
     return f"{fence}{pad}{text}{pad}{fence}"
 
 
-def to_markdown(decision: Decision, reviews: list[dict] | None = None) -> str:
+def to_markdown(decision: AnyDecision, reviews: list[dict] | None = None) -> str:
+    lifecycle = isinstance(decision, LifecycleDecision)
     lines = [
         f"# {md(decision.case_id)} · {md(decision.title)}",
         "",
@@ -131,9 +227,7 @@ def to_markdown(decision: Decision, reviews: list[dict] | None = None) -> str:
         "judgment is separate.",
         "",
         f"- Review cutoff: {md(decision.as_of)} (display zone {md(decision.display_timezone)})",
-        f"- Host: {md_code(decision.host)}",
-        f"- Member under review: {md_code(_who(decision.subject))}",
-        f"- Group: {md_code(_who(decision.group))}",
+        *(f"- {label}: {md_code(value)}" for label, value in _case_facts(decision)),
         f"- Policy version: {md(decision.policy_version)}",
         "",
         f"## Recommendation: {md(decision.recommendation)}",
@@ -146,12 +240,20 @@ def to_markdown(decision: Decision, reviews: list[dict] | None = None) -> str:
         "",
         f"Controlling record: {md(decision.controlling_evidence_ref or 'none')}",
     ]
-    if decision.approved_start:
+    if not lifecycle and decision.approved_start:
         lines += ["", f"Approval: {md(decision.matched_ticket_id)} "
                       f"({md(decision.matched_ticket_revision_id)}), "
                       f"{md(decision.approved_start)} to {md(decision.approved_end)}"]
     if decision.delay_seconds:
-        lines += ["", f"Time past approved end: {md(decision.delay_display)}"]
+        lines += ["", f"{_DELAY[lifecycle]}: {md(decision.delay_display)}"]
+    for line in _follow_up(decision):
+        lines += ["", md(line)]
+    if lifecycle and decision.checks:
+        lines += ["", "## Checks", "", "| Result | What was checked | Limit | Records |",
+                  "| --- | --- | --- | --- |"]
+        lines += [
+            f"| {md(c['result'])} `{c['reason_code']}` | {md(c['summary'])} | {md(c['limit'] or '')} "
+            f"| {md(', '.join(c['supporting_refs']))} |" for c in decision.checks]
     lines += ["", "## Timeline", "", "| Time | Record | What it says | Arrived |",
               "| --- | --- | --- | --- |"]
     lines += [
@@ -220,8 +322,20 @@ def _list(items: list[str]) -> str:
     return "<ul>" + "".join(f"<li>{h(item)}</li>" for item in items) + "</ul>"
 
 
-def to_html(decision: Decision) -> str:
+def to_html(decision: AnyDecision) -> str:
     """A self-contained page: evidence first, recommendation behind a disclosure."""
+    lifecycle = isinstance(decision, LifecycleDecision)
+    about = "\n".join(f"{h(label)} <code>{h(value)}</code>." for label, value in _case_facts(decision))
+    extra = "".join(f"<p>{h(line)}</p>\n" for line in _follow_up(decision))
+    if lifecycle and decision.checks:
+        extra += (
+            "<h3>Checks</h3>\n<table>\n<thead><tr><th scope=\"col\">Result</th>"
+            "<th scope=\"col\">What was checked</th><th scope=\"col\">Limit</th>"
+            "<th scope=\"col\">Records</th></tr></thead>\n<tbody>" + "".join(
+                f"<tr><th scope='row'>{h(c['result'])}<br><small>{h(c['reason_code'])}</small></th>"
+                f"<td>{h(c['summary'])}</td><td class='time'>{h(c['limit'] or '')}</td>"
+                f"<td>{h(', '.join(c['supporting_refs']))}</td></tr>" for c in decision.checks)
+            + "</tbody>\n</table>\n")
     timeline = "".join(
         f"<tr><td class='time'>{h(e['at'])}</td><td>{h(e['ref'])}</td><td>{h(e['note'])}</td>"
         f"<td class='time'>{h(e['arrived_at'] or '')}</td></tr>"
@@ -237,7 +351,7 @@ def to_html(decision: Decision) -> str:
     )
     unused = _list([f"{x['ref']}: {x['reason']}" for x in decision.exclusions]) \
         if decision.exclusions else "<p>Every visible record was used or shown as context.</p>"
-    delay = (f"<p>Time past approved end: {h(decision.delay_display)}</p>"
+    delay = (f"<p>{_DELAY[lifecycle]}: {h(decision.delay_display)}</p>"
              if decision.delay_seconds else "")
     return f"""<!doctype html>
 <html lang="en">
@@ -252,8 +366,7 @@ def to_html(decision: Decision) -> str:
 <main>
 <h1>{h(decision.case_id)} · {h(decision.title)}</h1>
 <p>Review cutoff <strong>{h(decision.as_of)}</strong> (display zone {h(decision.display_timezone)}).
-Host <code>{h(decision.host)}</code>. Member under review <code>{h(_who(decision.subject))}</code>.
-Group <code>{h(_who(decision.group))}</code>.</p>
+{about}</p>
 <p class="note">Synthetic lab case. Read the evidence and decide for yourself before opening the
 recommendation.</p>
 
@@ -278,7 +391,7 @@ recommendation.</p>
 {delay}
 <p>Supporting records: {h(', '.join(decision.supporting_refs) or 'none')}.
 Controlling record: {h(decision.controlling_evidence_ref or 'none')}.</p>
-<h3>Open questions</h3>
+{extra}<h3>Open questions</h3>
 {_list(decision.open_questions) if decision.open_questions else '<p>None recorded.</p>'}
 <h3>Next human action</h3>
 <p>{h(decision.next_human_action)}</p>
@@ -294,6 +407,6 @@ Controlling record: {h(decision.controlling_evidence_ref or 'none')}.</p>
 """
 
 
-def render(decision: Decision, output_format: str) -> str:
+def render(decision: AnyDecision, output_format: str) -> str:
     renderers = {"text": to_text, "json": to_json, "markdown": to_markdown, "html": to_html}
     return renderers[output_format](decision)

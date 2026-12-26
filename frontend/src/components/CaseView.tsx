@@ -3,9 +3,11 @@ import { api } from "../api";
 import { draftKey, useDraft } from "../drafts";
 import { clock, day, printable, when, zoneLabel } from "../format";
 import { caseHref, compareHref } from "../route";
+import { CASE_TYPES } from "../subject";
 import type { CaseEvidence, Decision } from "../types";
 import { useResource } from "../useResource";
 import { ApprovalPanel } from "./ApprovalPanel";
+import { ChangePanel } from "./ChangePanel";
 import { EvidenceList } from "./EvidenceList";
 import { Identity } from "./Identity";
 import { RecommendationPanel, type Earlier } from "./RecommendationPanel";
@@ -142,22 +144,7 @@ function Workspace({
   return (
     <>
       <dl className="facts">
-        <div>
-          <dt>Host</dt>
-          <dd>{printable(data.host)}</dd>
-        </div>
-        <div>
-          <dt>Member account</dt>
-          <dd>
-            <Identity value={data.member} />
-          </dd>
-        </div>
-        <div>
-          <dt>Group</dt>
-          <dd>
-            <Identity value={data.group} />
-          </dd>
-        </div>
+        <SubjectFacts data={data} />
         <div>
           <dt>Reviewing as of</dt>
           <dd>
@@ -166,7 +153,7 @@ function Workspace({
           </dd>
         </div>
         <div>
-          <dt>Approval deadline</dt>
+          <dt>{data.case_type === "admin_grant" ? "Approval deadline" : "Access should end by"}</dt>
           <dd>
             {data.deadline ? when(data.deadline, data.as_of) : "No agreed deadline visible"}
           </dd>
@@ -181,7 +168,11 @@ function Workspace({
       </dl>
 
       <div className="columns">
-        <ApprovalPanel data={data} />
+        {data.case_type === "admin_grant" ? (
+          <ApprovalPanel data={data} />
+        ) : (
+          <ChangePanel data={data} />
+        )}
         <EvidenceList
           data={data}
           cited={draft.cited}
@@ -200,6 +191,60 @@ function Workspace({
           earlier={earlier}
         />
       </div>
+    </>
+  );
+}
+
+/** What the case is about: an account on a host, or a person and an HR change. */
+function SubjectFacts({ data }: { data: CaseEvidence }) {
+  if (data.case_type === "admin_grant")
+    return (
+      <>
+        <div>
+          <dt>Host</dt>
+          <dd>{printable(data.host)}</dd>
+        </div>
+        <div>
+          <dt>Member account</dt>
+          <dd>
+            <Identity value={data.member} />
+          </dd>
+        </div>
+        <div>
+          <dt>Group</dt>
+          <dd>
+            <Identity value={data.group} />
+          </dd>
+        </div>
+      </>
+    );
+  return (
+    <>
+      <div>
+        <dt>Person</dt>
+        <dd>
+          {printable(data.person.name)}
+          <span className="sid">{data.person.id}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>Change</dt>
+        <dd>
+          {CASE_TYPES[data.case_type]}
+          <span className="sub">
+            {data.change ? `${data.change.status}, ${data.change.ref}` : "No agreed HR record"}
+          </span>
+        </dd>
+      </div>
+      {data.change && (
+        <div>
+          <dt>Takes effect</dt>
+          <dd>
+            {when(data.change.effective_at, data.as_of)}
+            <span className="sub">Known since {when(data.change.known_at, data.as_of)}</span>
+          </dd>
+        </div>
+      )}
     </>
   );
 }

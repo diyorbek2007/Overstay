@@ -2101,12 +2101,1826 @@
     }
    ],
    "title": "BRANCH-PC07 — Temporary administrator grant"
+  },
+  "DEP-05@2026-12-12T09:00:00+05:00": {
+   "as_of": "2026-12-12T09:00:00+05:00",
+   "case_id": "DEP-05",
+   "case_type": "departure",
+   "change": {
+    "effective_at": "2026-12-11T18:00:00+05:00",
+    "from_role": null,
+    "known_at": "2026-12-01T10:00:00+05:00",
+    "ref": "HR-1005",
+    "status": "confirmed",
+    "to_role": null
+   },
+   "checks": [
+    {
+     "account": {
+      "name": "kamolar.5",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2105"
+     },
+     "controlling_ref": "ST-1",
+     "delay_display": null,
+     "delay_seconds": null,
+     "exception_ref": null,
+     "limit": "2026-12-11T18:00:00+05:00",
+     "permission": null,
+     "reason_code": "ACCESS_ENDED",
+     "result": "CLOSE",
+     "subject": "account",
+     "summary": "Account kamolar.5: ST-1 shows it disabled at 2026-12-12 08:00.",
+     "supporting_refs": [
+      "HR-1005",
+      "LNK-2105",
+      "XL-DEP-05",
+      "ST-1"
+     ]
+    }
+   ],
+   "controlling_evidence_ref": "ST-1",
+   "deadline": "2026-12-11T18:00:00+05:00",
+   "decision_id": "DEC-DEP-05-20261212T040000Z",
+   "delay_display": null,
+   "delay_seconds": null,
+   "display_timezone": "+05:00",
+   "exclusions": [
+    {
+     "reason": "links an account to a different person",
+     "ref": "LNK-2155"
+    },
+    {
+     "reason": "an account that is not linked to this person",
+     "ref": "ST-2"
+    }
+   ],
+   "expiry_coincided": false,
+   "limitations": [
+    "Remaining access is a follow-up task, not evidence of misuse. An activity record shows that an account was used, not who used it.",
+    "Account status and permissions are known only at the collection times shown. Sessions that were already open, nested groups and other systems were not checked.",
+    "Role definitions describe expected access, not observed access.",
+    "Only records that had arrived by the review cutoff were considered.",
+    "A synthetic lab policy, not HR or legal advice and not a measure of real-world accuracy."
+   ],
+   "next_check_at": null,
+   "next_human_action": "Close the routine review and note the record that shows the access gone.",
+   "open_questions": [
+    "Another person, P-1055, has the same display name. Only link records were used to connect people and accounts.",
+    "Another account, S-1-5-21-3623811015-3361044348-30300820-2155, has the same display name. Only link records were used to connect people and accounts."
+   ],
+   "person": {
+    "id": "P-1005",
+    "name": "Kamola R."
+   },
+   "policy_version": "lifecycle-policy-1.0",
+   "reason_code": "ACCESS_ENDED",
+   "recommendation": "CLOSE",
+   "records": [
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "change": "departure",
+     "cited": true,
+     "effective_at": "2026-12-11T18:00:00+05:00",
+     "from_role": null,
+     "kind": "hr_record",
+     "person": {
+      "id": "P-1005",
+      "name": "Kamola R."
+     },
+     "ref": "HR-1005",
+     "source": "hr_export",
+     "status": "confirmed",
+     "supersedes_ref": null,
+     "to_role": null
+    },
+    {
+     "account": {
+      "name": "kamolar.5",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2105"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": true,
+     "kind": "account_link",
+     "link_status": "confirmed",
+     "person": {
+      "id": "P-1005",
+      "name": "Kamola R."
+     },
+     "ref": "LNK-2105",
+     "source": "identity_register",
+     "valid_from": "2026-01-01T09:00:00+05:00",
+     "valid_until": null
+    },
+    {
+     "account": {
+      "name": "kamolar.5",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2155"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": false,
+     "kind": "account_link",
+     "link_status": "confirmed",
+     "person": {
+      "id": "P-1055",
+      "name": "Kamola R."
+     },
+     "ref": "LNK-2155",
+     "source": "identity_register",
+     "valid_from": "2026-01-01T09:00:00+05:00",
+     "valid_until": null
+    },
+    {
+     "account": {
+      "name": "kamolar.5",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2105"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-12T08:00:05+05:00",
+     "at": "2026-12-12T08:00:00+05:00",
+     "cited": true,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "account_status",
+     "ref": "ST-1",
+     "source": "directory_status_export",
+     "status": "disabled"
+    },
+    {
+     "account": {
+      "name": "kamolar.5",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2155"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-12T08:00:05+05:00",
+     "at": "2026-12-12T08:00:00+05:00",
+     "cited": false,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "account_status",
+     "ref": "ST-2",
+     "source": "directory_status_export",
+     "status": "enabled"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-12T08:30:00+05:00",
+     "at": "2026-12-12T08:30:00+05:00",
+     "cited": true,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "exception_export",
+     "ref": "XL-DEP-05",
+     "source": "exception_register"
+    }
+   ],
+   "responsible_reviewer": "IT account administrator; HR confirms the last day",
+   "summary": "Account kamolar.5: ST-1 shows it disabled at 2026-12-12 08:00.",
+   "supporting_refs": [
+    "HR-1005",
+    "LNK-2105",
+    "XL-DEP-05",
+    "ST-1"
+   ],
+   "timeline": [
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "change_known",
+     "note": "Departure becomes known",
+     "ref": "HR-1005"
+    },
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-11T18:00:00+05:00",
+     "kind": "change_effective",
+     "note": "Departure takes effect (confirmed)",
+     "ref": "HR-1005"
+    },
+    {
+     "arrived_at": "2026-12-12T08:00:05+05:00",
+     "at": "2026-12-12T08:00:00+05:00",
+     "kind": "account_status",
+     "note": "kamolar.5 status: disabled",
+     "ref": "ST-1"
+    }
+   ],
+   "title": "Employee change review for P-1005",
+   "use_after_deadline_refs": []
+  },
+  "TRN-03@2026-12-01T10:00:00+05:00": {
+   "as_of": "2026-12-01T10:00:00+05:00",
+   "case_id": "TRN-03",
+   "case_type": "transfer",
+   "change": {
+    "effective_at": "2026-12-07T09:00:00+05:00",
+    "from_role": {
+     "id": "ROLE-FINANCE-CLERK",
+     "name": "Finance clerk"
+    },
+    "known_at": "2026-12-01T10:00:00+05:00",
+    "ref": "HR-2003",
+    "status": "confirmed",
+    "to_role": {
+     "id": "ROLE-SALES-REP",
+     "name": "Sales representative"
+    }
+   },
+   "checks": [],
+   "controlling_evidence_ref": "HR-2003",
+   "deadline": "2026-12-14T09:00:00+05:00",
+   "decision_id": "DEC-TRN-03-20261201T050000Z",
+   "delay_display": null,
+   "delay_seconds": null,
+   "display_timezone": "+05:00",
+   "exclusions": [],
+   "expiry_coincided": false,
+   "limitations": [
+    "Remaining access is a follow-up task, not evidence of misuse. An activity record shows that an account was used, not who used it.",
+    "Account status and permissions are known only at the collection times shown. Sessions that were already open, nested groups and other systems were not checked.",
+    "Role definitions describe expected access, not observed access.",
+    "Only records that had arrived by the review cutoff were considered.",
+    "A synthetic lab policy, not HR or legal advice and not a measure of real-world accuracy."
+   ],
+   "next_check_at": "2026-12-07T09:00:00+05:00",
+   "next_human_action": "Review again at the effective time with a new status export or access list.",
+   "open_questions": [],
+   "person": {
+    "id": "P-2003",
+    "name": "Rustam E."
+   },
+   "policy_version": "lifecycle-policy-1.0",
+   "reason_code": "CHANGE_NOT_YET_EFFECTIVE",
+   "recommendation": "WATCH",
+   "records": [
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "change": "transfer",
+     "cited": true,
+     "effective_at": "2026-12-07T09:00:00+05:00",
+     "from_role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "kind": "hr_record",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "HR-2003",
+     "source": "hr_export",
+     "status": "confirmed",
+     "supersedes_ref": null,
+     "to_role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     }
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": false,
+     "kind": "account_link",
+     "link_status": "confirmed",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "LNK-2203",
+     "source": "identity_register",
+     "valid_from": "2026-01-01T09:00:00+05:00",
+     "valid_until": null
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": false,
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-LEDGER",
+        "name": "General ledger"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "ROLE-FIN-v1",
+     "role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": false,
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      }
+     ],
+     "ref": "ROLE-SAL-v1",
+     "role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     },
+     "source": "role_catalog"
+    }
+   ],
+   "responsible_reviewer": "Owner of the previous department's resource",
+   "summary": "The transfer of Rustam E. takes effect at 2026-12-07 09:00. Nothing is due at 2026-12-01 10:00.",
+   "supporting_refs": [
+    "HR-2003"
+   ],
+   "timeline": [
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "change_known",
+     "note": "Transfer becomes known",
+     "ref": "HR-2003"
+    },
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-07T09:00:00+05:00",
+     "kind": "change_effective",
+     "note": "Transfer takes effect (confirmed)",
+     "ref": "HR-2003"
+    },
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-14T09:00:00+05:00",
+     "kind": "deadline",
+     "note": "Permitted overlap ends",
+     "ref": "HR-2003"
+    }
+   ],
+   "title": "Employee change review for P-2003",
+   "use_after_deadline_refs": []
+  },
+  "TRN-03@2026-12-07T09:00:00+05:00": {
+   "as_of": "2026-12-07T09:00:00+05:00",
+   "case_id": "TRN-03",
+   "case_type": "transfer",
+   "change": {
+    "effective_at": "2026-12-07T09:00:00+05:00",
+    "from_role": {
+     "id": "ROLE-FINANCE-CLERK",
+     "name": "Finance clerk"
+    },
+    "known_at": "2026-12-01T10:00:00+05:00",
+    "ref": "HR-2003",
+    "status": "confirmed",
+    "to_role": {
+     "id": "ROLE-SALES-REP",
+     "name": "Sales representative"
+    }
+   },
+   "checks": [
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "controlling_ref": "HR-2003",
+     "delay_display": null,
+     "delay_seconds": null,
+     "exception_ref": null,
+     "limit": "2026-12-14T09:00:00+05:00",
+     "permission": {
+      "permission": "read",
+      "resource": {
+       "id": "RES-LEDGER",
+       "name": "General ledger"
+      }
+     },
+     "reason_code": "OVERLAP_PERIOD_ACTIVE",
+     "result": "WATCH",
+     "subject": "permission",
+     "summary": "Read on General ledger for rustame.t3: the permitted overlap runs until 2026-12-14 09:00.",
+     "supporting_refs": [
+      "HR-2003",
+      "ROLE-FIN-v1",
+      "ROLE-SAL-v1",
+      "LNK-2203"
+     ]
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "controlling_ref": "HR-2003",
+     "delay_display": null,
+     "delay_seconds": null,
+     "exception_ref": null,
+     "limit": "2026-12-14T09:00:00+05:00",
+     "permission": {
+      "permission": "modify",
+      "resource": {
+       "id": "RES-PAYROLL",
+       "name": "Payroll share"
+      }
+     },
+     "reason_code": "OVERLAP_PERIOD_ACTIVE",
+     "result": "WATCH",
+     "subject": "permission",
+     "summary": "Modify on Payroll share for rustame.t3: the permitted overlap runs until 2026-12-14 09:00.",
+     "supporting_refs": [
+      "HR-2003",
+      "ROLE-FIN-v1",
+      "ROLE-SAL-v1",
+      "LNK-2203"
+     ]
+    }
+   ],
+   "controlling_evidence_ref": "HR-2003",
+   "deadline": "2026-12-14T09:00:00+05:00",
+   "decision_id": "DEC-TRN-03-20261207T040000Z",
+   "delay_display": null,
+   "delay_seconds": null,
+   "display_timezone": "+05:00",
+   "exclusions": [],
+   "expiry_coincided": false,
+   "limitations": [
+    "Remaining access is a follow-up task, not evidence of misuse. An activity record shows that an account was used, not who used it.",
+    "Account status and permissions are known only at the collection times shown. Sessions that were already open, nested groups and other systems were not checked.",
+    "Role definitions describe expected access, not observed access.",
+    "Only records that had arrived by the review cutoff were considered.",
+    "A synthetic lab policy, not HR or legal advice and not a measure of real-world accuracy."
+   ],
+   "next_check_at": "2026-12-14T09:00:00+05:00",
+   "next_human_action": "Review again when the overlap ends, with a new access list.",
+   "open_questions": [],
+   "person": {
+    "id": "P-2003",
+    "name": "Rustam E."
+   },
+   "policy_version": "lifecycle-policy-1.0",
+   "reason_code": "OVERLAP_PERIOD_ACTIVE",
+   "recommendation": "WATCH",
+   "records": [
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "change": "transfer",
+     "cited": true,
+     "effective_at": "2026-12-07T09:00:00+05:00",
+     "from_role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "kind": "hr_record",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "HR-2003",
+     "source": "hr_export",
+     "status": "confirmed",
+     "supersedes_ref": null,
+     "to_role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     }
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": true,
+     "kind": "account_link",
+     "link_status": "confirmed",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "LNK-2203",
+     "source": "identity_register",
+     "valid_from": "2026-01-01T09:00:00+05:00",
+     "valid_until": null
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": true,
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-LEDGER",
+        "name": "General ledger"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "ROLE-FIN-v1",
+     "role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": true,
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      }
+     ],
+     "ref": "ROLE-SAL-v1",
+     "role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     },
+     "source": "role_catalog"
+    }
+   ],
+   "responsible_reviewer": "Owner of the previous department's resource",
+   "summary": "Read on General ledger for rustame.t3: the permitted overlap runs until 2026-12-14 09:00. 2 of 2 checks gave this result.",
+   "supporting_refs": [
+    "HR-2003",
+    "ROLE-FIN-v1",
+    "ROLE-SAL-v1",
+    "LNK-2203"
+   ],
+   "timeline": [
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "change_known",
+     "note": "Transfer becomes known",
+     "ref": "HR-2003"
+    },
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-07T09:00:00+05:00",
+     "kind": "change_effective",
+     "note": "Transfer takes effect (confirmed)",
+     "ref": "HR-2003"
+    },
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-14T09:00:00+05:00",
+     "kind": "deadline",
+     "note": "Permitted overlap ends",
+     "ref": "HR-2003"
+    }
+   ],
+   "title": "Employee change review for P-2003",
+   "use_after_deadline_refs": []
+  },
+  "TRN-03@2026-12-14T09:00:00+05:00": {
+   "as_of": "2026-12-14T09:00:00+05:00",
+   "case_id": "TRN-03",
+   "case_type": "transfer",
+   "change": {
+    "effective_at": "2026-12-07T09:00:00+05:00",
+    "from_role": {
+     "id": "ROLE-FINANCE-CLERK",
+     "name": "Finance clerk"
+    },
+    "known_at": "2026-12-01T10:00:00+05:00",
+    "ref": "HR-2003",
+    "status": "confirmed",
+    "to_role": {
+     "id": "ROLE-SALES-REP",
+     "name": "Sales representative"
+    }
+   },
+   "checks": [
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "controlling_ref": "HR-2003",
+     "delay_display": null,
+     "delay_seconds": null,
+     "exception_ref": null,
+     "limit": "2026-12-14T09:00:00+05:00",
+     "permission": {
+      "permission": "read",
+      "resource": {
+       "id": "RES-LEDGER",
+       "name": "General ledger"
+      }
+     },
+     "reason_code": "NO_OBSERVATION",
+     "result": "VERIFY",
+     "subject": "permission",
+     "summary": "Read on General ledger for rustame.t3: no collection has arrived.",
+     "supporting_refs": [
+      "HR-2003",
+      "ROLE-FIN-v1",
+      "ROLE-SAL-v1",
+      "LNK-2203"
+     ]
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "controlling_ref": "HR-2003",
+     "delay_display": null,
+     "delay_seconds": null,
+     "exception_ref": null,
+     "limit": "2026-12-14T09:00:00+05:00",
+     "permission": {
+      "permission": "modify",
+      "resource": {
+       "id": "RES-PAYROLL",
+       "name": "Payroll share"
+      }
+     },
+     "reason_code": "NO_OBSERVATION",
+     "result": "VERIFY",
+     "subject": "permission",
+     "summary": "Modify on Payroll share for rustame.t3: no collection has arrived.",
+     "supporting_refs": [
+      "HR-2003",
+      "ROLE-FIN-v1",
+      "ROLE-SAL-v1",
+      "LNK-2203"
+     ]
+    }
+   ],
+   "controlling_evidence_ref": "HR-2003",
+   "deadline": "2026-12-14T09:00:00+05:00",
+   "decision_id": "DEC-TRN-03-20261214T040000Z",
+   "delay_display": null,
+   "delay_seconds": null,
+   "display_timezone": "+05:00",
+   "exclusions": [],
+   "expiry_coincided": false,
+   "limitations": [
+    "Remaining access is a follow-up task, not evidence of misuse. An activity record shows that an account was used, not who used it.",
+    "Account status and permissions are known only at the collection times shown. Sessions that were already open, nested groups and other systems were not checked.",
+    "Role definitions describe expected access, not observed access.",
+    "Only records that had arrived by the review cutoff were considered.",
+    "A synthetic lab policy, not HR or legal advice and not a measure of real-world accuracy."
+   ],
+   "next_check_at": null,
+   "next_human_action": "Request a status export or access list for the account.",
+   "open_questions": [
+    "0 of 2 checks are settled; see each one."
+   ],
+   "person": {
+    "id": "P-2003",
+    "name": "Rustam E."
+   },
+   "policy_version": "lifecycle-policy-1.0",
+   "reason_code": "NO_OBSERVATION",
+   "recommendation": "VERIFY",
+   "records": [
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "change": "transfer",
+     "cited": true,
+     "effective_at": "2026-12-07T09:00:00+05:00",
+     "from_role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "kind": "hr_record",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "HR-2003",
+     "source": "hr_export",
+     "status": "confirmed",
+     "supersedes_ref": null,
+     "to_role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     }
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": true,
+     "kind": "account_link",
+     "link_status": "confirmed",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "LNK-2203",
+     "source": "identity_register",
+     "valid_from": "2026-01-01T09:00:00+05:00",
+     "valid_until": null
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": true,
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-LEDGER",
+        "name": "General ledger"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "ROLE-FIN-v1",
+     "role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": true,
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      }
+     ],
+     "ref": "ROLE-SAL-v1",
+     "role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     },
+     "source": "role_catalog"
+    }
+   ],
+   "responsible_reviewer": "Owner of the previous department's resource",
+   "summary": "Read on General ledger for rustame.t3: no collection has arrived. 2 of 2 checks gave this result.",
+   "supporting_refs": [
+    "HR-2003",
+    "ROLE-FIN-v1",
+    "ROLE-SAL-v1",
+    "LNK-2203"
+   ],
+   "timeline": [
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "change_known",
+     "note": "Transfer becomes known",
+     "ref": "HR-2003"
+    },
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-07T09:00:00+05:00",
+     "kind": "change_effective",
+     "note": "Transfer takes effect (confirmed)",
+     "ref": "HR-2003"
+    },
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-14T09:00:00+05:00",
+     "kind": "deadline",
+     "note": "Permitted overlap ends",
+     "ref": "HR-2003"
+    }
+   ],
+   "title": "Employee change review for P-2003",
+   "use_after_deadline_refs": []
+  },
+  "TRN-03@2026-12-14T10:00:05+05:00": {
+   "as_of": "2026-12-14T10:00:05+05:00",
+   "case_id": "TRN-03",
+   "case_type": "transfer",
+   "change": {
+    "effective_at": "2026-12-07T09:00:00+05:00",
+    "from_role": {
+     "id": "ROLE-FINANCE-CLERK",
+     "name": "Finance clerk"
+    },
+    "known_at": "2026-12-01T10:00:00+05:00",
+    "ref": "HR-2003",
+    "status": "confirmed",
+    "to_role": {
+     "id": "ROLE-SALES-REP",
+     "name": "Sales representative"
+    }
+   },
+   "checks": [
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "controlling_ref": "AL-1",
+     "delay_display": null,
+     "delay_seconds": null,
+     "exception_ref": null,
+     "limit": "2026-12-14T09:00:00+05:00",
+     "permission": {
+      "permission": "read",
+      "resource": {
+       "id": "RES-LEDGER",
+       "name": "General ledger"
+      }
+     },
+     "reason_code": "ACCESS_ENDED",
+     "result": "CLOSE",
+     "subject": "permission",
+     "summary": "Read on General ledger for rustame.t3: AL-1 no longer lists it at 2026-12-14 10:00.",
+     "supporting_refs": [
+      "HR-2003",
+      "ROLE-FIN-v1",
+      "ROLE-SAL-v1",
+      "LNK-2203",
+      "AL-1"
+     ]
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "controlling_ref": "AL-1",
+     "delay_display": null,
+     "delay_seconds": null,
+     "exception_ref": null,
+     "limit": "2026-12-14T09:00:00+05:00",
+     "permission": {
+      "permission": "modify",
+      "resource": {
+       "id": "RES-PAYROLL",
+       "name": "Payroll share"
+      }
+     },
+     "reason_code": "EXCEPTION_SOURCE_UNAVAILABLE",
+     "result": "VERIFY",
+     "subject": "permission",
+     "summary": "Modify on Payroll share for rustame.t3: seen at or after 2026-12-14 09:00, but no exception list has arrived, so an approved exception cannot be ruled out.",
+     "supporting_refs": [
+      "HR-2003",
+      "ROLE-FIN-v1",
+      "ROLE-SAL-v1",
+      "LNK-2203",
+      "AL-1"
+     ]
+    }
+   ],
+   "controlling_evidence_ref": "AL-1",
+   "deadline": "2026-12-14T09:00:00+05:00",
+   "decision_id": "DEC-TRN-03-20261214T050005Z",
+   "delay_display": null,
+   "delay_seconds": null,
+   "display_timezone": "+05:00",
+   "exclusions": [],
+   "expiry_coincided": false,
+   "limitations": [
+    "Remaining access is a follow-up task, not evidence of misuse. An activity record shows that an account was used, not who used it.",
+    "Account status and permissions are known only at the collection times shown. Sessions that were already open, nested groups and other systems were not checked.",
+    "Role definitions describe expected access, not observed access.",
+    "Only records that had arrived by the review cutoff were considered.",
+    "A synthetic lab policy, not HR or legal advice and not a measure of real-world accuracy."
+   ],
+   "next_check_at": null,
+   "next_human_action": "Collect a complete exception list, then judge the remaining access again.",
+   "open_questions": [
+    "1 of 2 checks are settled; see each one."
+   ],
+   "person": {
+    "id": "P-2003",
+    "name": "Rustam E."
+   },
+   "policy_version": "lifecycle-policy-1.0",
+   "reason_code": "EXCEPTION_SOURCE_UNAVAILABLE",
+   "recommendation": "VERIFY",
+   "records": [
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "change": "transfer",
+     "cited": true,
+     "effective_at": "2026-12-07T09:00:00+05:00",
+     "from_role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "kind": "hr_record",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "HR-2003",
+     "source": "hr_export",
+     "status": "confirmed",
+     "supersedes_ref": null,
+     "to_role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     }
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": true,
+     "kind": "account_link",
+     "link_status": "confirmed",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "LNK-2203",
+     "source": "identity_register",
+     "valid_from": "2026-01-01T09:00:00+05:00",
+     "valid_until": null
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": true,
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-LEDGER",
+        "name": "General ledger"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "ROLE-FIN-v1",
+     "role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": true,
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      }
+     ],
+     "ref": "ROLE-SAL-v1",
+     "role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-14T10:00:05+05:00",
+     "at": "2026-12-14T10:00:00+05:00",
+     "cited": true,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "access_list",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "AL-1",
+     "source": "resource_access_export"
+    }
+   ],
+   "responsible_reviewer": "Owner of the previous department's resource",
+   "summary": "Modify on Payroll share for rustame.t3: seen at or after 2026-12-14 09:00, but no exception list has arrived, so an approved exception cannot be ruled out. 1 of 2 checks gave this result.",
+   "supporting_refs": [
+    "HR-2003",
+    "ROLE-FIN-v1",
+    "ROLE-SAL-v1",
+    "LNK-2203",
+    "AL-1"
+   ],
+   "timeline": [
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "change_known",
+     "note": "Transfer becomes known",
+     "ref": "HR-2003"
+    },
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-07T09:00:00+05:00",
+     "kind": "change_effective",
+     "note": "Transfer takes effect (confirmed)",
+     "ref": "HR-2003"
+    },
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-14T09:00:00+05:00",
+     "kind": "deadline",
+     "note": "Permitted overlap ends",
+     "ref": "HR-2003"
+    },
+    {
+     "arrived_at": "2026-12-14T10:00:05+05:00",
+     "at": "2026-12-14T10:00:00+05:00",
+     "kind": "access_list",
+     "note": "rustame.t3 holds: modify on Customer database, read on Intranet, modify on Payroll share",
+     "ref": "AL-1"
+    }
+   ],
+   "title": "Employee change review for P-2003",
+   "use_after_deadline_refs": []
+  },
+  "TRN-03@2026-12-14T10:30:00+05:00": {
+   "as_of": "2026-12-14T10:30:00+05:00",
+   "case_id": "TRN-03",
+   "case_type": "transfer",
+   "change": {
+    "effective_at": "2026-12-07T09:00:00+05:00",
+    "from_role": {
+     "id": "ROLE-FINANCE-CLERK",
+     "name": "Finance clerk"
+    },
+    "known_at": "2026-12-01T10:00:00+05:00",
+    "ref": "HR-2003",
+    "status": "confirmed",
+    "to_role": {
+     "id": "ROLE-SALES-REP",
+     "name": "Sales representative"
+    }
+   },
+   "checks": [
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "controlling_ref": "AL-1",
+     "delay_display": null,
+     "delay_seconds": null,
+     "exception_ref": null,
+     "limit": "2026-12-14T09:00:00+05:00",
+     "permission": {
+      "permission": "read",
+      "resource": {
+       "id": "RES-LEDGER",
+       "name": "General ledger"
+      }
+     },
+     "reason_code": "ACCESS_ENDED",
+     "result": "CLOSE",
+     "subject": "permission",
+     "summary": "Read on General ledger for rustame.t3: AL-1 no longer lists it at 2026-12-14 10:00.",
+     "supporting_refs": [
+      "HR-2003",
+      "ROLE-FIN-v1",
+      "ROLE-SAL-v1",
+      "LNK-2203",
+      "XL-TRN-03",
+      "AL-1"
+     ]
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "controlling_ref": "AL-1",
+     "delay_display": "1h 00m 00s",
+     "delay_seconds": 3600,
+     "exception_ref": null,
+     "limit": "2026-12-14T09:00:00+05:00",
+     "permission": {
+      "permission": "modify",
+      "resource": {
+       "id": "RES-PAYROLL",
+       "name": "Payroll share"
+      }
+     },
+     "reason_code": "ACCESS_REMAINS_AFTER_DEADLINE",
+     "result": "ESCALATE",
+     "subject": "permission",
+     "summary": "Modify on Payroll share for rustame.t3: AL-1 still lists it at 2026-12-14 10:00, 1h 00m 00s after the 2026-12-14 09:00 deadline.",
+     "supporting_refs": [
+      "HR-2003",
+      "ROLE-FIN-v1",
+      "ROLE-SAL-v1",
+      "LNK-2203",
+      "XL-TRN-03",
+      "AL-1"
+     ]
+    }
+   ],
+   "controlling_evidence_ref": "AL-1",
+   "deadline": "2026-12-14T09:00:00+05:00",
+   "decision_id": "DEC-TRN-03-20261214T053000Z",
+   "delay_display": "1h 00m 00s",
+   "delay_seconds": 3600,
+   "display_timezone": "+05:00",
+   "exclusions": [],
+   "expiry_coincided": false,
+   "limitations": [
+    "Remaining access is a follow-up task, not evidence of misuse. An activity record shows that an account was used, not who used it.",
+    "Account status and permissions are known only at the collection times shown. Sessions that were already open, nested groups and other systems were not checked.",
+    "Role definitions describe expected access, not observed access.",
+    "Only records that had arrived by the review cutoff were considered.",
+    "A synthetic lab policy, not HR or legal advice and not a measure of real-world accuracy."
+   ],
+   "next_check_at": null,
+   "next_human_action": "Escalate to the responsible reviewer: confirm whether an exception exists. If not, ask an authorized administrator to end the access.",
+   "open_questions": [
+    "No visible record shows the account being used after the deadline. That does not prove it was not used."
+   ],
+   "person": {
+    "id": "P-2003",
+    "name": "Rustam E."
+   },
+   "policy_version": "lifecycle-policy-1.0",
+   "reason_code": "ACCESS_REMAINS_AFTER_DEADLINE",
+   "recommendation": "ESCALATE",
+   "records": [
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "change": "transfer",
+     "cited": true,
+     "effective_at": "2026-12-07T09:00:00+05:00",
+     "from_role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "kind": "hr_record",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "HR-2003",
+     "source": "hr_export",
+     "status": "confirmed",
+     "supersedes_ref": null,
+     "to_role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     }
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": true,
+     "kind": "account_link",
+     "link_status": "confirmed",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "LNK-2203",
+     "source": "identity_register",
+     "valid_from": "2026-01-01T09:00:00+05:00",
+     "valid_until": null
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": true,
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-LEDGER",
+        "name": "General ledger"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "ROLE-FIN-v1",
+     "role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": true,
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      }
+     ],
+     "ref": "ROLE-SAL-v1",
+     "role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-14T10:00:05+05:00",
+     "at": "2026-12-14T10:00:00+05:00",
+     "cited": true,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "access_list",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "AL-1",
+     "source": "resource_access_export"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-14T10:30:00+05:00",
+     "at": "2026-12-14T10:30:00+05:00",
+     "cited": true,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "exception_export",
+     "ref": "XL-TRN-03",
+     "source": "exception_register"
+    }
+   ],
+   "responsible_reviewer": "Owner of the previous department's resource",
+   "summary": "Modify on Payroll share for rustame.t3: AL-1 still lists it at 2026-12-14 10:00, 1h 00m 00s after the 2026-12-14 09:00 deadline. 1 of 2 checks gave this result.",
+   "supporting_refs": [
+    "HR-2003",
+    "ROLE-FIN-v1",
+    "ROLE-SAL-v1",
+    "LNK-2203",
+    "XL-TRN-03",
+    "AL-1"
+   ],
+   "timeline": [
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "change_known",
+     "note": "Transfer becomes known",
+     "ref": "HR-2003"
+    },
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-07T09:00:00+05:00",
+     "kind": "change_effective",
+     "note": "Transfer takes effect (confirmed)",
+     "ref": "HR-2003"
+    },
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-14T09:00:00+05:00",
+     "kind": "deadline",
+     "note": "Permitted overlap ends",
+     "ref": "HR-2003"
+    },
+    {
+     "arrived_at": "2026-12-14T10:00:05+05:00",
+     "at": "2026-12-14T10:00:00+05:00",
+     "kind": "access_list",
+     "note": "rustame.t3 holds: modify on Customer database, read on Intranet, modify on Payroll share",
+     "ref": "AL-1"
+    }
+   ],
+   "title": "Employee change review for P-2003",
+   "use_after_deadline_refs": []
+  },
+  "TRN-03@2026-12-14T11:00:00+05:00": {
+   "as_of": "2026-12-14T11:00:00+05:00",
+   "case_id": "TRN-03",
+   "case_type": "transfer",
+   "change": {
+    "effective_at": "2026-12-07T09:00:00+05:00",
+    "from_role": {
+     "id": "ROLE-FINANCE-CLERK",
+     "name": "Finance clerk"
+    },
+    "known_at": "2026-12-01T10:00:00+05:00",
+    "ref": "HR-2003",
+    "status": "confirmed",
+    "to_role": {
+     "id": "ROLE-SALES-REP",
+     "name": "Sales representative"
+    }
+   },
+   "checks": [
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "controlling_ref": "AL-1",
+     "delay_display": null,
+     "delay_seconds": null,
+     "exception_ref": null,
+     "limit": "2026-12-14T09:00:00+05:00",
+     "permission": {
+      "permission": "read",
+      "resource": {
+       "id": "RES-LEDGER",
+       "name": "General ledger"
+      }
+     },
+     "reason_code": "ACCESS_ENDED",
+     "result": "CLOSE",
+     "subject": "permission",
+     "summary": "Read on General ledger for rustame.t3: AL-1 no longer lists it at 2026-12-14 10:00.",
+     "supporting_refs": [
+      "HR-2003",
+      "ROLE-FIN-v1",
+      "ROLE-SAL-v1",
+      "LNK-2203",
+      "XL-TRN-03",
+      "AL-1"
+     ]
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "controlling_ref": "AL-1",
+     "delay_display": "1h 00m 00s",
+     "delay_seconds": 3600,
+     "exception_ref": null,
+     "limit": "2026-12-14T09:00:00+05:00",
+     "permission": {
+      "permission": "modify",
+      "resource": {
+       "id": "RES-PAYROLL",
+       "name": "Payroll share"
+      }
+     },
+     "reason_code": "ACCESS_REMAINS_AFTER_DEADLINE",
+     "result": "ESCALATE",
+     "subject": "permission",
+     "summary": "Modify on Payroll share for rustame.t3: AL-1 still lists it at 2026-12-14 10:00, 1h 00m 00s after the 2026-12-14 09:00 deadline.",
+     "supporting_refs": [
+      "HR-2003",
+      "ROLE-FIN-v1",
+      "ROLE-SAL-v1",
+      "LNK-2203",
+      "XL-TRN-03",
+      "AL-1"
+     ]
+    }
+   ],
+   "controlling_evidence_ref": "AL-1",
+   "deadline": "2026-12-14T09:00:00+05:00",
+   "decision_id": "DEC-TRN-03-20261214T060000Z",
+   "delay_display": "1h 00m 00s",
+   "delay_seconds": 3600,
+   "display_timezone": "+05:00",
+   "exclusions": [],
+   "expiry_coincided": false,
+   "limitations": [
+    "Remaining access is a follow-up task, not evidence of misuse. An activity record shows that an account was used, not who used it.",
+    "Account status and permissions are known only at the collection times shown. Sessions that were already open, nested groups and other systems were not checked.",
+    "Role definitions describe expected access, not observed access.",
+    "Only records that had arrived by the review cutoff were considered.",
+    "A synthetic lab policy, not HR or legal advice and not a measure of real-world accuracy."
+   ],
+   "next_check_at": null,
+   "next_human_action": "Escalate to the responsible reviewer: confirm whether an exception exists. If not, ask an authorized administrator to end the access.",
+   "open_questions": [
+    "No visible record shows the account being used after the deadline. That does not prove it was not used."
+   ],
+   "person": {
+    "id": "P-2003",
+    "name": "Rustam E."
+   },
+   "policy_version": "lifecycle-policy-1.0",
+   "reason_code": "ACCESS_REMAINS_AFTER_DEADLINE",
+   "recommendation": "ESCALATE",
+   "records": [
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "change": "transfer",
+     "cited": true,
+     "effective_at": "2026-12-07T09:00:00+05:00",
+     "from_role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "kind": "hr_record",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "HR-2003",
+     "source": "hr_export",
+     "status": "confirmed",
+     "supersedes_ref": null,
+     "to_role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     }
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": true,
+     "kind": "account_link",
+     "link_status": "confirmed",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "LNK-2203",
+     "source": "identity_register",
+     "valid_from": "2026-01-01T09:00:00+05:00",
+     "valid_until": null
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": true,
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-LEDGER",
+        "name": "General ledger"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "ROLE-FIN-v1",
+     "role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "cited": true,
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      }
+     ],
+     "ref": "ROLE-SAL-v1",
+     "role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-14T10:00:05+05:00",
+     "at": "2026-12-14T10:00:00+05:00",
+     "cited": true,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "access_list",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "AL-1",
+     "source": "resource_access_export"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-14T10:30:00+05:00",
+     "at": "2026-12-14T10:30:00+05:00",
+     "cited": true,
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "exception_export",
+     "ref": "XL-TRN-03",
+     "source": "exception_register"
+    }
+   ],
+   "responsible_reviewer": "Owner of the previous department's resource",
+   "summary": "Modify on Payroll share for rustame.t3: AL-1 still lists it at 2026-12-14 10:00, 1h 00m 00s after the 2026-12-14 09:00 deadline. 1 of 2 checks gave this result.",
+   "supporting_refs": [
+    "HR-2003",
+    "ROLE-FIN-v1",
+    "ROLE-SAL-v1",
+    "LNK-2203",
+    "XL-TRN-03",
+    "AL-1"
+   ],
+   "timeline": [
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "change_known",
+     "note": "Transfer becomes known",
+     "ref": "HR-2003"
+    },
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-07T09:00:00+05:00",
+     "kind": "change_effective",
+     "note": "Transfer takes effect (confirmed)",
+     "ref": "HR-2003"
+    },
+    {
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-14T09:00:00+05:00",
+     "kind": "deadline",
+     "note": "Permitted overlap ends",
+     "ref": "HR-2003"
+    },
+    {
+     "arrived_at": "2026-12-14T10:00:05+05:00",
+     "at": "2026-12-14T10:00:00+05:00",
+     "kind": "access_list",
+     "note": "rustame.t3 holds: modify on Customer database, read on Intranet, modify on Payroll share",
+     "ref": "AL-1"
+    }
+   ],
+   "title": "Employee change review for P-2003",
+   "use_after_deadline_refs": []
   }
  },
  "evidence": {
   "CASE-01@2026-12-10T08:55:00+05:00": {
    "as_of": "2026-12-10T08:55:00+05:00",
    "case_id": "CASE-01",
+   "case_type": "admin_grant",
    "contradictions": [],
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
@@ -2180,6 +3994,7 @@
   "CASE-01@2026-12-10T09:04:05+05:00": {
    "as_of": "2026-12-10T09:04:05+05:00",
    "case_id": "CASE-01",
+   "case_type": "admin_grant",
    "contradictions": [],
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
@@ -2280,6 +4095,7 @@
   "CASE-01@2026-12-10T09:26:00+05:00": {
    "as_of": "2026-12-10T09:26:00+05:00",
    "case_id": "CASE-01",
+   "case_type": "admin_grant",
    "contradictions": [],
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
@@ -2407,6 +4223,7 @@
   "CASE-01@2026-12-10T09:30:00+05:00": {
    "as_of": "2026-12-10T09:30:00+05:00",
    "case_id": "CASE-01",
+   "case_type": "admin_grant",
    "contradictions": [],
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
@@ -2534,6 +4351,7 @@
   "CASE-01@2026-12-10T09:45:00+05:00": {
    "as_of": "2026-12-10T09:45:00+05:00",
    "case_id": "CASE-01",
+   "case_type": "admin_grant",
    "contradictions": [],
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
@@ -2661,6 +4479,7 @@
   "CASE-02@2026-12-10T09:42:01+05:00": {
    "as_of": "2026-12-10T09:42:01+05:00",
    "case_id": "CASE-02",
+   "case_type": "admin_grant",
    "contradictions": [],
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
@@ -2761,6 +4580,7 @@
   "CASE-02@2026-12-10T09:45:00+05:00": {
    "as_of": "2026-12-10T09:45:00+05:00",
    "case_id": "CASE-02",
+   "case_type": "admin_grant",
    "contradictions": [],
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
@@ -2892,6 +4712,7 @@
   "CASE-18@2026-12-10T08:55:00+05:00": {
    "as_of": "2026-12-10T08:55:00+05:00",
    "case_id": "CASE-18",
+   "case_type": "admin_grant",
    "contradictions": [],
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
@@ -2965,6 +4786,7 @@
   "CASE-18@2026-12-10T09:04:05+05:00": {
    "as_of": "2026-12-10T09:04:05+05:00",
    "case_id": "CASE-18",
+   "case_type": "admin_grant",
    "contradictions": [],
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
@@ -3065,6 +4887,7 @@
   "CASE-18@2026-12-10T09:20:00+05:00": {
    "as_of": "2026-12-10T09:20:00+05:00",
    "case_id": "CASE-18",
+   "case_type": "admin_grant",
    "contradictions": [],
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
@@ -3165,6 +4988,7 @@
   "CASE-18@2026-12-10T09:30:00+05:00": {
    "as_of": "2026-12-10T09:30:00+05:00",
    "case_id": "CASE-18",
+   "case_type": "admin_grant",
    "contradictions": [],
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
@@ -3265,6 +5089,7 @@
   "CASE-18@2026-12-10T09:45:00+05:00": {
    "as_of": "2026-12-10T09:45:00+05:00",
    "case_id": "CASE-18",
+   "case_type": "admin_grant",
    "contradictions": [],
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
@@ -3365,6 +5190,7 @@
   "CASE-18@2026-12-10T09:50:00+05:00": {
    "as_of": "2026-12-10T09:50:00+05:00",
    "case_id": "CASE-18",
+   "case_type": "admin_grant",
    "contradictions": [],
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
@@ -3492,6 +5318,7 @@
   "CASE-18@2026-12-10T09:51:00+05:00": {
    "as_of": "2026-12-10T09:51:00+05:00",
    "case_id": "CASE-18",
+   "case_type": "admin_grant",
    "contradictions": [],
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
@@ -3615,12 +5442,1210 @@
    "versions": [
     1
    ]
+  },
+  "DEP-05@2026-12-12T09:00:00+05:00": {
+   "as_of": "2026-12-12T09:00:00+05:00",
+   "case_id": "DEP-05",
+   "case_type": "departure",
+   "change": {
+    "effective_at": "2026-12-11T18:00:00+05:00",
+    "from_role": null,
+    "known_at": "2026-12-01T10:00:00+05:00",
+    "ref": "HR-1005",
+    "status": "confirmed",
+    "to_role": null
+   },
+   "contradictions": [],
+   "deadline": "2026-12-11T18:00:00+05:00",
+   "default_as_of": "2026-12-12T09:00:00+05:00",
+   "display_timezone": "+05:00",
+   "duplicates": [],
+   "evidence_sha256": "761f455e2dcc4769a3d452bd80e722876c72752ed20a8fa4537345fa6ce81e69",
+   "evidence_version": 1,
+   "imported_at": "2026-01-01T00:00:00.000000Z",
+   "latest_record_at": "2026-12-12T08:30:00+05:00",
+   "person": {
+    "id": "P-1005",
+    "name": "Kamola R."
+   },
+   "records": [
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "change": "departure",
+     "effective_at": "2026-12-11T18:00:00+05:00",
+     "from_role": null,
+     "kind": "hr_record",
+     "person": {
+      "id": "P-1005",
+      "name": "Kamola R."
+     },
+     "ref": "HR-1005",
+     "source": "hr_export",
+     "status": "confirmed",
+     "supersedes_ref": null,
+     "to_role": null
+    },
+    {
+     "account": {
+      "name": "kamolar.5",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2105"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "account_link",
+     "link_status": "confirmed",
+     "person": {
+      "id": "P-1005",
+      "name": "Kamola R."
+     },
+     "ref": "LNK-2105",
+     "source": "identity_register",
+     "valid_from": "2026-01-01T09:00:00+05:00",
+     "valid_until": null
+    },
+    {
+     "account": {
+      "name": "kamolar.5",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2155"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "account_link",
+     "link_status": "confirmed",
+     "person": {
+      "id": "P-1055",
+      "name": "Kamola R."
+     },
+     "ref": "LNK-2155",
+     "source": "identity_register",
+     "valid_from": "2026-01-01T09:00:00+05:00",
+     "valid_until": null
+    },
+    {
+     "account": {
+      "name": "kamolar.5",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2105"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-12T08:00:05+05:00",
+     "at": "2026-12-12T08:00:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "account_status",
+     "ref": "ST-1",
+     "source": "directory_status_export",
+     "status": "disabled"
+    },
+    {
+     "account": {
+      "name": "kamolar.5",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2155"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-12T08:00:05+05:00",
+     "at": "2026-12-12T08:00:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "account_status",
+     "ref": "ST-2",
+     "source": "directory_status_export",
+     "status": "enabled"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-12T08:30:00+05:00",
+     "at": "2026-12-12T08:30:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "exception_export",
+     "ref": "XL-DEP-05",
+     "source": "exception_register"
+    }
+   ],
+   "sources": [
+    {
+     "kind": "exception_export",
+     "ref": "XL-DEP-05",
+     "status": "complete"
+    },
+    {
+     "kind": "account_status",
+     "ref": "ST-1",
+     "status": "complete"
+    },
+    {
+     "kind": "account_status",
+     "ref": "ST-2",
+     "status": "complete"
+    }
+   ],
+   "title": "Employee change review for P-1005",
+   "versions": [
+    1
+   ]
+  },
+  "TRN-03@2026-12-01T10:00:00+05:00": {
+   "as_of": "2026-12-01T10:00:00+05:00",
+   "case_id": "TRN-03",
+   "case_type": "transfer",
+   "change": {
+    "effective_at": "2026-12-07T09:00:00+05:00",
+    "from_role": {
+     "id": "ROLE-FINANCE-CLERK",
+     "name": "Finance clerk"
+    },
+    "known_at": "2026-12-01T10:00:00+05:00",
+    "ref": "HR-2003",
+    "status": "confirmed",
+    "to_role": {
+     "id": "ROLE-SALES-REP",
+     "name": "Sales representative"
+    }
+   },
+   "contradictions": [],
+   "deadline": "2026-12-14T09:00:00+05:00",
+   "default_as_of": "2026-12-14T11:00:00+05:00",
+   "display_timezone": "+05:00",
+   "duplicates": [],
+   "evidence_sha256": "03a3e3987ffc224a0e6e11e804ecc0426a8ab4018b6ce4b04c1d704cf1e42269",
+   "evidence_version": 1,
+   "imported_at": "2026-01-01T00:00:00.000000Z",
+   "latest_record_at": null,
+   "person": {
+    "id": "P-2003",
+    "name": "Rustam E."
+   },
+   "records": [
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "change": "transfer",
+     "effective_at": "2026-12-07T09:00:00+05:00",
+     "from_role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "kind": "hr_record",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "HR-2003",
+     "source": "hr_export",
+     "status": "confirmed",
+     "supersedes_ref": null,
+     "to_role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     }
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "account_link",
+     "link_status": "confirmed",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "LNK-2203",
+     "source": "identity_register",
+     "valid_from": "2026-01-01T09:00:00+05:00",
+     "valid_until": null
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-LEDGER",
+        "name": "General ledger"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "ROLE-FIN-v1",
+     "role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      }
+     ],
+     "ref": "ROLE-SAL-v1",
+     "role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     },
+     "source": "role_catalog"
+    }
+   ],
+   "sources": [
+    {
+     "kind": "exception_export",
+     "ref": null,
+     "status": "not_available"
+    }
+   ],
+   "title": "Employee change review for P-2003",
+   "versions": [
+    1
+   ]
+  },
+  "TRN-03@2026-12-07T09:00:00+05:00": {
+   "as_of": "2026-12-07T09:00:00+05:00",
+   "case_id": "TRN-03",
+   "case_type": "transfer",
+   "change": {
+    "effective_at": "2026-12-07T09:00:00+05:00",
+    "from_role": {
+     "id": "ROLE-FINANCE-CLERK",
+     "name": "Finance clerk"
+    },
+    "known_at": "2026-12-01T10:00:00+05:00",
+    "ref": "HR-2003",
+    "status": "confirmed",
+    "to_role": {
+     "id": "ROLE-SALES-REP",
+     "name": "Sales representative"
+    }
+   },
+   "contradictions": [],
+   "deadline": "2026-12-14T09:00:00+05:00",
+   "default_as_of": "2026-12-14T11:00:00+05:00",
+   "display_timezone": "+05:00",
+   "duplicates": [],
+   "evidence_sha256": "03a3e3987ffc224a0e6e11e804ecc0426a8ab4018b6ce4b04c1d704cf1e42269",
+   "evidence_version": 1,
+   "imported_at": "2026-01-01T00:00:00.000000Z",
+   "latest_record_at": null,
+   "person": {
+    "id": "P-2003",
+    "name": "Rustam E."
+   },
+   "records": [
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "change": "transfer",
+     "effective_at": "2026-12-07T09:00:00+05:00",
+     "from_role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "kind": "hr_record",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "HR-2003",
+     "source": "hr_export",
+     "status": "confirmed",
+     "supersedes_ref": null,
+     "to_role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     }
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "account_link",
+     "link_status": "confirmed",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "LNK-2203",
+     "source": "identity_register",
+     "valid_from": "2026-01-01T09:00:00+05:00",
+     "valid_until": null
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-LEDGER",
+        "name": "General ledger"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "ROLE-FIN-v1",
+     "role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      }
+     ],
+     "ref": "ROLE-SAL-v1",
+     "role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     },
+     "source": "role_catalog"
+    }
+   ],
+   "sources": [
+    {
+     "kind": "exception_export",
+     "ref": null,
+     "status": "not_available"
+    }
+   ],
+   "title": "Employee change review for P-2003",
+   "versions": [
+    1
+   ]
+  },
+  "TRN-03@2026-12-14T09:00:00+05:00": {
+   "as_of": "2026-12-14T09:00:00+05:00",
+   "case_id": "TRN-03",
+   "case_type": "transfer",
+   "change": {
+    "effective_at": "2026-12-07T09:00:00+05:00",
+    "from_role": {
+     "id": "ROLE-FINANCE-CLERK",
+     "name": "Finance clerk"
+    },
+    "known_at": "2026-12-01T10:00:00+05:00",
+    "ref": "HR-2003",
+    "status": "confirmed",
+    "to_role": {
+     "id": "ROLE-SALES-REP",
+     "name": "Sales representative"
+    }
+   },
+   "contradictions": [],
+   "deadline": "2026-12-14T09:00:00+05:00",
+   "default_as_of": "2026-12-14T11:00:00+05:00",
+   "display_timezone": "+05:00",
+   "duplicates": [],
+   "evidence_sha256": "03a3e3987ffc224a0e6e11e804ecc0426a8ab4018b6ce4b04c1d704cf1e42269",
+   "evidence_version": 1,
+   "imported_at": "2026-01-01T00:00:00.000000Z",
+   "latest_record_at": null,
+   "person": {
+    "id": "P-2003",
+    "name": "Rustam E."
+   },
+   "records": [
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "change": "transfer",
+     "effective_at": "2026-12-07T09:00:00+05:00",
+     "from_role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "kind": "hr_record",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "HR-2003",
+     "source": "hr_export",
+     "status": "confirmed",
+     "supersedes_ref": null,
+     "to_role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     }
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "account_link",
+     "link_status": "confirmed",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "LNK-2203",
+     "source": "identity_register",
+     "valid_from": "2026-01-01T09:00:00+05:00",
+     "valid_until": null
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-LEDGER",
+        "name": "General ledger"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "ROLE-FIN-v1",
+     "role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      }
+     ],
+     "ref": "ROLE-SAL-v1",
+     "role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     },
+     "source": "role_catalog"
+    }
+   ],
+   "sources": [
+    {
+     "kind": "exception_export",
+     "ref": null,
+     "status": "not_available"
+    }
+   ],
+   "title": "Employee change review for P-2003",
+   "versions": [
+    1
+   ]
+  },
+  "TRN-03@2026-12-14T10:00:05+05:00": {
+   "as_of": "2026-12-14T10:00:05+05:00",
+   "case_id": "TRN-03",
+   "case_type": "transfer",
+   "change": {
+    "effective_at": "2026-12-07T09:00:00+05:00",
+    "from_role": {
+     "id": "ROLE-FINANCE-CLERK",
+     "name": "Finance clerk"
+    },
+    "known_at": "2026-12-01T10:00:00+05:00",
+    "ref": "HR-2003",
+    "status": "confirmed",
+    "to_role": {
+     "id": "ROLE-SALES-REP",
+     "name": "Sales representative"
+    }
+   },
+   "contradictions": [],
+   "deadline": "2026-12-14T09:00:00+05:00",
+   "default_as_of": "2026-12-14T11:00:00+05:00",
+   "display_timezone": "+05:00",
+   "duplicates": [],
+   "evidence_sha256": "03a3e3987ffc224a0e6e11e804ecc0426a8ab4018b6ce4b04c1d704cf1e42269",
+   "evidence_version": 1,
+   "imported_at": "2026-01-01T00:00:00.000000Z",
+   "latest_record_at": "2026-12-14T10:00:00+05:00",
+   "person": {
+    "id": "P-2003",
+    "name": "Rustam E."
+   },
+   "records": [
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "change": "transfer",
+     "effective_at": "2026-12-07T09:00:00+05:00",
+     "from_role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "kind": "hr_record",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "HR-2003",
+     "source": "hr_export",
+     "status": "confirmed",
+     "supersedes_ref": null,
+     "to_role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     }
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "account_link",
+     "link_status": "confirmed",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "LNK-2203",
+     "source": "identity_register",
+     "valid_from": "2026-01-01T09:00:00+05:00",
+     "valid_until": null
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-LEDGER",
+        "name": "General ledger"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "ROLE-FIN-v1",
+     "role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      }
+     ],
+     "ref": "ROLE-SAL-v1",
+     "role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-14T10:00:05+05:00",
+     "at": "2026-12-14T10:00:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "access_list",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "AL-1",
+     "source": "resource_access_export"
+    }
+   ],
+   "sources": [
+    {
+     "kind": "exception_export",
+     "ref": null,
+     "status": "not_available"
+    },
+    {
+     "kind": "access_list",
+     "ref": "AL-1",
+     "status": "complete"
+    }
+   ],
+   "title": "Employee change review for P-2003",
+   "versions": [
+    1
+   ]
+  },
+  "TRN-03@2026-12-14T10:30:00+05:00": {
+   "as_of": "2026-12-14T10:30:00+05:00",
+   "case_id": "TRN-03",
+   "case_type": "transfer",
+   "change": {
+    "effective_at": "2026-12-07T09:00:00+05:00",
+    "from_role": {
+     "id": "ROLE-FINANCE-CLERK",
+     "name": "Finance clerk"
+    },
+    "known_at": "2026-12-01T10:00:00+05:00",
+    "ref": "HR-2003",
+    "status": "confirmed",
+    "to_role": {
+     "id": "ROLE-SALES-REP",
+     "name": "Sales representative"
+    }
+   },
+   "contradictions": [],
+   "deadline": "2026-12-14T09:00:00+05:00",
+   "default_as_of": "2026-12-14T11:00:00+05:00",
+   "display_timezone": "+05:00",
+   "duplicates": [],
+   "evidence_sha256": "03a3e3987ffc224a0e6e11e804ecc0426a8ab4018b6ce4b04c1d704cf1e42269",
+   "evidence_version": 1,
+   "imported_at": "2026-01-01T00:00:00.000000Z",
+   "latest_record_at": "2026-12-14T10:30:00+05:00",
+   "person": {
+    "id": "P-2003",
+    "name": "Rustam E."
+   },
+   "records": [
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "change": "transfer",
+     "effective_at": "2026-12-07T09:00:00+05:00",
+     "from_role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "kind": "hr_record",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "HR-2003",
+     "source": "hr_export",
+     "status": "confirmed",
+     "supersedes_ref": null,
+     "to_role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     }
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "account_link",
+     "link_status": "confirmed",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "LNK-2203",
+     "source": "identity_register",
+     "valid_from": "2026-01-01T09:00:00+05:00",
+     "valid_until": null
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-LEDGER",
+        "name": "General ledger"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "ROLE-FIN-v1",
+     "role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      }
+     ],
+     "ref": "ROLE-SAL-v1",
+     "role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-14T10:00:05+05:00",
+     "at": "2026-12-14T10:00:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "access_list",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "AL-1",
+     "source": "resource_access_export"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-14T10:30:00+05:00",
+     "at": "2026-12-14T10:30:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "exception_export",
+     "ref": "XL-TRN-03",
+     "source": "exception_register"
+    }
+   ],
+   "sources": [
+    {
+     "kind": "exception_export",
+     "ref": "XL-TRN-03",
+     "status": "complete"
+    },
+    {
+     "kind": "access_list",
+     "ref": "AL-1",
+     "status": "complete"
+    }
+   ],
+   "title": "Employee change review for P-2003",
+   "versions": [
+    1
+   ]
+  },
+  "TRN-03@2026-12-14T11:00:00+05:00": {
+   "as_of": "2026-12-14T11:00:00+05:00",
+   "case_id": "TRN-03",
+   "case_type": "transfer",
+   "change": {
+    "effective_at": "2026-12-07T09:00:00+05:00",
+    "from_role": {
+     "id": "ROLE-FINANCE-CLERK",
+     "name": "Finance clerk"
+    },
+    "known_at": "2026-12-01T10:00:00+05:00",
+    "ref": "HR-2003",
+    "status": "confirmed",
+    "to_role": {
+     "id": "ROLE-SALES-REP",
+     "name": "Sales representative"
+    }
+   },
+   "contradictions": [],
+   "deadline": "2026-12-14T09:00:00+05:00",
+   "default_as_of": "2026-12-14T11:00:00+05:00",
+   "display_timezone": "+05:00",
+   "duplicates": [],
+   "evidence_sha256": "03a3e3987ffc224a0e6e11e804ecc0426a8ab4018b6ce4b04c1d704cf1e42269",
+   "evidence_version": 1,
+   "imported_at": "2026-01-01T00:00:00.000000Z",
+   "latest_record_at": "2026-12-14T10:30:00+05:00",
+   "person": {
+    "id": "P-2003",
+    "name": "Rustam E."
+   },
+   "records": [
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "change": "transfer",
+     "effective_at": "2026-12-07T09:00:00+05:00",
+     "from_role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "kind": "hr_record",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "HR-2003",
+     "source": "hr_export",
+     "status": "confirmed",
+     "supersedes_ref": null,
+     "to_role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     }
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "account_link",
+     "link_status": "confirmed",
+     "person": {
+      "id": "P-2003",
+      "name": "Rustam E."
+     },
+     "ref": "LNK-2203",
+     "source": "identity_register",
+     "valid_from": "2026-01-01T09:00:00+05:00",
+     "valid_until": null
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-LEDGER",
+        "name": "General ledger"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "ROLE-FIN-v1",
+     "role": {
+      "id": "ROLE-FINANCE-CLERK",
+      "name": "Finance clerk"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-01T10:00:00+05:00",
+     "at": "2026-12-01T10:00:00+05:00",
+     "kind": "role_definition",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      }
+     ],
+     "ref": "ROLE-SAL-v1",
+     "role": {
+      "id": "ROLE-SALES-REP",
+      "name": "Sales representative"
+     },
+     "source": "role_catalog"
+    },
+    {
+     "account": {
+      "name": "rustame.t3",
+      "sid": "S-1-5-21-3623811015-3361044348-30300820-2203"
+     },
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-14T10:00:05+05:00",
+     "at": "2026-12-14T10:00:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "access_list",
+     "permissions": [
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-CRM",
+        "name": "Customer database"
+       }
+      },
+      {
+       "permission": "read",
+       "resource": {
+        "id": "RES-INTRANET",
+        "name": "Intranet"
+       }
+      },
+      {
+       "permission": "modify",
+       "resource": {
+        "id": "RES-PAYROLL",
+        "name": "Payroll share"
+       }
+      }
+     ],
+     "ref": "AL-1",
+     "source": "resource_access_export"
+    },
+    {
+     "arrival_assumed": false,
+     "arrived_at": "2026-12-14T10:30:00+05:00",
+     "at": "2026-12-14T10:30:00+05:00",
+     "collection_status": "complete",
+     "error_detail": null,
+     "kind": "exception_export",
+     "ref": "XL-TRN-03",
+     "source": "exception_register"
+    }
+   ],
+   "sources": [
+    {
+     "kind": "exception_export",
+     "ref": "XL-TRN-03",
+     "status": "complete"
+    },
+    {
+     "kind": "access_list",
+     "ref": "AL-1",
+     "status": "complete"
+    }
+   ],
+   "title": "Employee change review for P-2003",
+   "versions": [
+    1
+   ]
   }
  },
  "queue": [
   {
    "as_of": "2026-12-10T09:45:00+05:00",
    "case_id": "CASE-01",
+   "case_type": "admin_grant",
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
    "display_timezone": "+05:00",
@@ -3645,6 +6670,7 @@
   {
    "as_of": "2026-12-10T09:45:00+05:00",
    "case_id": "CASE-02",
+   "case_type": "admin_grant",
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
    "display_timezone": "+05:00",
@@ -3669,6 +6695,7 @@
   {
    "as_of": "2026-12-10T09:45:00+05:00",
    "case_id": "CASE-18",
+   "case_type": "admin_grant",
    "deadline": "2026-12-10T09:30:00+05:00",
    "default_as_of": "2026-12-10T09:45:00+05:00",
    "display_timezone": "+05:00",
@@ -3689,6 +6716,68 @@
     "state": "not_reviewed"
    },
    "title": "BRANCH-PC07 — Temporary administrator grant"
+  },
+  {
+   "as_of": "2026-12-12T09:00:00+05:00",
+   "case_id": "DEP-05",
+   "case_type": "departure",
+   "change": {
+    "effective_at": "2026-12-11T18:00:00+05:00",
+    "from_role": null,
+    "known_at": "2026-12-01T10:00:00+05:00",
+    "ref": "HR-1005",
+    "status": "confirmed",
+    "to_role": null
+   },
+   "deadline": "2026-12-11T18:00:00+05:00",
+   "default_as_of": "2026-12-12T09:00:00+05:00",
+   "display_timezone": "+05:00",
+   "evidence_version": 1,
+   "latest_record_at": "2026-12-12T08:30:00+05:00",
+   "person": {
+    "id": "P-1005",
+    "name": "Kamola R."
+   },
+   "review": {
+    "action": null,
+    "revision": null,
+    "state": "not_reviewed"
+   },
+   "title": "Employee change review for P-1005"
+  },
+  {
+   "as_of": "2026-12-14T11:00:00+05:00",
+   "case_id": "TRN-03",
+   "case_type": "transfer",
+   "change": {
+    "effective_at": "2026-12-07T09:00:00+05:00",
+    "from_role": {
+     "id": "ROLE-FINANCE-CLERK",
+     "name": "Finance clerk"
+    },
+    "known_at": "2026-12-01T10:00:00+05:00",
+    "ref": "HR-2003",
+    "status": "confirmed",
+    "to_role": {
+     "id": "ROLE-SALES-REP",
+     "name": "Sales representative"
+    }
+   },
+   "deadline": "2026-12-14T09:00:00+05:00",
+   "default_as_of": "2026-12-14T11:00:00+05:00",
+   "display_timezone": "+05:00",
+   "evidence_version": 1,
+   "latest_record_at": "2026-12-14T10:30:00+05:00",
+   "person": {
+    "id": "P-2003",
+    "name": "Rustam E."
+   },
+   "review": {
+    "action": null,
+    "revision": null,
+    "state": "not_reviewed"
+   },
+   "title": "Employee change review for P-2003"
   }
  ],
  "steps": {
@@ -3761,6 +6850,41 @@
    "next": null,
    "previous": "2026-12-10T09:50:00+05:00",
    "start": "2026-12-10T08:55:00+05:00"
+  },
+  "DEP-05@2026-12-12T09:00:00+05:00": {
+   "next": null,
+   "previous": "2026-12-12T08:30:00+05:00",
+   "start": "2026-12-01T10:00:00+05:00"
+  },
+  "TRN-03@2026-12-01T10:00:00+05:00": {
+   "next": "2026-12-07T09:00:00+05:00",
+   "previous": "2026-01-01T09:00:00+05:00",
+   "start": "2026-12-01T10:00:00+05:00"
+  },
+  "TRN-03@2026-12-07T09:00:00+05:00": {
+   "next": "2026-12-14T09:00:00+05:00",
+   "previous": "2026-12-01T10:00:00+05:00",
+   "start": "2026-12-01T10:00:00+05:00"
+  },
+  "TRN-03@2026-12-14T09:00:00+05:00": {
+   "next": "2026-12-14T10:00:05+05:00",
+   "previous": "2026-12-07T09:00:00+05:00",
+   "start": "2026-12-01T10:00:00+05:00"
+  },
+  "TRN-03@2026-12-14T10:00:05+05:00": {
+   "next": "2026-12-14T10:30:00+05:00",
+   "previous": "2026-12-14T09:00:00+05:00",
+   "start": "2026-12-01T10:00:00+05:00"
+  },
+  "TRN-03@2026-12-14T10:30:00+05:00": {
+   "next": null,
+   "previous": "2026-12-14T10:00:05+05:00",
+   "start": "2026-12-01T10:00:00+05:00"
+  },
+  "TRN-03@2026-12-14T11:00:00+05:00": {
+   "next": null,
+   "previous": "2026-12-14T10:30:00+05:00",
+   "start": "2026-12-01T10:00:00+05:00"
   }
  }
 }

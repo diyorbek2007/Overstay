@@ -15,10 +15,12 @@ Needs Python 3.11 or newer and Node 22.12 or newer. `PORT` and `OVERSTAY_DB` cha
 
 ## Use
 
-1. **Queue.** Search by case, host or account; filter by review state or deadline. No program
-   recommendation appears here. Search and filters are kept when you come back.
+1. **Queue.** Search by case, host, account or person; filter by case type, review state or
+   deadline. No program recommendation appears here. Search and filters are kept when you come back.
 2. **Case.** The approval window sits beside the records in time order. "Sources and gaps" lists
-   failed or partial collections, competing revisions and unidentified accounts.
+   failed or partial collections, competing revisions and unidentified accounts. Lifecycle cases
+   show the HR change, linked accounts and exceptions instead of an approval window. What a role
+   permits is kept apart from the access that was observed.
 3. **Judgment.** Tick "Cite" on records, choose CLOSE, WATCH, VERIFY or ESCALATE, write why, save.
    Each save is a new revision. A draft stays in the browser tab until saved or discarded.
 4. **Recommendation.** Shown only when you ask. Judgments saved after viewing are marked.

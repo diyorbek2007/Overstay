@@ -1,0 +1,95 @@
+{
+  "schema_version": "0.2",
+  "case_type": "contract_end",
+  "case_id": "CON-03",
+  "title": "Employee change review for P-3003",
+  "person_id": "P-3003",
+  "as_of": "2026-12-12T09:00:00+05:00",
+  "display_timezone": "+05:00",
+  "names": {
+    "P-3003": "Shavkat D.",
+    "S-1-5-21-3623811015-3361044348-30300820-2303": "ext.shavkatd",
+    "RES-DEPOT": "Depot system"
+  },
+  "hr_records": [
+    {
+      "ref": "HR-3003",
+      "source": "hr_export",
+      "person_id": "P-3003",
+      "change": "contract_end",
+      "status": "confirmed",
+      "effective_at": "2026-12-11T18:00:00+05:00",
+      "available_at": "2026-12-01T10:00:00+05:00",
+      "from_role": null,
+      "to_role": null,
+      "supersedes_ref": null
+    }
+  ],
+  "role_definitions": [],
+  "account_links": [
+    {
+      "ref": "LNK-2303",
+      "source": "identity_register",
+      "person_id": "P-3003",
+      "account_sid": "S-1-5-21-3623811015-3361044348-30300820-2303",
+      "link_status": "confirmed",
+      "valid_from": "2026-01-01T09:00:00+05:00",
+      "valid_until": null,
+      "available_at": "2026-12-01T10:00:00+05:00"
+    }
+  ],
+  "status_observations": [
+    {
+      "ref": "ST-1",
+      "source": "directory_status_export",
+      "account_sid": "S-1-5-21-3623811015-3361044348-30300820-2303",
+      "status": "enabled",
+      "collected_at": "2026-12-12T08:00:00+05:00",
+      "available_at": "2026-12-12T08:00:05+05:00",
+      "collection_status": "complete",
+      "error_detail": null
+    }
+  ],
+  "access_observations": [
+    {
+      "ref": "AL-1",
+      "source": "resource_access_export",
+      "account_sid": "S-1-5-21-3623811015-3361044348-30300820-2303",
+      "permissions": [
+        {
+          "resource_id": "RES-DEPOT",
+          "permission": "modify"
+        }
+      ],
+      "collected_at": "2026-12-12T08:00:00+05:00",
+      "available_at": "2026-12-12T08:00:05+05:00",
+      "collection_status": "complete",
+      "error_detail": null
+    }
+  ],
+  "activity_records": [],
+  "exception_export": {
+    "ref": "XL-CON-03",
+    "source": "exception_register",
+    "collected_at": "2026-12-12T08:30:00+05:00",
+    "available_at": "2026-12-12T08:30:00+05:00",
+    "collection_status": "complete",
+    "error_detail": null,
+    "exceptions": [
+      {
+        "ref": "EXC-33",
+        "person_id": "P-3003",
+        "account_sid": "S-1-5-21-3623811015-3361044348-30300820-2303",
+        "resource_id": null,
+        "status": "approved",
+        "approved_by": "Fictional approver",
+        "approved_at": "2026-12-08T11:00:00+05:00",
+        "valid_from": "2026-12-11T18:00:00+05:00",
+        "valid_until": "2027-02-11T18:00:00+05:00",
+        "available_at": "2026-12-08T11:00:00+05:00",
+        "reason": "Contract extended by two months",
+        "supersedes_ref": null
+      }
+    ]
+  }
+}

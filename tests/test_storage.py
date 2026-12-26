@@ -90,7 +90,7 @@ class ImportTests(DatabaseCase):
             "from overstay import storage\n"
             "with storage.connect(sys.argv[1]) as db:\n"
             "    db.execute('BEGIN IMMEDIATE')\n"
-            "    db.execute(\"INSERT INTO cases VALUES ('HALF', 'now')\")\n"
+            "    db.execute(\"INSERT INTO cases (case_id, created_at) VALUES ('HALF', 'now')\")\n"
             "    os._exit(9)\n"
         )
         done = subprocess.run([sys.executable, "-c", script, str(self.path)], cwd=s.ROOT)
@@ -183,14 +183,17 @@ class MigrationAndRecoveryTests(DatabaseCase):
     def test_upgrade_from_version_one_keeps_data(self):
         old = self.folder / "old.db"
         with contextlib.closing(sqlite3.connect(old, isolation_level=None)) as db:
-            db.row_factory = sqlite3.Row
             storage.migrate(db, target=1)
-            service.import_case(db, case_text())
+            # The two rows that version one wrote for an import.
+            db.execute("INSERT INTO cases VALUES ('CASE-01', 'then')")
+            db.execute("INSERT INTO evidence_versions (case_id, version, sha256, document, "
+                       "imported_at) VALUES ('CASE-01', 1, 'x', ?, 'then')", (case_text(),))
         storage.initialize(old)
         with storage.connect(old) as db:
             self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0],
                              len(storage.MIGRATIONS))
             self.assertEqual(service.add_review(db, "CASE-01", review_body())[0]["revision"], 1)
+            self.assertEqual(service.list_cases(db)[0]["case_type"], "admin_grant")
 
     def test_foreign_and_newer_databases_are_refused(self):
         other = self.folder / "other.db"

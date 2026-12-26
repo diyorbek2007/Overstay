@@ -2,6 +2,14 @@
 
 All versions are local, unpublished candidates.
 
+## Unreleased
+
+- Departure, transfer and contract-end cases with their own policy, `lifecycle-policy-1.0`.
+  The administrator policy and its answers are unchanged.
+- 17 synthetic lifecycle cases with designed answers.
+- Database schema 3 records the case type. Existing databases upgrade when the
+  service or a `db` command starts.
+
 ## 0.2.0
 
 - Local FastAPI and SQLite service with append-only history, backup and restore.

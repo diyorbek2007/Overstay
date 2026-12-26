@@ -85,6 +85,13 @@ MIGRATIONS: list[list[str]] = [
         *_append_only("reviews"),
         *_append_only("review_refs"),
     ],
+    # 3: more than one kind of case. Older programs refuse the file instead of failing on
+    #    a case they cannot read.
+    [
+        "ALTER TABLE cases ADD COLUMN case_type TEXT NOT NULL DEFAULT 'admin_grant'",
+        """CREATE TRIGGER cases_type_is_fixed BEFORE UPDATE OF case_type ON cases
+           BEGIN SELECT RAISE(ABORT, 'the kind of a case cannot change'); END""",
+    ],
 ]
 
 

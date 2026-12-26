@@ -1,0 +1,73 @@
+{
+  "schema_version": "0.2",
+  "case_type": "departure",
+  "case_id": "DEP-06",
+  "title": "Employee change review for P-1006",
+  "person_id": "P-1006",
+  "as_of": "2026-12-12T10:00:00+05:00",
+  "display_timezone": "+05:00",
+  "names": {
+    "P-1006": "Otabek H.",
+    "S-1-5-21-3623811015-3361044348-30300820-2106": "otabekh.6"
+  },
+  "hr_records": [
+    {
+      "ref": "HR-1006",
+      "source": "hr_export",
+      "person_id": "P-1006",
+      "change": "departure",
+      "status": "confirmed",
+      "effective_at": "2026-12-10T18:00:00+05:00",
+      "available_at": "2026-12-12T09:00:00+05:00",
+      "from_role": null,
+      "to_role": null,
+      "supersedes_ref": null
+    }
+  ],
+  "role_definitions": [],
+  "account_links": [
+    {
+      "ref": "LNK-2106",
+      "source": "identity_register",
+      "person_id": "P-1006",
+      "account_sid": "S-1-5-21-3623811015-3361044348-30300820-2106",
+      "link_status": "confirmed",
+      "valid_from": "2026-01-01T09:00:00+05:00",
+      "valid_until": null,
+      "available_at": "2026-12-01T10:00:00+05:00"
+    }
+  ],
+  "status_observations": [
+    {
+      "ref": "ST-1",
+      "source": "directory_status_export",
+      "account_sid": "S-1-5-21-3623811015-3361044348-30300820-2106",
+      "status": "enabled",
+      "collected_at": "2026-12-11T08:00:00+05:00",
+      "available_at": "2026-12-11T08:00:05+05:00",
+      "collection_status": "complete",
+      "error_detail": null
+    },
+    {
+      "ref": "ST-2",
+      "source": "directory_status_export",
+      "account_sid": "S-1-5-21-3623811015-3361044348-30300820-2106",
+      "status": "enabled",
+      "collected_at": "2026-12-12T08:00:00+05:00",
+      "available_at": "2026-12-12T08:00:05+05:00",
+      "collection_status": "complete",
+      "error_detail": null
+    }
+  ],
+  "access_observations": [],
+  "activity_records": [],
+  "exception_export": {
+    "ref": "XL-DEP-06",
+    "source": "exception_register",
+    "collected_at": "2026-12-12T08:30:00+05:00",
+    "available_at": "2026-12-12T08:30:00+05:00",
+    "collection_status": "complete",
+    "error_detail": null,
+    "exceptions": []
+  }
+}

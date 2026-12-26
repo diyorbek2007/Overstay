@@ -5,13 +5,14 @@ it (correlation, policy, reports, API, UI) sees a :class:`View` and therefore
 cannot leak a record that had not happened or had not arrived.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from datetime import datetime
-from typing import Callable, Iterable, TypeVar
+from typing import Any, Callable, Iterable, TypeVar
 
+from .lifecycle import model as life
 from .model import Case, GroupEvent, Snapshot, Ticket, TicketExport
 
-Record = TypeVar("Record", GroupEvent, Snapshot)
+Record = TypeVar("Record")
 
 
 @dataclass(frozen=True)
@@ -113,9 +114,13 @@ def _visible_tickets(export: TicketExport, as_of: datetime) -> tuple[Ticket, ...
     return tuple(sorted(visible.values(), key=lambda t: (t.ticket_id, t.revision_id)))
 
 
-def build_view(case: Case, as_of: datetime | None = None) -> View:
+def build_view(
+    case: "Case | life.LifecycleCase", as_of: datetime | None = None
+) -> "View | LifecycleView":
     """Keep only evidence that had both happened and arrived by ``as_of``."""
     as_of = case.as_of if as_of is None else as_of
+    if isinstance(case, life.LifecycleCase):
+        return _build_lifecycle_view(case, as_of)
 
     export = case.ticket_export
     if export.collected_at > as_of or export.available_at > as_of:
@@ -149,3 +154,83 @@ def build_view(case: Case, as_of: datetime | None = None) -> View:
         contradictions=tuple(event_conflicts + snapshot_conflicts),
         aliases={sid: label for sid, label in case.aliases.items() if sid in referenced},
     )
+
+
+@dataclass(frozen=True)
+class LifecycleView:
+    case: life.LifecycleCase
+    as_of: datetime
+    hr_records: tuple[life.HrRecord, ...]
+    role_definitions: tuple[life.RoleDefinition, ...]
+    links: tuple[life.AccountLink, ...]
+    statuses: tuple[life.StatusObservation, ...]
+    access_lists: tuple[life.AccessObservation, ...]
+    activities: tuple[life.ActivityRecord, ...]
+    export: life.ExceptionExport | None
+    exceptions: tuple[life.AccessException, ...]
+    duplicates: tuple[tuple[str, str], ...]
+    contradictions: tuple[tuple[str, ...], ...]
+    names: dict[str, str]
+
+    def name(self, identifier: str | None) -> str:
+        """Display label for a person, account or resource. Never used for matching."""
+        if identifier is None:
+            return "an unknown account"
+        return self.names.get(identifier, identifier)
+
+
+def _content(record: Any) -> tuple:
+    """Everything a record says, apart from its label and when this copy arrived."""
+    return tuple(getattr(record, f.name) for f in fields(record)
+                 if f.name not in ("ref", "available_at"))
+
+
+def _once(records: Iterable[Record]) -> tuple[Record, ...]:
+    """Records identified by their own reference: keep the first arrival of each."""
+    kept: dict[str, Record] = {}
+    for record in sorted(records, key=lambda r: (r.available_at, r.ref)):
+        kept.setdefault(record.ref, record)
+    return tuple(kept.values())
+
+
+def _build_lifecycle_view(case: life.LifecycleCase, as_of: datetime) -> LifecycleView:
+    def arrived(records):
+        return [r for r in records if r.available_at <= as_of]
+
+    def observed(records, moment):
+        seen = [r for r in arrived(records) if getattr(r, moment) <= as_of]
+        return _collapse(
+            seen, lambda r: (r.source, r.account_sid, getattr(r, moment)), _content,
+            lambda r: (getattr(r, moment), r.ref, repr(_content(r))))
+
+    statuses, status_copies, status_conflicts = observed(case.status_observations, "collected_at")
+    lists, list_copies, list_conflicts = observed(case.access_observations, "collected_at")
+    # Two uses in one moment are two events, not a contradiction.
+    activities, activity_copies, _ = observed(case.activity_records, "occurred_at")
+    export = case.exception_export
+    if export.collected_at > as_of or export.available_at > as_of:
+        export = None
+    hr_records = _once(arrived(case.hr_records))
+    roles = _once(arrived(case.role_definitions))
+    links = _once(arrived(case.account_links))
+    exceptions = _once(arrived(export.exceptions)) if export else ()
+
+    referenced = {case.person_id}
+    for record in (*hr_records, *links, *exceptions):
+        referenced.add(record.person_id)
+    for record in (*links, *statuses, *lists, *activities, *exceptions):
+        referenced.add(record.account_sid)
+    for record in (*exceptions, *activities):
+        referenced.add(record.resource_id)
+    for record in (*roles, *lists):
+        referenced.update(p.resource_id for p in record.permissions)
+    for record in hr_records:
+        referenced.update((record.from_role, record.to_role))
+
+    return LifecycleView(
+        case=case, as_of=as_of, hr_records=hr_records, role_definitions=roles, links=links,
+        statuses=tuple(statuses), access_lists=tuple(lists), activities=tuple(activities),
+        export=export, exceptions=exceptions,
+        duplicates=tuple(status_copies + list_copies + activity_copies),
+        contradictions=tuple(status_conflicts + list_conflicts),
+        names={key: label for key, label in case.names.items() if key in referenced})

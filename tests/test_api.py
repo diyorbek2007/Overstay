@@ -76,11 +76,32 @@ class OperationTests(ApiCase):
                     exported = self.client.get(f"/api/cases/{case_id}/report?format={name}")
                     self.assertEqual(exported.text, report.render(expected, name), name)
 
+    def load_lifecycle(self):
+        folder = s.CATALOG.parent / "lifecycle"
+        paths = sorted(folder.glob("*.json"))
+        for path in paths:
+            sent = self.client.post("/api/cases", content=path.read_bytes(), headers=HEADERS)
+            self.assertEqual(sent.status_code, 201)
+        return paths
+
+    def test_cli_and_api_agree_on_lifecycle_cases(self):
+        for path in self.load_lifecycle():
+            expected = assess(load_case_file(path))
+            with self.subTest(path.stem):
+                got = self.client.post(f"/api/cases/{path.stem}/evaluations", headers=HEADERS,
+                                       content=b"{}").json()["decision"]
+                self.assertEqual(got, expected.to_dict())
+                self.assertEqual(got["policy_version"], "lifecycle-policy-1.0")
+                for name in report.FORMATS:
+                    exported = self.client.get(f"/api/cases/{path.stem}/report?format={name}")
+                    self.assertEqual(exported.text, report.render(expected, name), name)
+
     def test_queue_and_evidence_carry_no_judgment(self):
         for number in range(1, 21):
             self.load(number)
+        self.load_lifecycle()
         queue = self.client.get("/api/cases").json()["cases"]
-        self.assertEqual(len(queue), 20)
+        self.assertEqual(len(queue), 37)
         pages = [json.dumps(queue)]
         pages += [self.client.get(f"/api/cases/{c['case_id']}").text for c in queue]
         for page in pages:

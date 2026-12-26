@@ -28,7 +28,7 @@ export function App() {
         <a className="brand" href={queueHref(queue.current)}>
           Overstay
         </a>
-        <span className="tag">Temporary administrator review · read-only · synthetic lab data</span>
+        <span className="tag">Temporary access review · read-only · synthetic lab data</span>
       </header>
       <main id="main" tabIndex={-1}>
         {route.view === "case" ? (

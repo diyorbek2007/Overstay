@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { api } from "../api";
 import { clock, printable, when, zoneLabel } from "../format";
 import { caseHref, queueHref } from "../route";
+import { CASE_TYPES, setting, underReview } from "../subject";
 import type { QueueCase } from "../types";
 import { useResource } from "../useResource";
 import { Failure, Loading, ReviewLabel } from "./Status";
@@ -29,12 +30,16 @@ export function filterCases(cases: QueueCase[], search: URLSearchParams): QueueC
   const words = (search.get("q") ?? "").toLowerCase().split(/\s+/).filter(Boolean);
   const review = search.get("review") ?? "all";
   const deadline = search.get("deadline") ?? "all";
+  const type = search.get("type") ?? "all";
   return cases.filter((item) => {
-    const text = `${item.case_id} ${item.title} ${item.host} ${item.member.name}`.toLowerCase();
+    const text = [item.case_id, item.title, CASE_TYPES[item.case_type], setting(item), underReview(item)]
+      .join(" ")
+      .toLowerCase();
     return (
       words.every((word) => text.includes(word)) &&
       (review === "all" || item.review.state === review) &&
-      (deadline === "all" || deadlineState(item) === deadline)
+      (deadline === "all" || deadlineState(item) === deadline) &&
+      (type === "all" || item.case_type === type)
     );
   });
 }
@@ -76,12 +81,26 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
 
       <form className="filters" role="search" onSubmit={(event) => event.preventDefault()}>
         <label>
-          Search case, host or account
+          Search case, host, account or person
           <input
             type="search"
             value={search.get("q") ?? ""}
             onChange={(event) => change("q", event.target.value)}
           />
+        </label>
+        <label>
+          Case type
+          <select
+            value={search.get("type") ?? "all"}
+            onChange={(event) => change("type", event.target.value)}
+          >
+            <option value="all">All types</option>
+            {Object.entries(CASE_TYPES).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
         </label>
         <label>
           Review state
@@ -145,8 +164,9 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
                 <thead>
                   <tr>
                     <th scope="col">Case</th>
-                    <th scope="col">Host</th>
-                    <th scope="col">Member account</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Account or person</th>
+                    <th scope="col">Host or change</th>
                     <th scope="col">Deadline</th>
                     <th scope="col">Latest record</th>
                     <th scope="col">Review</th>
@@ -161,8 +181,9 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
                         </a>
                         <span className="sub">{printable(item.title)}</span>
                       </th>
-                      <td data-label="Host">{printable(item.host)}</td>
-                      <td data-label="Member account">{printable(item.member.name)}</td>
+                      <td data-label="Type">{CASE_TYPES[item.case_type]}</td>
+                      <td data-label="Account or person">{printable(underReview(item))}</td>
+                      <td data-label="Host or change">{printable(setting(item))}</td>
                       <td data-label="Deadline">
                         {item.deadline ? (
                           <>

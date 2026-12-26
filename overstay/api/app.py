@@ -19,6 +19,7 @@ from starlette.exceptions import HTTPException
 
 from .. import POLICY_VERSION, __version__, service, storage
 from ..errors import InputError
+from ..lifecycle.policy import LIFECYCLE_POLICY_VERSION
 from ..loader import MAX_BYTES, decode
 
 CLIENT_HEADER = "x-overstay-client"
@@ -127,7 +128,8 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "version": __version__, "policy_version": POLICY_VERSION}
+        return {"status": "ok", "version": __version__, "policy_version": POLICY_VERSION,
+                "lifecycle_policy_version": LIFECYCLE_POLICY_VERSION}
 
     @app.get("/api/cases")
     def cases(connection: Database, as_of: str | None = None):

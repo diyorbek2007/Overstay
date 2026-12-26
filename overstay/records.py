@@ -4,7 +4,9 @@ These describe what each record says, with no judgment about it, so they are
 safe to show a reviewer before the recommendation.
 """
 
-from .model import ADDED, ADMINISTRATORS_SID, GroupEvent, Snapshot, Ticket, same_host
+from datetime import datetime
+
+from .model import ADDED, ADMINISTRATORS_SID, Case, GroupEvent, Snapshot, Ticket, same_host
 from .timeutil import format_time
 from .visibility import View
 
@@ -81,6 +83,46 @@ def describe_records(view: View) -> list[dict]:
             error_detail=snapshot.error_detail,
         ))
     return [row for _, _, row in sorted(rows, key=lambda r: (r[0], r[1], str(r[2])))]
+
+
+def header(view: View) -> dict:
+    """Case facts that are safe to show before any recommendation."""
+    case = view.case
+    return {
+        "host": case.focal_host,
+        "member": identity(view, case.focal_member_sid),
+        "group": group(view, case.focal_group_sid),
+        "deadline": visible_deadline(view),
+    }
+
+
+def sources(view: View) -> list[dict]:
+    export = view.export
+    rows = [{"ref": export.ref if export else None, "kind": "ticket_export",
+             "status": export.collection_status if export else "not_available"}]
+    return rows + [{"ref": s.ref, "kind": "snapshot", "status": s.collection_status}
+                   for s in view.snapshots]
+
+
+def observation_times(view: View) -> list[datetime]:
+    times = [e.occurred_at for e in view.events] + [s.collected_at for s in view.snapshots]
+    return times + ([view.export.collected_at] if view.export else [])
+
+
+def arrival_moments(case: Case) -> set[datetime]:
+    """Every moment at which another record becomes visible."""
+    export = case.ticket_export
+    exported = max(export.collected_at, export.available_at)
+    moments = {exported}
+    moments.update(max(e.occurred_at, e.available_at) for e in case.group_events)
+    moments.update(max(s.collected_at, s.available_at) for s in case.snapshots)
+    moments.update(max(exported, t.available_at, t.effective_at) for t in export.tickets)
+    return moments
+
+
+def known_deadlines(view: View) -> set[datetime]:
+    """Moments, named by visible records, at which the answer can change by itself."""
+    return {t.approved_end for t in view.tickets if t.status == "approved"}
 
 
 def visible_deadline(view: View) -> str | None:

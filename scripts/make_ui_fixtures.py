@@ -15,9 +15,9 @@ sys.path.insert(0, str(ROOT))
 from overstay import service, storage  # noqa: E402
 
 TARGET = ROOT / "frontend" / "src" / "test" / "fixtures.json"
-CASES = ("CASE-01", "CASE-02", "CASE-18")
+CASES = ("CASE-01", "CASE-02", "CASE-18", "DEP-05", "TRN-03")
 # Every cutoff the replay can reach for these cases, plus the hand-picked ones.
-WALKED = ("CASE-01", "CASE-18")
+WALKED = ("CASE-01", "CASE-18", "TRN-03")
 CUTOFFS = {
     "CASE-02": ("2026-12-10T09:42:01+05:00",),
     "CASE-18": ("2026-12-10T09:20:00+05:00", "2026-12-10T09:51:00+05:00"),
@@ -39,8 +39,9 @@ def build() -> str:
         data: dict = {"queue": None, "evidence": {}, "steps": {}, "decision": {}}
         with storage.connect(database) as db:
             for case_id in CASES:
-                text = (ROOT / "cases" / "catalog" / f"{case_id}.json").read_text(encoding="utf-8")
-                service.import_case(db, text)
+                folder_name = "catalog" if case_id.startswith("CASE") else "lifecycle"
+                path = ROOT / "cases" / folder_name / f"{case_id}.json"
+                service.import_case(db, path.read_text(encoding="utf-8"))
             data["queue"] = service.list_cases(db)
             for case_id in CASES:
                 walked = walk(db, case_id) if case_id in WALKED else []

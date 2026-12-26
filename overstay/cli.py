@@ -10,24 +10,31 @@ from . import __version__, evaluate, report, service, storage
 from .correlate import Evidence, correlate
 from .engine import assess_view
 from .errors import InputError
+from .lifecycle import records as life_records
+from .lifecycle.engine import assess_lifecycle
 from .loader import load_case_file, read_bounded
 from .model import ADDED, REMOVED
 from .report import printable
 from .timeutil import format_time, parse_timestamp
-from .visibility import View, build_view
+from .visibility import LifecycleView, View, build_view
 
 EXIT_OK = 0
 EXIT_MISMATCH = 1
 EXIT_INPUT_ERROR = 2
 
 
-def _load_view(args: argparse.Namespace) -> View:
+SAMPLES = ("cases/catalog", "cases/lifecycle")
+
+
+def _load_view(args: argparse.Namespace) -> View | LifecycleView:
     case = load_case_file(args.case, args.events_csv)
     as_of = parse_timestamp(args.as_of, "--as-of") if args.as_of else None
     return build_view(case, as_of)
 
 
-def describe_view(view: View) -> str:
+def describe_view(view: View | LifecycleView) -> str:
+    if isinstance(view, LifecycleView):
+        return _describe_lifecycle_view(view)
     case, zone = view.case, view.case.zone
     lines = [
         f"Case:  {case.case_id}",
@@ -62,6 +69,42 @@ def describe_view(view: View) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _describe_lifecycle_view(view: LifecycleView) -> str:
+    case = view.case
+    records = life_records.describe_records(view)
+    lines = [
+        f"Case:  {case.case_id} ({case.case_type.replace('_', ' ')})",
+        f"Title: {printable(case.title)}",
+        f"As of: {format_time(view.as_of, case.zone)}",
+        "Sources:",
+    ]
+    lines += [f"  {report.KIND_NAMES[s['kind']].lower()} {s['ref'] or ''}: "
+              f"{s['status'].replace('_', ' ')}" for s in life_records.sources(view)]
+    lines += [f"Visible records: {len(records)}", "Ordered records:"]
+    lines += [f"  {r['at']}  {r['ref']:<14} {report.KIND_NAMES[r['kind']].lower()}" for r in records]
+    lines += [f"Exact duplicate {dup} collapsed into {kept}" for kept, dup in view.duplicates]
+    lines += [f"Contradictory records: {', '.join(refs)}" for refs in view.contradictions]
+    return "\n".join(lines) + "\n"
+
+
+def describe_checks(view: LifecycleView) -> str:
+    """What was checked for each linked account, and which records were left out."""
+    decision = assess_lifecycle(view)
+    change = decision.change
+    lines = [
+        f"Case {decision.case_id} as of {decision.as_of}",
+        f"Change under review:  {change['ref'] if change else 'none agreed'}",
+        f"Takes effect:         {change['effective_at'] if change else 'unknown'}",
+        f"Access should end by: {decision.deadline or 'not established'}",
+        "Checks:",
+    ]
+    lines += [f"  {c['account']['sid'] or 'no account'}  {c['subject']}: {c['reason_code']} "
+              f"({', '.join(c['supporting_refs'])})" for c in decision.checks] or ["  none"]
+    lines.append("Excluded:")
+    lines += [f"  {x['ref']:<14} {x['reason']}" for x in decision.exclusions] or ["  none"]
+    return "\n".join(lines) + "\n"
+
+
 def describe_evidence(evidence: Evidence) -> str:
     view = evidence.view
     approval = evidence.approval
@@ -87,7 +130,9 @@ def describe_evidence(evidence: Evidence) -> str:
 
 
 def cmd_inspect(args: argparse.Namespace) -> int:
-    sys.stdout.write(describe_evidence(correlate(_load_view(args))))
+    view = _load_view(args)
+    sys.stdout.write(describe_checks(view) if isinstance(view, LifecycleView)
+                     else describe_evidence(correlate(view)))
     return EXIT_OK
 
 
@@ -148,8 +193,9 @@ def cmd_db(args: argparse.Namespace) -> int:
             print(f"database ready: {database}")
         elif args.action in ("import", "load-samples"):
             storage.initialize(database)
+            folders = [args.path] if args.path else SAMPLES
             paths = ([Path(args.path)] if args.action == "import"
-                     else sorted(Path(args.path).glob("*.json")))
+                     else [p for folder in folders for p in sorted(Path(folder).glob("*.json"))])
             if not paths:
                 raise InputError("no case files found", "path")
             with storage.connect(database) as connection:
@@ -180,12 +226,12 @@ def _add_db_commands(commands) -> None:
         return parser
 
     action("init", "create or upgrade the database")
-    for name, help_text, default in (
-        ("import", "import one case file", None),
-        ("load-samples", "import the synthetic catalog", "cases/catalog"),
+    for name, help_text in (
+        ("import", "import one case file"),
+        ("load-samples", "import the synthetic cases, or those in another folder"),
     ):
         parser = action(name, help_text)
-        parser.add_argument("path", nargs="?" if default else None, default=default)
+        parser.add_argument("path", nargs="?" if name == "load-samples" else None)
         parser.add_argument("--new-version", action="store_true",
                             help="store changed evidence as a new version")
     action("backup", "copy the database to a new file").add_argument("path")
@@ -203,7 +249,7 @@ def _add_case_arguments(parser: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="overstay",
-        description="Offline, read-only review of temporary Windows administrator grants.",
+        description="Offline, read-only review of who still has access, and whether they should.",
     )
     parser.add_argument("--version", action="version", version=f"overstay {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -212,7 +258,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_case_arguments(validate)
     validate.set_defaults(handler=cmd_validate)
 
-    inspect = commands.add_parser("inspect", help="show matched records, exclusions and gaps")
+    inspect = commands.add_parser("inspect", help="show matched records, checks and exclusions")
     _add_case_arguments(inspect)
     inspect.set_defaults(handler=cmd_inspect)
     review = commands.add_parser("review", help="recommend an action for one case")

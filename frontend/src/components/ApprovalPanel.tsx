@@ -1,11 +1,7 @@
-import { clock, printable, when } from "../format";
+import { printable, when } from "../format";
 import type { CaseEvidence, TicketRecord } from "../types";
 import { Identity } from "./Identity";
-
-const KIND_NAMES: Record<string, string> = {
-  ticket_export: "Ticket export",
-  snapshot: "Snapshot",
-};
+import { commonGaps, SourcesPanel } from "./SourcesPanel";
 
 export function describeGaps(data: CaseEvidence): string[] {
   const gaps: string[] = [];
@@ -14,10 +10,6 @@ export function describeGaps(data: CaseEvidence): string[] {
     gaps.push("No ticket export has arrived by this time.");
   if (!data.sources.some((s) => s.kind === "snapshot"))
     gaps.push("No membership snapshot has arrived by this time.");
-  for (const source of data.sources) {
-    if (source.status === "partial" || source.status === "failed")
-      gaps.push(`${KIND_NAMES[source.kind] ?? source.kind} ${source.ref}: collection ${source.status}.`);
-  }
 
   const revisions = new Map<string, string[]>();
   for (const ticket of tickets)
@@ -41,14 +33,7 @@ export function describeGaps(data: CaseEvidence): string[] {
     if (record.kind === "snapshot" && !record.group.sid)
       gaps.push(`${record.ref} does not say which group it lists.`);
   }
-  for (const { kept, duplicate } of data.duplicates)
-    gaps.push(`${duplicate} repeats ${kept} and is counted once.`);
-  for (const refs of data.contradictions)
-    gaps.push(`${refs.join(", ")} claim the same source but disagree.`);
-  const assumed = data.records.filter((r) => r.arrival_assumed).map((r) => r.ref);
-  if (assumed.length)
-    gaps.push(`Arrival time was not recorded for ${assumed.join(", ")}; occurrence time is used.`);
-  return gaps;
+  return [...gaps, ...commonGaps(data)];
 }
 
 export function ApprovalPanel({ data }: { data: CaseEvidence }) {
@@ -103,34 +88,7 @@ export function ApprovalPanel({ data }: { data: CaseEvidence }) {
         })}
       </section>
 
-      <section className="panel" aria-labelledby="gaps-heading">
-        <h2 id="gaps-heading">Sources and gaps</h2>
-        <ul className="sources">
-          {data.sources.map((source) => (
-            <li key={`${source.kind}-${source.ref}`}>
-              {KIND_NAMES[source.kind] ?? source.kind} {source.ref}:{" "}
-              <strong className={source.status === "complete" ? "" : "warn"}>
-                {source.status.replace("_", " ")}
-              </strong>
-            </li>
-          ))}
-        </ul>
-        {gaps.length ? (
-          <ul className="gaps">
-            {gaps.map((gap) => (
-              <li key={gap}>{printable(gap)}</li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted">
-            The visible records show no gap or conflict among themselves. That does not prove
-            collection is complete.
-          </p>
-        )}
-        <p className="muted">
-          Cutoff {clock(data.as_of)}: only records that had happened and arrived by then are shown.
-        </p>
-      </section>
+      <SourcesPanel data={data} gaps={gaps} />
     </div>
   );
 }

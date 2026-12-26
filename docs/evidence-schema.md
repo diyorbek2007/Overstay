@@ -2,6 +2,9 @@
 
 > **Status:** Phase 00 Design Specification (normalized JSON contract for planned Phases 01–03).
 >
+> **Later additions:** departure, transfer and contract-end cases use a separate format, described
+> in [lifecycle-policy.md](lifecycle-policy.md). The format below is unchanged.
+>
 > **Scope:** One focal workstation and one focal subject membership per case. Unrelated hosts, groups, or members may be present in the same input bundle and must be preserved as context without corrupting focal matching.
 
 ## 1. Evidence-Flow Diagram

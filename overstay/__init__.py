@@ -1,4 +1,4 @@
-"""Overstay: offline review of temporary Windows local Administrators grants."""
+"""Overstay: offline review of who still has access, and whether they should."""
 
 __version__ = "0.2.0"
 

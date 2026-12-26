@@ -1,0 +1,23 @@
+{
+  "description": "Designed answers from docs/lifecycle-policy.md, written before the first run. Never read at runtime.",
+  "policy_version": "lifecycle-policy-1.0",
+  "cases": [
+    {"case_id": "DEP-01", "action": "CLOSE", "reason_code": "ACCESS_ENDED", "required_refs": ["HR-1001", "LNK-2101", "ST-2"], "controlling_ref": "ST-2", "delay_seconds": null},
+    {"case_id": "DEP-02", "action": "ESCALATE", "reason_code": "ACCESS_REMAINS_AFTER_DEADLINE", "required_refs": ["HR-1002", "LNK-2152", "ST-2"], "controlling_ref": "ST-2", "delay_seconds": 50400},
+    {"case_id": "DEP-03", "action": "WATCH", "reason_code": "EXCEPTION_ACTIVE", "required_refs": ["HR-1003", "LNK-2103", "EXC-31"], "controlling_ref": "EXC-31", "delay_seconds": null},
+    {"case_id": "DEP-04", "action": "VERIFY", "reason_code": "COLLECTION_FAILED", "required_refs": ["HR-1004", "LNK-2104", "ST-2"], "controlling_ref": "ST-2", "delay_seconds": null},
+    {"case_id": "DEP-05", "action": "CLOSE", "reason_code": "ACCESS_ENDED", "required_refs": ["HR-1005", "LNK-2105", "ST-1"], "controlling_ref": "ST-1", "delay_seconds": null},
+    {"case_id": "DEP-06", "action": "ESCALATE", "reason_code": "ACCESS_REMAINS_AFTER_DEADLINE", "required_refs": ["HR-1006", "LNK-2106", "ST-1", "ST-2"], "controlling_ref": "ST-2", "delay_seconds": 136800},
+    {"case_id": "DEP-07", "action": "WATCH", "reason_code": "CHANGE_NOT_YET_EFFECTIVE", "required_refs": ["HR-1007"], "controlling_ref": "HR-1007", "delay_seconds": null},
+    {"case_id": "TRN-01", "action": "CLOSE", "reason_code": "ACCESS_ENDED", "required_refs": ["HR-2001", "ROLE-FIN-v1", "ROLE-SAL-v1", "LNK-2201", "AL-2"], "controlling_ref": "AL-2", "delay_seconds": null},
+    {"case_id": "TRN-02", "action": "WATCH", "reason_code": "OVERLAP_PERIOD_ACTIVE", "required_refs": ["HR-2002", "LNK-2202", "AL-1"], "controlling_ref": "HR-2002", "delay_seconds": null},
+    {"case_id": "TRN-03", "action": "ESCALATE", "reason_code": "ACCESS_REMAINS_AFTER_DEADLINE", "required_refs": ["HR-2003", "ROLE-FIN-v1", "LNK-2203", "AL-1"], "controlling_ref": "AL-1", "delay_seconds": 3600},
+    {"case_id": "TRN-04", "action": "WATCH", "reason_code": "EXCEPTION_ACTIVE", "required_refs": ["HR-2004", "LNK-2204", "EXC-24"], "controlling_ref": "EXC-24", "delay_seconds": null},
+    {"case_id": "TRN-05", "action": "VERIFY", "reason_code": "COLLECTION_FAILED", "required_refs": ["HR-2005", "LNK-2205", "AL-2"], "controlling_ref": "AL-2", "delay_seconds": null},
+    {"case_id": "CON-01", "action": "CLOSE", "reason_code": "ACCESS_ENDED", "required_refs": ["HR-3001", "LNK-2301", "ST-1", "AL-1"], "controlling_ref": "ST-1", "delay_seconds": null},
+    {"case_id": "CON-02", "action": "ESCALATE", "reason_code": "EXCEPTION_EXPIRED_ACCESS_REMAINS", "required_refs": ["HR-3002", "LNK-2302", "EXC-32", "ST-2"], "controlling_ref": "ST-2", "delay_seconds": 50400},
+    {"case_id": "CON-03", "action": "WATCH", "reason_code": "EXCEPTION_ACTIVE", "required_refs": ["HR-3003", "LNK-2303", "EXC-33"], "controlling_ref": "EXC-33", "delay_seconds": null},
+    {"case_id": "CON-04", "action": "VERIFY", "reason_code": "ACCOUNT_LINK_UNCONFIRMED", "required_refs": ["HR-3004", "LNK-2304"], "controlling_ref": "LNK-2304", "delay_seconds": null},
+    {"case_id": "CON-05", "action": "VERIFY", "reason_code": "PERMISSIONS_REMAIN_ON_DISABLED_ACCOUNT", "required_refs": ["HR-3005", "LNK-2305", "ST-1", "AL-1"], "controlling_ref": "AL-1", "delay_seconds": null}
+  ]
+}

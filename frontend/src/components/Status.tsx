@@ -4,7 +4,7 @@ const MARKS: Record<Action, string> = { CLOSE: "✓", WATCH: "◔", VERIFY: "?",
 
 export const ACTION_HELP: Record<Action, string> = {
   CLOSE: "Cleanup is recorded in time; end the routine review",
-  WATCH: "Inside the approved window; look again later",
+  WATCH: "Still inside a permitted period; look again later",
   VERIFY: "The records cannot settle it; get more evidence",
   ESCALATE: "Needs L2 or IT attention now",
 };

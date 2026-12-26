@@ -53,13 +53,14 @@ Do not put it behind a proxy or expose the port.
 ## Operations
 
 `as_of` is an optional cutoff such as `2026-12-10T09:45:00%2B05:00`. Without it the case's own
-cutoff applies.
+cutoff applies. `case_type` is `admin_grant`, `departure`, `transfer` or `contract_end`; a case
+keeps its type across versions.
 
 | Method and path | Purpose |
 | --- | --- |
 | `GET /api/health` | Service and policy version |
 | `POST /api/cases?new_version=` | Validate and import a case document (the request body) |
-| `GET /api/cases?as_of=` | Queue: host, member, deadline, latest record, review state |
+| `GET /api/cases?as_of=` | Queue: case type, host and member or person and change, deadline, latest record, review state |
 | `GET /api/cases/{id}?as_of=&version=` | Visible evidence, without any judgment |
 | `GET /api/cases/{id}/step?direction=&as_of=` | Next, previous or first cutoff where the view changes |
 | `POST /api/cases/{id}/evaluations?as_of=` | Run the engine and store the answer |
