@@ -243,6 +243,9 @@ def parse_event_source(data: Any, where: str) -> EventSource:
     start = None if fields.get("covers_from") is None else fields.time("covers_from")
     if until > collected or (start is not None and start > until):
         raise InputError("covers_from, covers_until and collected_at are not in order", where)
+    if available < collected:
+        # Its events would be visible before the export, and so before its gaps.
+        raise InputError("must not be before collected_at", fields.path("available_at"))
     ids = fields.get("event_ids")
     if ids is not None and (not isinstance(ids, list) or not 1 <= len(ids) <= 100
                             or any(type(i) is not int or not 0 <= i <= 65535 for i in ids)):

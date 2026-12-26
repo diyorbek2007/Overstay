@@ -266,6 +266,25 @@ class ScopeTests(CaptureCase):
             with self.assertRaisesRegex(InputError, "needs an event export of that computer"):
                 parse_case(document)
 
+    def test_an_export_cannot_arrive_before_it_was_collected(self):
+        """Its events would be visible before its gaps, and a removal among them would close."""
+        folder = self.manifest(self.copy("LAB-03"), lambda d: d["event_exports"][0].update(
+            available_at=when("10:31:00")))
+        code, _, error = cli("review", folder, "--as-of", when("10:35:00"))
+        self.assertEqual(code, 2)
+        self.assertIn("available_at: must not be before collected_at", error)
+        document = load_capture(LAB / "LAB-03")
+        document["event_sources"][0]["available_at"] = when("10:39:59")
+        with self.assertRaisesRegex(InputError, "must not be before collected_at"):
+            parse_case(document)
+
+    def test_an_endless_record_number_is_refused(self):
+        folder = self.copy("LAB-01", security=[
+            ("<EventRecordID>5121<", f"<EventRecordID>{'0' * 20}{'9' * 5000}<")])
+        code, _, error = cli("capture", folder)
+        self.assertEqual(code, 2)
+        self.assertIn("EventRecordID is not a usable number", error)
+
     def two_exports(self, change=lambda d: None, **replacements) -> Path:
         """LAB-02 with a removal in its second export."""
         removal = (LAB / "LAB-01" / "security-1040.xml").read_text("utf-8").split("</Event>")[2]

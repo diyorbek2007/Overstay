@@ -71,7 +71,7 @@ UTF-16 with a byte order mark.
 | `covers_until` | Optional; `collected_at` if left out. |
 | `event_ids` | The IDs you asked for, or `null` for every event. |
 | `other_filter` | Any other condition in words, or `null`. |
-| `available_at` | Optional: when a reviewer could first read the file. `collected_at` if left out. |
+| `available_at` | Optional: when a reviewer could first read the file. `collected_at` if left out, and never earlier. |
 | `member_count` | Rows in the CSV file. Required when complete. |
 | `error_detail` | Optional: the error message of a failed collection. |
 

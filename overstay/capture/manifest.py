@@ -160,7 +160,8 @@ def _events(capture: _Capture, fields: Fields) -> tuple[dict, list[dict]]:
 def _event(event: RawEvent, source: EventSource, file: SourceFile, data: str) -> dict:
     where, values = f"{file.name}: event {event.position}", event.values
     number = (values["event_record_id"] or "").strip()
-    if not (number.isascii() and number.isdigit() and int(number[:20]) <= MAX_RECORD_ID):
+    if not (number.isascii() and number.isdigit() and len(number) <= 20
+            and int(number) <= MAX_RECORD_ID):
         raise InputError("System/EventRecordID is not a usable number", where)
     row = {
         "ref": f"{source.ref}:{number}", "source": "windows_event_xml",
