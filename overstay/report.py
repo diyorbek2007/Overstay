@@ -420,19 +420,35 @@ def h(value: object) -> str:
 
 
 _STYLE = """
-:root { color-scheme: light dark; }
-body { font-family: system-ui, sans-serif; max-width: 58rem; margin: 2rem auto; padding: 0 1rem;
-       line-height: 1.5; }
-h1 { font-size: 1.4rem; } h2 { font-size: 1.15rem; margin-top: 2rem; }
-table { border-collapse: collapse; width: 100%; }
-th, td { border: 1px solid #8886; padding: .35rem .5rem; text-align: left; vertical-align: top;
-         overflow-wrap: anywhere; }
-code { overflow-wrap: anywhere; }
-summary { cursor: pointer; font-weight: 600; padding: .75rem; border: 2px solid; border-radius: 6px; }
+body { background: #f2f6f9; color: #152436; font: 15px/1.55 system-ui, sans-serif;
+       max-width: 72rem; margin: 2rem auto; padding: 0 1rem; overflow-wrap: anywhere; }
+main { background: white; border-top: 5px solid #087874; padding: 2rem; }
+header { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase;
+         font-weight: 700; color: #006760; }
+h1 { font-size: 1.4rem; margin: .5rem 0; }
+h2 { font-size: 1.12rem; margin: 1.8rem 0 .6rem; }
+h3 { font-size: 1rem; }
+table { border-collapse: collapse; width: 100%; font-size: .87rem; font-variant-numeric: tabular-nums; }
+th, td { padding: .5rem .6rem; text-align: left; vertical-align: top; border-bottom: 1px solid #cad6df; }
+th { background: #e4edf2; }
+tr:nth-child(even) { background: #f6f9fb; }
+summary { cursor: pointer; font-weight: 600; padding: .75rem; border: 1px solid #087874; border-radius: 6px; }
 summary:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
-.note { border-left: 4px solid #8888; padding-left: .75rem; }
-.time { white-space: nowrap; }
-@media (max-width: 40rem) { .time { white-space: normal; } table { font-size: .85rem; } }
+.note { border-left: 3px solid #087874; padding: .7rem; background: #ecf8f7; }
+.time { font-family: monospace; }
+@media screen and (max-width: 48rem) {
+  body { padding: 0; margin: 0; } main { padding: 1rem; }
+  table { display: block; overflow-x: auto; } th { min-width: 6rem; }
+}
+@media print {
+  @page { margin: 15mm; }
+  body, main { margin: 0; padding: 0; background: white; font-size: 10pt; }
+  table { font-size: 8pt; }
+  td, th { padding: 4pt; }
+  h1, h2, h3, summary { break-after: avoid; }
+  tr, .note { break-inside: avoid; }
+  details[open] summary { display: none; }
+}
 """
 
 
@@ -490,6 +506,7 @@ def to_html(decision: AnyDecision, graph: dict | None = None) -> str:
 </head>
 <body>
 <main>
+<header>Overstay · Identity &amp; access review</header>
 <h1>{h(decision.case_id)} · {h(decision.title)}</h1>
 <p>Review cutoff <strong>{h(decision.as_of)}</strong> (display zone {h(decision.display_timezone)}).
 {about}</p>
