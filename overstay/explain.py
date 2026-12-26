@@ -97,6 +97,19 @@ def export_gap(source: EventSource) -> str:
     return "used an additional filter" if source.other_filter else ""
 
 
+def _hole(evidence: Evidence, source: EventSource) -> str:
+    """Why an export without a stated gap still does not settle the time after the removal."""
+    start = evidence.reaches_back_to(source)
+    if evidence.lacks(source, evidence.removals[-1]):
+        return "covers that time and does not hold the removal"
+    if start is None:
+        return "starts with the oldest event of a log that may have been cleared or overwritten"
+    if start > evidence.removals[-1].occurred_at:
+        return (f"starts at {clock(start, evidence.view.case.zone)}, and no complete export covers "
+                "the time before")
+    return "does not cover the whole period"
+
+
 def summarize(evidence: Evidence, finding: Finding) -> str:
     view, case, zone = evidence.view, evidence.view.case, evidence.view.case.zone
     grant, approval = evidence.grant, evidence.approval
@@ -127,9 +140,7 @@ def summarize(evidence: Evidence, finding: Finding) -> str:
                        else f"exactly when {label} ended.")
                     + f" No matching removal is visible by {cutoff}.")
         case "EVENT_SOURCE_INCOMPLETE":
-            why = export_gap(key) or (
-                f"starts at {clock(key.covers_from, zone)}, and no complete export covers the time "
-                "before" if key.covers_from else "does not cover the whole period")
+            why = export_gap(key) or _hole(evidence, key)
             return (f"{removals} records removal of {member} before the {end} end of {label}, but "
                     f"event export {key.ref} {why}. A later addition could be missing.")
         case "LATE_REMOVAL_RECORDED":

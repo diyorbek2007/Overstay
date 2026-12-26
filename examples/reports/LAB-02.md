@@ -6,7 +6,7 @@ Synthetic lab case. The recommendation below comes from the program; the analyst
 - Host: `LAB-PC01.lab.example`
 - Member under review: `field.tech (S-1-5-21-1004336348-1177238915-682003330-1128)`
 - Group: `local Administrators (S-1-5-32-544)`
-- Policy version: lab-policy-1.1
+- Policy version: lab-policy-1.2
 
 ## Recommendation: ESCALATE
 

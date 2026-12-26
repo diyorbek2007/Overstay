@@ -5,7 +5,7 @@
 - Simulation: analyst-queue-1.1
 - Data: lab-organization-1.0, seed 11, 2026-11-02T00:00:00+05:00 to 2026-11-16T00:00:00+05:00
 - Input fingerprint: 717c1609d2152c081ec8430e4d9bf146cac16d33018ae8db6e9fbd6fa4427a21
-- Requests from: Evidence-aware review (lab-policy-1.1 + lifecycle-policy-1.2)
+- Requests from: Evidence-aware review (lab-policy-1.2 + lifecycle-policy-1.3)
 - Requests: 215 (38 alert, 96 check, 81 confirm closure) for 117 cases, 33 of them urgent
 - Analysts: 1
 - Minutes per analyst and working day: 1 h

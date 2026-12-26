@@ -7,9 +7,12 @@
 should an analyst verify?
 
 The administrator-grant policy ([policy-table.md](policy-table.md)) is separate and unchanged.
-Policy version: `lifecycle-policy-1.2`. Version 1.1 changed one situation: two complete sources
+Policy version: `lifecycle-policy-1.3`. Version 1.1 changed one situation: two complete sources
 that disagree at the same moment no longer count as access gone (rule g). Version 1.2 changed
 another: access seen before an exception was revoked is no longer an escalation (section 4).
+Version 1.3 closes three gaps: a later incomplete list that shows an unexplained permission counts,
+every link of a person is compared with other people's links (rule b), and a failed collection is
+named before a complete one of the same moment (rule i).
 
 ## 1. Terms
 
@@ -61,14 +64,14 @@ Then one check per account (departure, contract end) or per account and permissi
 | Order | Finding | Result |
 | --- | --- | --- |
 | a | The link is unconfirmed or names no account | `VERIFY` `ACCOUNT_LINK_UNCONFIRMED` |
-| b | The account is linked to two people at once | `VERIFY` `ACCOUNT_LINK_CONFLICT` |
+| b | The account is linked to two people at once, by any of their links | `VERIFY` `ACCOUNT_LINK_CONFLICT` |
 | c | Access or use seen at or after the limit, but the exception source is not complete | `VERIFY` `EXCEPTION_SOURCE_UNAVAILABLE` |
 | d | The account was used at or after the limit (departure, contract end) | `ESCALATE` `ACTIVITY_AFTER_DEADLINE` |
 | e | Access seen at or after the limit | `ESCALATE` `ACCESS_REMAINS_AFTER_DEADLINE`, `EXCEPTION_EXPIRED_ACCESS_REMAINS` or `EXCEPTION_OUTSIDE_POLICY` |
 | f | Two records from one source and moment disagree | `VERIFY` `CONTRADICTORY_RECORDS` |
 | g | The latest complete observation since the effective time shows access gone, and nothing from that moment or later still shows it, not even another source or an incomplete list | satisfied: `CLOSE` `ACCESS_ENDED` |
 | h | The limit has not been reached | `WATCH` `OVERLAP_PERIOD_ACTIVE` or `EXCEPTION_ACTIVE` |
-| i | The newest collection since the effective time failed or was partial | `VERIFY` `COLLECTION_FAILED` |
+| i | A collection of the newest moment since the effective time failed or was partial | `VERIFY` `COLLECTION_FAILED` |
 | j | Only older observations exist | `VERIFY` `EVIDENCE_TOO_OLD` |
 | k | No observation exists | `VERIFY` `NO_OBSERVATION` |
 
@@ -76,7 +79,8 @@ Contract end adds a second check per account, on permissions. A permission left 
 account is `VERIFY` `PERMISSIONS_REMAIN_ON_DISABLED_ACCOUNT`: it needs cleanup, but a disabled
 account cannot be used for a new sign-in. If the account is not known to be disabled, rule e
 applies to its permissions. Transfer adds `VERIFY` `PERMISSION_NOT_IN_EITHER_ROLE` for an
-observed permission that neither role explains.
+observed permission that neither role explains. The latest complete list since the effective time
+counts, another source of that same moment, and any later incomplete list.
 
 If the new role includes everything the old role had, a transfer needs no removal: `CLOSE`
 `NO_ACCESS_TO_REMOVE`.
@@ -113,7 +117,8 @@ that broke the rules above, gives no extra time.
 
 ## 6. Records in a lifecycle case (`schema_version` `0.2`)
 
-Common to all: `ref`, `source`, `available_at` (required: arrival is never assumed here).
+Common to all: `ref`, `source`, `available_at` (required: arrival is never assumed here). A `ref` that
+appears twice with different contents is refused.
 
 | Record | Main fields |
 | --- | --- |

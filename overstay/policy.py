@@ -246,7 +246,7 @@ def _with_removals(
         return finding(VERIFY, "ESSENTIAL_IDENTITY_MISSING", unscoped[-1], unscoped)
 
     # An event export with a hole after the removal could hide a new addition.
-    unseen = evidence.unseen_exports(latest.occurred_at, end)
+    unseen = evidence.unseen_exports(latest, end)
     if unseen:
         return finding(VERIFY, "EVENT_SOURCE_INCOMPLETE", unseen[-1], unseen)
 

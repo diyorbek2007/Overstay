@@ -1,6 +1,6 @@
 {
   "description": "Designed acceptance answers from docs/policy-table.md. Never read at runtime.",
-  "policy_version": "lab-policy-1.1",
+  "policy_version": "lab-policy-1.2",
   "cases": [
     {
       "case_id": "CASE-01",

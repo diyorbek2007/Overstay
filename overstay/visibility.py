@@ -29,6 +29,8 @@ class View:
     contradictions: tuple[tuple[str, ...], ...]
     aliases: dict[str, str]
     event_sources: tuple[EventSource, ...] = ()
+    #: every visible event, exact copies included: which export holds an event is evidence too
+    event_copies: tuple[GroupEvent, ...] = ()
 
     def name(self, sid: str | None) -> str:
         """Display label for a SID. Never used for matching."""
@@ -128,10 +130,10 @@ def build_view(
         export = None
     tickets = _visible_tickets(export, as_of) if export else ()
 
+    copies = tuple(
+        e for e in case.group_events if e.occurred_at <= as_of and e.available_at <= as_of)
     events, event_duplicates, event_conflicts = _collapse(
-        (e for e in case.group_events if e.occurred_at <= as_of and e.available_at <= as_of),
-        event_key, _event_payload, _event_order,
-    )
+        copies, event_key, _event_payload, _event_order)
     snapshots, snapshot_duplicates, snapshot_conflicts = _collapse(
         (s for s in case.snapshots if s.collected_at <= as_of and s.available_at <= as_of),
         _snapshot_key, _snapshot_payload, _snapshot_order,
@@ -157,6 +159,7 @@ def build_view(
         event_sources=tuple(sorted(
             (s for s in case.event_sources if s.collected_at <= as_of and s.available_at <= as_of),
             key=lambda s: (s.collected_at, s.ref))),
+        event_copies=copies,
     )
 
 

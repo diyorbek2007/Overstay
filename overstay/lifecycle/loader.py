@@ -1,5 +1,6 @@
 """Validate a lifecycle case. Limits and field rules come from :mod:`overstay.loader`."""
 
+from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
@@ -171,6 +172,18 @@ def _check_history(records: tuple, where: str, same: tuple[str, ...]) -> None:
             current = by_ref[current][0].supersedes_ref
 
 
+def _check_copies(records: tuple, where: str) -> None:
+    """A repeated reference has to say the same each time; only its arrival may differ.
+
+    Otherwise one of the two would be dropped without a trace.
+    """
+    said: dict[str, object] = {}
+    for record in records:
+        content = replace(record, available_at=None)
+        if said.setdefault(record.ref, content) != content:
+            raise InputError("one reference has two different contents", where)
+
+
 def _check_references(case: m.LifecycleCase) -> None:
     groups = [
         case.hr_records, case.role_definitions, case.account_links, case.status_observations,
@@ -208,6 +221,8 @@ def parse_lifecycle_case(data: Any) -> m.LifecycleCase:
         exception_export=_exception_export(fields.get("exception_export")))
     fields.done()
     _check_references(case)
+    _check_copies(case.account_links, "account_links")
+    _check_copies(case.role_definitions, "role_definitions")
     _check_history(case.hr_records, "hr_records", ("person_id", "change"))
     _check_history(case.exception_export.exceptions, "exception_export.exceptions",
                    ("person_id", "account_sid", "resource_id"))

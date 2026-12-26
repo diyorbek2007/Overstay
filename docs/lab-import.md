@@ -67,7 +67,7 @@ UTF-16 with a byte order mark.
 | `case.group_sid` | Optional; local Administrators, `S-1-5-32-544`, if left out. A list of another group is refused. |
 | `collection_status` | `complete`, `partial`, `failed` or `missing`. The last two have `"file": null`. |
 | `capture_id` | One uncleared log. Give two exports the same value only if the log was not cleared between them. If you are not sure, use two values: Overstay then does not compare record numbers. |
-| `covers_from` | Start of the exported period, or `null` for "from the oldest event the log still held". |
+| `covers_from` | Start of the exported period, or `null` for "from the oldest event the log still held". With `null` an export counts from the oldest event that it holds in this case, because the log may have been cleared or overwritten before. |
 | `covers_until` | Optional; `collected_at` if left out. |
 | `event_ids` | The IDs you asked for, or `null` for every event. |
 | `other_filter` | Any other condition in words, or `null`. |
@@ -106,6 +106,8 @@ that file, its position and the original values.
 | Situation | Result |
 | --- | --- |
 | The removal is there, but the export was filtered, partial or starts too late | `VERIFY`, not `CLOSE`: a later addition could be missing |
+| Two exports claim the same period, but only one holds the removal | `VERIFY`: one of them is not what it claims to be |
+| A second export with an unknown start | It does not fill a gap unless it holds an event from before the gap |
 | A failed member list | Unknown membership, never an empty group |
 | An empty CSV file | Accepted only with `"member_count": 0`, because a failed command leaves the same file |
 | A cut-off XML or CSV file | Refused |

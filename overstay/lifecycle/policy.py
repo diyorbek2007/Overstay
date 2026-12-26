@@ -13,7 +13,7 @@ from ..timeutil import late_seconds
 from ..visibility import LifecycleView
 from . import model as m
 
-LIFECYCLE_POLICY_VERSION = "lifecycle-policy-1.2"
+LIFECYCLE_POLICY_VERSION = "lifecycle-policy-1.3"
 TRANSFER_OVERLAP = timedelta(days=7)
 LONGEST_EXCEPTION = {
     m.DEPARTURE: timedelta(days=14), m.TRANSFER: timedelta(days=30),
@@ -186,17 +186,22 @@ def _role(view: LifecycleView, role_id: str | None) -> m.RoleDefinition | None:
     return max(versions, key=lambda r: (r.available_at, r.ref), default=None)
 
 
+def _out_of_scope(view: LifecycleView, change: m.HrRecord, link: m.AccountLink) -> str | None:
+    """Why a link says nothing about this person's accounts since the change, or None."""
+    if link.person_id != view.case.person_id:
+        return "links an account to a different person"
+    if link.valid_until is not None and link.valid_until <= change.effective_at:
+        return "the link ended before the change"
+    return "the link is not valid yet" if link.valid_from > view.as_of else None
+
+
 def _links_in_scope(
     view: LifecycleView, change: m.HrRecord, notes: _Notes
 ) -> list[m.AccountLink]:
     chosen: dict[str, m.AccountLink] = {}
     for link in sorted(view.links, key=lambda x: (x.account_sid or "", x.link_status, x.ref)):
-        if link.person_id != view.case.person_id:
-            notes.skip(link.ref, "links an account to a different person")
-        elif link.valid_until is not None and link.valid_until <= change.effective_at:
-            notes.skip(link.ref, "the link ended before the change")
-        elif link.valid_from > view.as_of:
-            notes.skip(link.ref, "the link is not valid yet")
+        if why := _out_of_scope(view, change, link):
+            notes.skip(link.ref, why)
         else:
             # A confirmed link sorts before an unconfirmed one for the same account.
             kept = chosen.setdefault(link.account_sid or f"unknown:{link.ref}", link)
@@ -236,9 +241,12 @@ class _Accounts:
 
         if link.account_sid is None or link.link_status != "confirmed":
             return verify("ACCOUNT_LINK_UNCONFIRMED", link.ref)
+        # Every link of this person counts, not only the one that is cited for the account.
+        own = [x for x in self.view.links if x.account_sid == link.account_sid
+               and _out_of_scope(self.view, self.change, x) is None]
         rivals = [other.ref for other in self.view.links
                   if other.person_id != link.person_id and other.account_sid == link.account_sid
-                  and self._overlap(link, other)]
+                  and any(self._overlap(one, other) for one in own)]
         if rivals:
             return verify("ACCOUNT_LINK_CONFLICT", rivals[-1], rivals)
         if self.view.case.case_type == m.TRANSFER:
@@ -351,8 +359,10 @@ class _Accounts:
                       else "OVERLAP_PERIOD_ACTIVE")
             return check(WATCH, reason, exception if view.as_of >= self.deadline
                          else self.change.ref, [s.ref for s in complete[-1:]])
-        if since and not since[-1].complete:
-            return check(VERIFY, "COLLECTION_FAILED", since[-1].ref, [s.ref for s in since])
+        # At one moment a failed collection comes first: repeating it is what helps.
+        failed = [s.ref for s in since if s.at == since[-1].at and not s.complete]
+        if failed:
+            return check(VERIFY, "COLLECTION_FAILED", failed[-1], [s.ref for s in since])
         if seen:
             return check(VERIFY, "EVIDENCE_TOO_OLD", seen[-1].ref, [seen[-1].ref])
         return check(VERIFY, "NO_OBSERVATION", self.change.ref)
@@ -391,14 +401,15 @@ class _Accounts:
             if item.account_sid == account and item.person_id == self.view.case.person_id \
                     and item.resource_id is not None and item.resource_id not in resources:
                 self.notes.skip(item.ref, "names a resource that does not have to be removed")
-        current = [a for a in lists if a.collection_status == "complete"
-                   and a.collected_at >= self.change.effective_at]
-        if current:
-            # Several sources can have listed the account at that same latest moment.
-            listed = {permission: a.ref for a in current if a.collected_at == current[-1].collected_at
-                      for permission in a.permissions if permission not in old | new}
-            for permission, ref in listed.items():
-                checks.append(Check(
-                    "permission", account, permission, VERIFY, "PERMISSION_NOT_IN_EITHER_ROLE",
-                    ref, _refs(base, [ref])))
+        since = [a for a in lists if a.collected_at >= self.change.effective_at]
+        # The latest complete list replaces older ones. Another source of that moment, or a later
+        # incomplete list, can still show a permission.
+        latest = max((a.collected_at for a in since if a.collection_status == "complete"),
+                     default=self.change.effective_at)
+        listed = {permission: a.ref for a in since if a.collected_at >= latest
+                  for permission in a.permissions if permission not in old | new}
+        for permission, ref in listed.items():
+            checks.append(Check(
+                "permission", account, permission, VERIFY, "PERMISSION_NOT_IN_EITHER_ROLE",
+                ref, _refs(base, [ref])))
         return checks

@@ -7,6 +7,7 @@ Identity comparisons use full SIDs only, never names.
 
 from dataclasses import dataclass
 from datetime import datetime
+from functools import cached_property
 
 from .model import ADDED, REMOVED, EventSource, GroupEvent, Snapshot, Ticket, same_host
 from .visibility import View
@@ -67,19 +68,62 @@ class Evidence:
     def lists_member(self, snapshot: Snapshot) -> bool:
         return self.view.case.focal_member_sid in snapshot.direct_member_sids
 
-    def unseen_exports(self, since: datetime, until: datetime) -> tuple[EventSource, ...]:
-        """The exports that leave a hole between ``since`` and ``until``, or nothing.
+    @cached_property
+    def _holdings(self) -> dict[str, list[GroupEvent]]:
+        """The visible events that were read from each export.
 
-        A change that happened in such a hole would not be in the evidence. Time after the
-        last export is not a hole: like any later change it is simply not known yet.
+        An importer names an event after its export. Without that, an event belongs to the
+        latest export of its log that had arrived when the event did.
+        """
+        found: dict[str, list[GroupEvent]] = {s.ref: [] for s in self.event_sources}
+        for event in self.view.event_copies:
+            owners = [s for s in self.event_sources
+                      if same_host(s.host, event.host) and s.available_at <= event.available_at
+                      and (s.channel, s.capture_id) == (event.channel, event.capture_id)]
+            named = [s for s in owners if event.ref.startswith(f"{s.ref}:")]
+            latest = max((s.available_at for s in owners), default=None)
+            for source in named or [s for s in owners if s.available_at == latest]:
+                found[source.ref].append(event)
+        return found
+
+    def reaches_back_to(self, source: EventSource) -> datetime | None:
+        """Since when a change would be in this export, or None if nobody can say.
+
+        "From the oldest event the log still held" is no moment. The log may have been cleared
+        or overwritten, so it counts only from the oldest event that the export does hold.
+        """
+        if source.covers_from is not None:
+            return source.covers_from
+        return min((e.occurred_at for e in self._holdings[source.ref]), default=None)
+
+    def lacks(self, source: EventSource, event: GroupEvent) -> bool:
+        """True if this export should hold the event, by its own description, and does not."""
+        start = self.reaches_back_to(source)
+        return (source.whole and start is not None
+                and start <= event.occurred_at < source.covers_until
+                and not any((e.event_id, e.occurred_at, e.member_sid, e.group_sid)
+                            == (event.event_id, event.occurred_at, event.member_sid, event.group_sid)
+                            for e in self._holdings[source.ref]))
+
+    def unseen_exports(self, removal: GroupEvent, until: datetime) -> tuple[EventSource, ...]:
+        """The exports that leave a hole between ``removal`` and ``until``, or nothing.
+
+        A change that happened in such a hole would not be in the evidence. An export that
+        should show the removal and does not is not what it claims to be, so it leaves one too.
+        Time after the last export is not a hole: like any later change it is simply not known yet.
         """
         if not self.event_sources:
             return ()
+        doubtful = tuple(s for s in self.event_sources if self.lacks(s, removal))
+        if doubtful:
+            return doubtful
+        starts = {s.ref: self.reaches_back_to(s) for s in self.event_sources}
         until = min(until, max(s.covers_until for s in self.event_sources))
-        known = since
+        known = removal.occurred_at
         while True:
-            reach = [s.covers_until for s in self.event_sources if s.whole
-                     and (s.covers_from is None or s.covers_from <= known) and s.covers_until >= known]
+            reach = [s.covers_until for s in self.event_sources
+                     if s.whole and starts[s.ref] is not None and starts[s.ref] <= known
+                     and s.covers_until >= known]
             if not reach:
                 break
             if max(reach) >= until:
@@ -88,8 +132,8 @@ class Evidence:
                 break
             known = max(reach)
         return (tuple(s for s in self.event_sources if not s.whole and s.covers_until >= known)
-                or tuple(s for s in self.event_sources
-                         if s.covers_from is not None and s.covers_from > known)
+                or tuple(s for s in self.event_sources if s.covers_until > known
+                         and (starts[s.ref] is None or starts[s.ref] > known))
                 or self.event_sources[-1:])
 
     def relevant_contradictions(self) -> tuple[tuple[str, ...], ...]:
