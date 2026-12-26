@@ -142,7 +142,7 @@ class OperationTests(ApiCase):
                 got = self.client.post(f"/api/cases/{path.stem}/evaluations", headers=HEADERS,
                                        content=b"{}").json()["decision"]
                 self.assertEqual(got, expected.to_dict())
-                self.assertEqual(got["policy_version"], "lifecycle-policy-1.1")
+                self.assertEqual(got["policy_version"], "lifecycle-policy-1.2")
                 for name in report.FORMATS:
                     exported = self.client.get(f"/api/cases/{path.stem}/report?format={name}")
                     self.assertEqual(exported.text, report.render(build_view(case), name), name)

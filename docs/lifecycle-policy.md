@@ -7,8 +7,9 @@
 should an analyst verify?
 
 The administrator-grant policy ([policy-table.md](policy-table.md)) is separate and unchanged.
-Policy version: `lifecycle-policy-1.1`. Version 1.1 changes one situation: two complete sources
-that disagree at the same moment no longer count as access gone (rule g).
+Policy version: `lifecycle-policy-1.2`. Version 1.1 changed one situation: two complete sources
+that disagree at the same moment no longer count as access gone (rule g). Version 1.2 changed
+another: access seen before an exception was revoked is no longer an escalation (section 4).
 
 ## 1. Terms
 
@@ -86,11 +87,21 @@ If the new role includes everything the old role had, a transfer needs no remova
 ## 4. Exceptions
 
 An exception names one person, one account, optionally one resource, an approver and a period. It
-counts only if it is visible, is the current revision, is approved, was approved by the deadline,
+counts only if it is visible, is the current revision (or was, until it was revoked), is approved, was approved by the deadline,
 starts by the deadline and is not longer than the policy allows. Otherwise it is listed with the
 reason it did not count. It never covers another person's account, even one with the same name.
 
-A newer revision that revokes an exception ends it from the moment that revision is visible.
+A newer revision that revokes an exception ends it at the moment that revision arrives. The time
+before stays permitted, so the arrival becomes the limit:
+
+| Last seen | Result once the revocation has arrived |
+| --- | --- |
+| Access, before the revocation | `VERIFY` `EVIDENCE_TOO_OLD`: collect a new observation |
+| Access, at or after it | `ESCALATE` `EXCEPTION_EXPIRED_ACCESS_REMAINS` |
+| Access gone | `CLOSE` `ACCESS_ENDED` |
+
+This needs an exception that counted until then. A revocation by the deadline, or of an exception
+that broke the rules above, gives no extra time.
 
 ## 5. What a result does and does not say
 

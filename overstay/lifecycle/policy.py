@@ -13,7 +13,7 @@ from ..timeutil import late_seconds
 from ..visibility import LifecycleView
 from . import model as m
 
-LIFECYCLE_POLICY_VERSION = "lifecycle-policy-1.1"
+LIFECYCLE_POLICY_VERSION = "lifecycle-policy-1.2"
 TRANSFER_OVERLAP = timedelta(days=7)
 LONGEST_EXCEPTION = {
     m.DEPARTURE: timedelta(days=14), m.TRANSFER: timedelta(days=30),
@@ -81,6 +81,15 @@ class _Notes:
 def _current(records) -> list:
     replaced = {r.supersedes_ref for r in records if r.supersedes_ref}
     return [r for r in records if r.ref not in replaced]
+
+
+def _revocation(item: m.AccessException, records) -> m.AccessException | None:
+    """The first revocation of an exception that was in force before it arrived."""
+    newer = [r for r in records if r.supersedes_ref == item.ref]
+    if not newer or any(r.status != "revoked" for r in newer):
+        return None
+    first = min(newer, key=lambda r: (r.available_at, r.ref))
+    return first if item.available_at < first.available_at else None
 
 
 def _refs(*groups) -> tuple[str, ...]:
@@ -245,20 +254,22 @@ class _Accounts:
         ends = [x.valid_until for x in (one, other) if x.valid_until is not None]
         return start <= self.view.as_of and all(start < end for end in ends)
 
-    def _limit(self, account: str, resource: str | None) -> tuple[datetime, str | None, list[str]]:
-        """(limit, exception that sets it, approved exceptions that break the policy)."""
+    def _limit(self, account: str, resource: str | None) -> tuple[datetime, list[str], list[str]]:
+        """(limit, exception that sets it, approved exceptions that break the policy).
+
+        The second value also names the revocation, if one ended the exception early.
+        """
         relevant = [e for e in self.view.exceptions
                     if e.person_id == self.view.case.person_id and e.account_sid == account]
         visible, current = {e.ref for e in relevant}, _current(relevant)
-        limit, chosen, broken = self.deadline, None, []
+        limit, chosen, broken, unused = self.deadline, [], [], {}
+        ended_by: set[str] = set()
         for item in sorted(relevant, key=lambda e: (e.valid_until, e.ref)):
             if item.resource_id is not None and item.resource_id != resource:
                 # Listed as unused only if no permission under review needs it.
                 continue
-            why = None
-            if item not in current:
-                why = "replaced by a newer revision"
-            elif item.supersedes_ref and item.supersedes_ref not in visible:
+            why, end, sources = None, item.valid_until, [item.ref]
+            if item.supersedes_ref and item.supersedes_ref not in visible:
                 why = "it replaces a revision that is not visible"
             elif item.status != "approved":
                 why = f"exception status is {item.status}"
@@ -268,21 +279,34 @@ class _Accounts:
                 why = "starts after the deadline"
             elif item.valid_until > self.deadline + LONGEST_EXCEPTION[self.view.case.case_type]:
                 why = "longer than the policy allows"
+            if item not in current:
+                # A revocation ends an exception when it arrives. It does not undo the time before.
+                revocation = _revocation(item, relevant)
+                if why or not revocation or revocation.available_at <= self.deadline:
+                    why = "replaced by a newer revision"
+                else:
+                    end = min(end, revocation.available_at)
+                    sources.append(revocation.ref)
+                    ended_by.add(revocation.ref)
             if why:
-                self.notes.skip(item.ref, why)
+                unused[item.ref] = why
                 if item in current and item.status == "approved":
                     broken.append(item.ref)
-            elif item.valid_until > limit:
-                limit, chosen = item.valid_until, item.ref
+            elif end > limit:
+                limit, chosen = end, sources
+        for ref, why in unused.items():
+            if ref not in ended_by:
+                self.notes.skip(ref, why)
         return limit, chosen, broken
 
     def _judge(self, subject, account, permission, base, seen: list[_Seen], used=()) -> Check:
         """Rules c to k for one thing that had to end."""
         view = self.view
-        limit, exception, broken = self._limit(
+        limit, chosen, broken = self._limit(
             account, permission.resource_id if permission else None)
+        exception = chosen[0] if chosen else None
         export = view.export
-        cited = _refs(base, [export.ref if export else None], [exception], broken)
+        cited = _refs(base, [export.ref if export else None], chosen, broken)
         contradicted = {ref for group in view.contradictions for ref in group}
 
         def check(action, reason, controlling, extra=(), **details) -> Check:

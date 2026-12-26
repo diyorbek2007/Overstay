@@ -191,14 +191,63 @@ class DepartureTests(unittest.TestCase):
             with self.subTest(change):
                 self.assertEqual(answer(changed)[1], reason)
 
-    def test_a_revoked_exception_ends_when_the_revocation_arrives(self):
+    def revoked(self, arrival=at(12, "12:00:00"), **changes) -> dict:
+        """DEP-03 with its exception revoked. The account was last seen enabled at 08:00."""
         data = document("DEP-03")
-        first = data["exception_export"]["exceptions"][0]
-        data["exception_export"]["exceptions"].append({
-            **first, "ref": "EXC-31-r2", "status": "revoked", "supersedes_ref": "EXC-31",
-            "available_at": at(12, "12:00:00")})
-        self.assertEqual(answer(data, at(12, "11:59:59"))[1], "EXCEPTION_ACTIVE")
-        self.assertEqual(answer(data, at(12, "12:00:00"))[1], "ACCESS_REMAINS_AFTER_DEADLINE")
+        exceptions = data["exception_export"]["exceptions"]
+        exceptions[0].update(changes)
+        exceptions.append({**exceptions[0], "ref": "EXC-31-r2", "status": "revoked",
+                           "supersedes_ref": "EXC-31", "available_at": arrival})
+        return data
+
+    def test_a_revoked_exception_ends_when_the_revocation_arrives(self):
+        noon = at(12, "12:00:00")
+        data = self.revoked()
+        self.assertEqual(answer(data, at(12, "11:59:59")), ("WATCH", "EXCEPTION_ACTIVE"))
+        # Access seen while the exception was in force does not show access after it.
+        decision = decide(data, noon)
+        self.assertEqual((decision.recommendation, decision.reason_code),
+                         ("VERIFY", "EVIDENCE_TOO_OLD"))
+        self.assertLessEqual({"EXC-31", "EXC-31-r2"}, set(decision.supporting_refs))
+        self.assertFalse({"EXC-31", "EXC-31-r2"} & {x["ref"] for x in decision.exclusions})
+        for clock, value, expected in (
+            ("11:59:59", "enabled", ("VERIFY", "EVIDENCE_TOO_OLD")),
+            ("12:00:00", "enabled", ("ESCALATE", "EXCEPTION_EXPIRED_ACCESS_REMAINS")),
+            ("12:00:00", "disabled", ("CLOSE", "ACCESS_ENDED")),
+        ):
+            data = self.revoked()
+            data["status_observations"].append(status("ST-2", 2103, value, at(12, clock)))
+            with self.subTest(clock=clock, value=value):
+                self.assertEqual(answer(data, at(12, "13:00:00")), expected)
+
+    def test_use_is_measured_against_the_revocation(self):
+        for clock, expected in (("11:59:59", "EVIDENCE_TOO_OLD"),
+                                ("12:00:01", "ACTIVITY_AFTER_DEADLINE")):
+            data = self.revoked()
+            data["activity_records"] = [{
+                "ref": "ACT-1", "source": "logon_export", "account_sid": s.PREFIX + "2103",
+                "activity": "interactive logon", "resource_id": None,
+                "occurred_at": at(12, clock), "available_at": at(12, clock)}]
+            with self.subTest(clock):
+                self.assertEqual(answer(data, at(12, "13:00:00"))[1], expected)
+
+    def test_a_revocation_never_gives_more_time_than_a_valid_exception_had(self):
+        late = at(18, "19:00:00")
+        remains = "ACCESS_REMAINS_AFTER_DEADLINE"
+        for data, moment, expected in (
+            (self.revoked(arrival=at(11, "18:00:00")), at(12, "13:00:00"), remains),
+            (self.revoked(status="pending"), at(12, "13:00:00"), remains),
+            (self.revoked(approved_at=at(11, "18:00:01")), at(12, "13:00:00"), remains),
+            (self.revoked(available_at=at(12, "12:00:00")), at(12, "13:00:00"), remains),
+        ):
+            with self.subTest(expected):
+                self.assertEqual(answer(data, moment)[1], expected)
+        # It had already run out when the revocation arrived.
+        data = self.revoked(arrival=late)
+        data["status_observations"].append(status("ST-2", 2103, "enabled", at(18, "18:00:00")))
+        decision = decide(data, late)
+        self.assertEqual((decision.reason_code, decision.delay_seconds),
+                         ("EXCEPTION_EXPIRED_ACCESS_REMAINS", 0))
 
     def test_a_source_name_never_decides_between_two_lists_of_the_same_moment(self):
         """One complete source says disabled, another says enabled: access has not ended."""

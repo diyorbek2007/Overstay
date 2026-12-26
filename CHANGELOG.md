@@ -4,11 +4,15 @@ All versions are local, unpublished candidates.
 
 ## Unreleased
 
-Corrections from a full quality pass. Every designed answer is unchanged.
+Corrections from a full quality pass and one policy decision. Every designed answer is unchanged.
+
+- Changed: after an exception is revoked, access seen while it was still valid gives `VERIFY`, a
+  request for a new observation, instead of `ESCALATE`. Access seen from the revocation on still
+  escalates. The lifecycle policy is now `lifecycle-policy-1.2`.
 
 - Fixed: a leaver, transfer or contract-end case could be `CLOSE` although a second complete source
-  still showed the access at the same moment; the record names decided. The lifecycle policy is now
-  `lifecycle-policy-1.1`, so stored answers are worked out again. An unexplained permission is also
+  still showed the access at the same moment; the record names decided (`lifecycle-policy-1.1`). Stored
+  answers are worked out again. An unexplained permission is also
   found whichever of two such lists names it.
 - Fixed: an event export with an arrival time before its collection time is refused. Its events
   used to be visible before its gaps, which could give `CLOSE` too early.

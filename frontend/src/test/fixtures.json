@@ -512,7 +512,7 @@
      "description": "The policies used in this product, asked again whenever a record arrives or a visible deadline passes. It reports only when its answer changes.",
      "id": "evidence-aware",
      "name": "Evidence-aware review",
-     "version": "lab-policy-1.1 + lifecycle-policy-1.1"
+     "version": "lab-policy-1.1 + lifecycle-policy-1.2"
     },
     {
      "assumption": false,
@@ -629,7 +629,7 @@
    "approach": {
     "id": "evidence-aware",
     "name": "Evidence-aware review",
-    "version": "lab-policy-1.1 + lifecycle-policy-1.1"
+    "version": "lab-policy-1.1 + lifecycle-policy-1.2"
    },
    "cases": [
     {
@@ -3623,7 +3623,7 @@
     "id": "P-1005",
     "name": "Kamola R."
    },
-   "policy_version": "lifecycle-policy-1.1",
+   "policy_version": "lifecycle-policy-1.2",
    "reason_code": "ACCESS_ENDED",
    "recommendation": "CLOSE",
    "records": [
@@ -4486,7 +4486,7 @@
     "id": "P-2003",
     "name": "Rustam E."
    },
-   "policy_version": "lifecycle-policy-1.1",
+   "policy_version": "lifecycle-policy-1.2",
    "reason_code": "CHANGE_NOT_YET_EFFECTIVE",
    "recommendation": "WATCH",
    "records": [
@@ -4730,7 +4730,7 @@
     "id": "P-2003",
     "name": "Rustam E."
    },
-   "policy_version": "lifecycle-policy-1.1",
+   "policy_version": "lifecycle-policy-1.2",
    "reason_code": "OVERLAP_PERIOD_ACTIVE",
    "recommendation": "WATCH",
    "records": [
@@ -4979,7 +4979,7 @@
     "id": "P-2003",
     "name": "Rustam E."
    },
-   "policy_version": "lifecycle-policy-1.1",
+   "policy_version": "lifecycle-policy-1.2",
    "reason_code": "NO_OBSERVATION",
    "recommendation": "VERIFY",
    "records": [
@@ -5230,7 +5230,7 @@
     "id": "P-2003",
     "name": "Rustam E."
    },
-   "policy_version": "lifecycle-policy-1.1",
+   "policy_version": "lifecycle-policy-1.2",
    "reason_code": "EXCEPTION_SOURCE_UNAVAILABLE",
    "recommendation": "VERIFY",
    "records": [
@@ -5529,7 +5529,7 @@
     "id": "P-2003",
     "name": "Rustam E."
    },
-   "policy_version": "lifecycle-policy-1.1",
+   "policy_version": "lifecycle-policy-1.2",
    "reason_code": "ACCESS_REMAINS_AFTER_DEADLINE",
    "recommendation": "ESCALATE",
    "records": [
@@ -5840,7 +5840,7 @@
     "id": "P-2003",
     "name": "Rustam E."
    },
-   "policy_version": "lifecycle-policy-1.1",
+   "policy_version": "lifecycle-policy-1.2",
    "reason_code": "ACCESS_REMAINS_AFTER_DEADLINE",
    "recommendation": "ESCALATE",
    "records": [
@@ -9391,7 +9391,7 @@
      "description": "The policies used in this product, asked again whenever a record arrives or a visible deadline passes. It reports only when its answer changes.",
      "id": "evidence-aware",
      "name": "Evidence-aware review",
-     "version": "lab-policy-1.1 + lifecycle-policy-1.1"
+     "version": "lab-policy-1.1 + lifecycle-policy-1.2"
     }
    ],
    "assumptions": [
@@ -10197,7 +10197,7 @@
      "description": "The policies used in this product, asked again whenever a record arrives or a visible deadline passes. It reports only when its answer changes.",
      "id": "evidence-aware",
      "name": "Evidence-aware review",
-     "version": "lab-policy-1.1 + lifecycle-policy-1.1"
+     "version": "lab-policy-1.1 + lifecycle-policy-1.2"
     }
    ],
    "assumptions": [
