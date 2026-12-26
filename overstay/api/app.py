@@ -151,6 +151,9 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
         return problem(error.status_code, code.get(error.status_code, "http_error"),
                        str(error.detail))
 
+    # The service returns plain JSON data. A handler that wraps it in a JSONResponse itself keeps
+    # FastAPI from walking through every value first, which took longer than the answer.
+
     @app.get("/api/health")
     def health():
         return {"status": "ok", "version": __version__, "policy_version": POLICY_VERSION,
@@ -160,7 +163,7 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
     def cases(connection: Database, as_of: str | None = None):
         unreadable: list[str] = []
         found = service.list_cases(connection, service.parse_as_of(as_of), unreadable)
-        return {"cases": found, "unreadable": unreadable}
+        return JSONResponse({"cases": found, "unreadable": unreadable})
 
     @app.post("/api/cases")
     def import_case(connection: Database, body: Body, new_version: bool = False):
@@ -171,7 +174,8 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
     @app.get("/api/cases/{case_id}")
     def case(connection: Database, case_id: str, as_of: str | None = None,
              version: int | None = None):
-        return service.case_evidence(connection, case_id, service.parse_as_of(as_of), version)
+        moment = service.parse_as_of(as_of)
+        return JSONResponse(service.case_evidence(connection, case_id, moment, version))
 
     @app.get("/api/cases/{case_id}/step")
     def step(connection: Database, case_id: str, direction: str, as_of: str | None = None,
@@ -185,17 +189,17 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
         if body.strip() not in ("", "{}"):
             raise InputError("this request takes its cutoff from the query string", "body")
         moment = service.parse_as_of(as_of)
-        return service.evaluate_case(connection, case_id, moment, version)
+        return JSONResponse(service.evaluate_case(connection, case_id, moment, version))
 
     @app.get("/api/cases/{case_id}/evaluations")
     def evaluations(connection: Database, case_id: str, as_of: str | None = None):
         moment = service.parse_as_of(as_of)
-        return {"evaluations": service.list_evaluations(connection, case_id, moment)}
+        return JSONResponse({"evaluations": service.list_evaluations(connection, case_id, moment)})
 
     @app.get("/api/cases/{case_id}/reviews")
     def reviews(connection: Database, case_id: str, as_of: str | None = None):
         moment = service.parse_as_of(as_of)
-        return {"reviews": service.list_reviews(connection, case_id, moment)}
+        return JSONResponse({"reviews": service.list_reviews(connection, case_id, moment)})
 
     @app.post("/api/cases/{case_id}/reviews")
     def add_review(connection: Database, case_id: str, body: Body):
@@ -207,7 +211,7 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
                       as_of: str | None = None, version: int | None = None):
         moment = service.parse_as_of(as_of)
         if format is None:
-            return service.case_relationships(connection, case_id, moment, version)
+            return JSONResponse(service.case_relationships(connection, case_id, moment, version))
         text = service.export_relationships(connection, case_id, format, moment, version)
         return download(text, format, f"{case_id}-relationships")
 
@@ -225,20 +229,20 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
 
     @app.get("/api/experiments/{name}")
     def experiment(name: str):
-        return experiment_catalog.describe(name)
+        return JSONResponse(experiment_catalog.describe(name))
 
     @app.get("/api/experiments/{name}/comparison")
     def comparison(name: str, format: str | None = None):
         result = experiment_catalog.comparison(name)
         if format is None:
-            return result
+            return JSONResponse(result)
         if format != "markdown":
             raise InputError("must be markdown", "format")
         return download(comparison_markdown(result), format, f"experiment-{name}")
 
     @app.get("/api/experiments/{name}/items/{case_id}")
     def experiment_item(name: str, case_id: str):
-        return trace(experiment_catalog.open_experiment(name), case_id)
+        return JSONResponse(trace(experiment_catalog.open_experiment(name), case_id))
 
     @app.get("/api/capacity")
     def capacity():
@@ -259,7 +263,7 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
                  format: str | None = None):
         result = capacity_catalog.simulation(name, approach, settings)
         if format is None:
-            return result
+            return JSONResponse(result)
         if format != "markdown":
             raise InputError("must be markdown", "format")
         return download(simulation_markdown(result), format, f"capacity-{name}")
@@ -267,7 +271,7 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
     @app.get("/api/capacity/{name}/items/{case_id}")
     def capacity_item(name: str, case_id: str, settings: Staffing, approach: str | None = None):
         stream = capacity_catalog.open_stream(name, approach, settings)
-        return capacity_trace(stream, settings, case_id)
+        return JSONResponse(capacity_trace(stream, settings, case_id))
 
     @app.api_route("/api/{rest:path}", methods=["GET", "POST"])
     def unknown(rest: str):
