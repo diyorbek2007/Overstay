@@ -1,6 +1,9 @@
-# Overstay Evidence Schema & Processing Contract (Phase 00)
+# Overstay Evidence Schema & Processing Contract
 
-> **Status:** Phase 00 Design Specification (normalized JSON contract for planned Phases 01–03).
+> **Status:** The format in use (`schema_version` `0.1`). It was written before the code, so some
+> sentences still speak of phases: 00 is the design, 01 to 03 the command line, 04 to 06 the service and
+> the browser workspace, 11 the lab import. Codes such as `CR-08` and `BR-06` mark points raised in
+> design review; you can ignore them.
 >
 > **Later additions:** departure, transfer and contract-end cases use a separate format, described
 > in [lifecycle-policy.md](lifecycle-policy.md). Since 0.5.0 a case may also hold `event_sources`
@@ -21,13 +24,13 @@ flowchart LR
         S["Membership Snapshots (status and direct SIDs)"]
     end
 
-    subgraph Norm["Phase 01: Validate and Normalize"]
+    subgraph Norm["Validate and Normalize"]
         V["Schema, MS-DTYP SID Subset, and Offset Check (INPUT_ERROR)"]
         U["UTC Comparison, as_of Visibility Filter, and Per-Entity Identity Normalization"]
         D["Exact Dedup, Canonical Sort, and Visible Ticket Revision Resolution"]
     end
 
-    subgraph Engine["Phases 02-03: Deterministic Policy Engine"]
+    subgraph Engine["Deterministic Policy Engine"]
         A["1. Anchor Latest Focal 4732"]
         P["2. Verify Complete Approval and Active Revisions"]
         R["3. Pair Matched 4733 Removal(s) and Simultaneous/Post Snapshots"]
@@ -55,7 +58,7 @@ flowchart LR
   - Ticket exports use `ticket_export.ref` (e.g., `TX-01`).
   - Tickets use **`revision_id`** (e.g., `CHG-184-r1`, `CHG-184-r2`) as the **canonical evidence reference** in `supporting_refs`, `timeline[].ref`, `cited_refs`, and `controlling_evidence_ref`. **`ticket_id`** (e.g., `CHG-184`) is the logical grouping and human display identifier.
   - Group events use `event.ref` (e.g., `E401`, `R402`) and snapshots use `snapshot.ref` (e.g., `S28`).
-- Windows Security events **must** also carry a composite provenance key `(host, channel, capture_id, event_record_id)`. Official Microsoft `EventSchema` documentation defines `EventRecordID` as the numeric record number assigned when logged; operational reset/reuse behavior after Security log clears or OS rebuilds is deferred to Phase 11 lab verification, so Overstay conservatively scopes `event_record_id` by `(host, channel, capture_id)`.
+- Windows Security events **must** also carry a composite provenance key `(host, channel, capture_id, event_record_id)`. Official Microsoft `EventSchema` documentation defines `EventRecordID` as the numeric record number assigned when logged; operational reset/reuse behavior after Security log clears or OS rebuilds has not been verified in a lab, so Overstay conservatively scopes `event_record_id` by `(host, channel, capture_id)`.
 - Snapshots are strictly scoped by `(host, group_sid, collected_at, capture_id)`.
 
 ### 2.2 Completeness Enumeration (`collection_status`)

@@ -39,6 +39,11 @@ counted.
 
 `TRN-03` at 2026-12-14 11:00. Rustam E. moved from finance to sales a week earlier.
 
+![Diagram for TRN-03. Rustam E. is linked to the account rustame.t3. An observed access list connects that account to the customer database, the payroll share and the intranet. Dotted lines show what the roles finance clerk and sales representative should allow.](images/trn-03-relationships.png)
+
+*Solid green lines were observed, grey ones recorded, dotted ones only expected. Link 4 leads from the
+access list to the payroll share, which only the old role explains. Invented data.*
+
 | Link | Record | Says |
 | --- | --- | --- |
 | Rustam E. *leaves the role* Finance clerk | `HR-2003` | recorded; ended 7 days before |

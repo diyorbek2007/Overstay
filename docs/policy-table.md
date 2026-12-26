@@ -1,8 +1,10 @@
-# Overstay Lab Policy & 20-Scenario Acceptance Table (Phase 00)
+# Overstay Lab Policy & 20-Scenario Acceptance Table
 
-> **Attribution & Review Status:** **AI-Assisted Draft — Independent Owner Review Pending.**
+> **Status:** The policy in use, `lab-policy-1.2`. **AI-assisted draft; the owner's own review is pending.**
+> It was written in the design stage ("Phase 00"). Codes such as `CR-08` and `BR-06` mark points raised
+> in design review; you can ignore them.
 >
-> **Separation Rule:** Expected outcomes live in this design table (and later in a separate expected-outcomes test manifest) — **never** inside input case JSON files.
+> **Separation Rule:** Expected outcomes live in this design table and in `tests/expected/` — **never** inside input case JSON files.
 >
 > **Exercise Note:** If working through the opening three replays (`CASE-01`–`CASE-03`) as a triage exercise, record your own answers before reading Section 3 below.
 
@@ -157,14 +159,14 @@ Counting the 20 independently derived core scenarios in Section 3:
 | `VERIFY` | **9** | 45% | `CASE-03`, `CASE-12`, `CASE-13`, `CASE-14`, `CASE-15`, `CASE-16`, `CASE-17`, `CASE-18`, `CASE-19` |
 | **Total** | **20** | 100% | Unique IDs `CASE-01` through `CASE-20` |
 
-### Distinction Between Original Starter Baseline (`8/20`) and Revised Phase 00 Catalog (`7/20`)
+### The earlier starter list (`8/20`) and the present catalog (`7/20`)
 
 | Catalog | Source & Verification Status | Distribution | Escalation IDs | Always-Escalate Agreement |
 | --- | --- | --- | --- | --- |
-| **Original starter archive** (`Overstay-Starter.zip` -> `overstay-lab/expected.csv`) | Externally inspected by the browser reviewer in the owner's saved files (`expected.csv` SHA-256: `93b7c58b8e18a45dd89b70d9a56946f2c18933d92bb59b5815ed41622f289dc4`). **Unavailable in this local workspace**; not independently reproduced locally by the builder. | `3 CLOSE`, `1 WATCH`, `8 VERIFY`, `8 ESCALATE` | `02, 04, 07, 08, 13, 15, 17, 20` | **8/20 (40%)** |
-| **Revised Phase 00 catalog** (Section 3 above) | Independently derived from the Phase 00 20-scenario specification; independently recomputed in local review. | `3 CLOSE`, `1 WATCH`, `9 VERIFY`, `7 ESCALATE` | `02, 07, 08, 09, 10, 11, 20` | **7/20 (35%)** |
+| **Earlier starter list** (`expected.csv`) | A first draft of the scenarios that is **not in this repository**. Its answers were read once (SHA-256 `93b7c58b8e18a45dd89b70d9a56946f2c18933d92bb59b5815ed41622f289dc4`) and have not been reproduced here. | `3 CLOSE`, `1 WATCH`, `8 VERIFY`, `8 ESCALATE` | `02, 04, 07, 08, 13, 15, 17, 20` | **8/20 (40%)** |
+| **Present catalog** (Section 3 above) | Worked out again from the 20 scenario descriptions. The tests compare it with the program. | `3 CLOSE`, `1 WATCH`, `9 VERIFY`, `7 ESCALATE` | `02, 07, 08, 09, 10, 11, 20` | **7/20 (35%)** |
 
-- Both figures belong to **different scenario catalogs**. The revised Phase 00 scenarios were **not** modified to force agreement with `8/20`.
+- Both figures belong to **different scenario catalogs**. The present scenarios were **not** changed to force agreement with `8/20`.
 - **Measurement reminder:** Neither `8/20`, `7/20`, nor `20/20` on designed synthetic acceptance cases measures real-world SOC detection accuracy.
 
 ---

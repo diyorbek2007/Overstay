@@ -103,6 +103,11 @@ that file, its position and the original values.
 
 ## 4. What the importer protects against
 
+![The evidence of LAB-03 in time order: an approved ticket, its export, an addition, a removal at 10:24:40 and an event export marked as filtered, with the note “only events by lab.helpdesk”. Each imported record links to its source file.](images/lab-03-filtered-export.png)
+
+*`LAB-03` in the workspace. The removal is on record, but the export holds only events by one operator. A
+later addition by somebody else would be missing, so the answer is `VERIFY`. Invented data.*
+
 | Situation | Result |
 | --- | --- |
 | The removal is there, but the export was filtered, partial or starts too late | `VERIFY`, not `CLOSE`: a later addition could be missing |

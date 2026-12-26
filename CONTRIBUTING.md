@@ -18,8 +18,8 @@ The command line alone needs only Python 3.11 or newer.
 scripts/check.sh
 ```
 
-This runs the linters, all tests, the designed answers, the generated files and the build. Single
-steps, from the folder of this file:
+This runs the linters, all tests, the designed answers, the generated files and the build. What the
+results mean is in [docs/testing.md](docs/testing.md). Single steps, from the folder of this file:
 
 | Step | Command |
 | --- | --- |

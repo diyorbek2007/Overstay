@@ -1,8 +1,8 @@
-# Windows Evidence Semantics & Prior Approaches (Phase 00 Research)
+# Windows Evidence Semantics & Prior Approaches
 
 > **Direct Inspection Dates:** `2026-12-25` (Events `4732`/`4733`, SID Components, Access Tokens, EventSchema, `Get-LocalGroupMember`, PIM/Access Reviews, SigmaHQ, MITRE `DET0310`, PowerShell `#2996`/`#21362`) and `2026-12-26` (`[MS-DTYP]` sections `2.4.2`, `2.4.2.1`, `2.4.2.2`).
 >
-> **Scope & Verification Discipline:** This document separates **(A) directly inspected official documentation**, **(B) directly inspected upstream user issue reports**, and **(C) untested assumptions deferred to Phase 11 lab verification**. Live Windows VM capture and Wazuh field verification are deferred to Phase 11.
+> **Scope & Verification Discipline:** This document separates **(A) directly inspected official documentation**, **(B) directly inspected upstream user issue reports**, and **(C) untested assumptions**. No live Windows capture and no Wazuh field check has been done.
 
 ## 1. Windows Security Events `4732` and `4733` (Directly Inspected Official Docs)
 
@@ -13,7 +13,7 @@ Directly inspected on Microsoft Learn (`2026-12-25`, HTTP `200`):
 - **Audit Policy Subcategory:** `Audit Security Group Management` (Success auditing lists `4731`, `4732`, `4733`, `4734`, `4735`, and `4764`).
 - **Channel & Provider:** `Security` channel, `Microsoft-Windows-Security-Auditing`.
 - **Event Schema Properties (`SystemPropertiesType`):**
-  - `EventRecordID` (`unsignedLong`): *"The record number assigned to the event when it was logged."* Operational reset/reuse behavior after Security log clears or OS rebuilds is an unverified operational assumption deferred to Phase 11 lab verification; Overstay conservatively scopes `event_record_id` by `(host, channel, capture_id)`.
+  - `EventRecordID` (`unsignedLong`): *"The record number assigned to the event when it was logged."* Operational reset/reuse behavior after Security log clears or OS rebuilds is an unverified operational assumption; Overstay conservatively scopes `event_record_id` by `(host, channel, capture_id)`.
   - `TimeCreated/@SystemTime` (`dateTime`): *"The system time of when the event was logged"* (serialized in UTC `Z` in Microsoft's sample `4732`/`4733` XML). Overstay compares timestamps in UTC and retains display offsets (`+05:00`).
 
 ### Verified XML Fields and Normalized Lab Mapping
@@ -23,7 +23,7 @@ Directly inspected on Microsoft Learn (`2026-12-25`, HTTP `200`):
 | `System/Computer` | Hostname where the event was logged | `host` | Compare carefully across case; do not strip domain suffixes silently. |
 | `System/TimeCreated/@SystemTime` | System time when the event was logged (`dateTime`) | `occurred_at` | Compare all instants in UTC; retain case display offset (`+05:00`). |
 | `System/EventID` | `4732` (member added) or `4733` (member removed) | `event_id` | Strictly scoped to `4732` and `4733` in v0.1.0. |
-| `System/EventRecordID` | Record number assigned to the event when logged (`unsignedLong`) | `event_record_id` | Scoped conservatively by `(host, channel, capture_id)` (log-clear reset behavior deferred to Phase 11 lab check); **never** used to order a Windows event against an independent snapshot source. |
+| `System/EventRecordID` | Record number assigned to the event when logged (`unsignedLong`) | `event_record_id` | Scoped conservatively by `(host, channel, capture_id)` (log-clear reset behavior not verified); **never** used to order a Windows event against an independent snapshot source. |
 | `System/Channel` | Event log channel (`Security`) | `channel` | Required as part of composite provenance. |
 | `EventData/SubjectUserSid` | SID of the account that requested/performed the add or remove | `actor_sid` | Distinct from `MemberSid`; essential for authorization matching on `4732`, non-essential for matching on `4733`. |
 | `EventData/MemberSid` | SID of the account added to or removed from the group | `member_sid` | Canonical identity. Per Microsoft Learn `4732`/`4733`, `MemberName` for local groups *"typically has `-` value, even if [the] member is a domain account,"* and Event Viewer shows raw source data if a SID cannot be resolved. A valid full SID remains usable even without a resolved display name. |
@@ -63,7 +63,7 @@ Directly inspected via GitHub issue records (`2026-12-25`, HTTP `200`):
 
 Overstay does not claim to invent local-admin monitoring or access governance. Below is a comparison of two established operational approaches and where Overstay's educational triage workflow fits:
 
-| Dimension | Approach 1: Stateless Alert-on-Add Detection (Sigma / SIEM / Wazuh) | Approach 2: Preventive JIT & Periodic Access Reviews (Microsoft Entra PIM for Groups) | Overstay (Planned Read-Only Post-Alert Triage Tool) |
+| Dimension | Approach 1: Stateless Alert-on-Add Detection (Sigma / SIEM / Wazuh) | Approach 2: Preventive JIT & Periodic Access Reviews (Microsoft Entra PIM for Groups) | Overstay (Read-Only Post-Alert Triage Tool) |
 | --- | --- | --- | --- |
 | **Representative Reference** | SigmaHQ `win_security_user_added_to_local_administrators.yml` (directly inspected raw YAML: ID `c265cf08-3f99-46c1-8d59-328247057d57`, `EventID: 4732`, `TargetSid: S-1-5-32-544`, `$` filter); MITRE ATT&CK `DET0310`. | Microsoft Entra Privileged Identity Management (PIM) for Groups and Microsoft Entra Access Reviews (directly inspected Microsoft Learn docs). | Offline Python CLI correlating normalized tickets, `4732`/`4733` events, and snapshots at `as_of`. |
 | **Strengths** | Fast real-time detection of Event `4732` targeting `S-1-5-32-544`; filters noisy machine accounts (`SubjectUserName` ending in `$`); works across on-prem workstations via standard event forwarding. | Prevents standing access via eligible-only assignments, approval/MFA gates, time-bound activation, and scheduled periodic re-certification. | Deterministic post-alert triage explaining whether a specific grant was authorized, cleaned up on time, still present after expiry, or unprovable due to missing/failed telemetry. |
@@ -71,14 +71,10 @@ Overstay does not claim to invent local-admin monitoring or access governance. B
 
 **Honest positioning:** Overstay sits between stateless SIEM alerting and automated enterprise PAM. It is a learning-oriented, deterministic evidence-correlation workbench for a junior SOC analyst handling the post-alert question: *"Given the ticket, events, and snapshots available right now, what can I defensibly prove?"*
 
-## 5. Historical Baseline Distinction (`8/20` Original Starter vs `7/20` Revised Catalog)
+## 5. Earlier Case Catalog
 
-An earlier project brief referenced *"20 supplied cases"* and an *"8/20 escalate-every-grant baseline"*:
-
-- **Local workspace inspection (`2026-12-25`):** Neither `Overstay-Starter.zip` nor any supplied JSON case fixtures exist in this local workspace.
-- **External browser reviewer inspection (recorded with attribution, not locally reproduced by builder):** During preliminary browser review, the browser reviewer located the owner's saved `Overstay-Starter.zip` containing 20 synthetic cases and `overstay-lab/expected.csv` (SHA-256: `93b7c58b8e18a45dd89b70d9a56946f2c18933d92bb59b5815ed41622f289dc4`), reporting `3 CLOSE`, `1 WATCH`, `8 VERIFY`, and `8 ESCALATE` (`8/20 = 40%`; original escalation IDs: `02, 04, 07, 08, 13, 15, 17, 20`).
-- **Revised Phase 00 catalog (`docs/policy-table.md`):** Independently derived from the Phase 00 20-scenario slots, yielding `3 CLOSE`, `1 WATCH`, `9 VERIFY`, and `7 ESCALATE` (`7/20 = 35%`; escalation IDs: `02, 07, 08, 09, 10, 11, 20`).
-- Both figures belong to different catalogs; scenarios were **not** tuned to force `8/20`, and neither percentage measures real-world SOC detection accuracy.
+An earlier starter archive gave other counts than the present 20 scenarios. Both are explained in one
+place: [policy-table.md, section 5](policy-table.md#5-distribution-check--historical-baseline-distinction).
 
 ## 6. Sources Consulted & Verification Status
 
@@ -118,6 +114,5 @@ An earlier project brief referenced *"20 supplied cases"* and an *"8/20 escalate
 
 The importer was completed with synthetic files. Every item below is still open.
 
-1. **Live Windows lab reproduction (Phase 11):** Direct lab capture of `4732`/`4733` XML, operational `EventRecordID` reset behavior after log clear or OS rebuild, `Get-LocalGroupMember -SID "S-1-5-32-544"` output/error handling, and ADSI fallback behavior have **not** been reproduced locally yet.
-2. **Wazuh field mapping (Phase 11):** Wazuh version and JSON field mappings against Event Viewer remain unverified until Phase 11.
-3. **Regional job-market context:** Uzbekistan SOC / IT administration vacancy descriptions were not independently fetched in this builder session and remain for browser research verification.
+1. **Live Windows lab reproduction:** Direct lab capture of `4732`/`4733` XML, operational `EventRecordID` reset behavior after log clear or OS rebuild, `Get-LocalGroupMember -SID "S-1-5-32-544"` output/error handling, and ADSI fallback behavior have **not** been reproduced locally yet.
+2. **Wazuh field mapping:** Wazuh version and JSON field mappings against Event Viewer remain unverified.

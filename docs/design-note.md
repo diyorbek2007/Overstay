@@ -1,6 +1,6 @@
-# Overstay Design Note (Phase 00)
+# Overstay Design Note
 
-> **Status:** Written at the design stage (AI-assisted draft; independent owner and reviewer confirmation still pending). The command line it describes is now implemented; see [walkthrough.md](walkthrough.md) for the current commands.
+> **Status:** Written before the code, and kept as the record of why it works this way (AI-assisted draft; the owner's and an independent review are pending). Everything it calls planned or future now exists: the command line, the local service, the browser workspace, replay, simulations and the offline import. The current commands are in the [quickstart](quickstart.md), the current parts in [security.md](security.md#how-it-is-built).
 
 ## 1. Problem & Intended User
 
