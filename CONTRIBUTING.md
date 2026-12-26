@@ -15,18 +15,40 @@ The command line alone needs only Python 3.11 or newer.
 ## Before you propose a change
 
 ```bash
-python3 -m unittest discover -s tests -t .
+scripts/check.sh
 ```
 
-```bash
-cd frontend && npm test && npm run build
-```
+This runs the linters, all tests, the designed answers, the generated files and the build. Single
+steps, from the folder of this file:
+
+| Step | Command |
+| --- | --- |
+| Tests of the core, nothing to install | `python3 -m unittest discover -s tests -t .` |
+| Python mistakes and import order ([Ruff](https://docs.astral.sh/ruff/)) | `.venv/bin/ruff check .` |
+| Shell scripts ([ShellCheck](https://www.shellcheck.net/)) | `.venv/bin/shellcheck scripts/*.sh` |
+| TypeScript and React mistakes ([ESLint](https://eslint.org/)) | `npm --prefix frontend run lint` |
+| Types | `npm --prefix frontend run typecheck` |
+| Tests of the page | `npm --prefix frontend test` |
+
+The linters look for mistakes, not for layout. Read a finding before you change code for it. If it
+is wrong for one line, say why in a comment on that line.
 
 If results or wording changed on purpose, refresh the generated files and read the difference:
 
 ```bash
 python3 scripts/make_examples.py && python3 scripts/make_ui_fixtures.py
 ```
+
+## Is it slower now?
+
+```bash
+.venv/bin/python scripts/benchmark.py
+```
+
+This measures invented cases of increasing size. To compare with another checkout, run it again with
+`--repo DIR`. The `calls` column does not depend on the computer. The tests in
+`tests/test_scaling.py` count work in the same way, so they fail when a step starts to grow faster
+than its input, and never because the computer is busy.
 
 ## Rules of the house
 
