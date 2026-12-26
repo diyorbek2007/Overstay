@@ -1,188 +1,160 @@
-# Overstay — Temporary Windows Admin Access Review
+# Overstay
 
-**Who still has access, and should they?**
+**Approval expired at 09:30. What can we prove at 09:45?**
 
-Someone gets administrator rights on a computer for half an hour. Was the access really removed? An
-analyst has a ticket, some Windows log entries and perhaps a list of members, and has to say what
-these prove. Overstay lines the records up in time, says what was approved, what was seen, what is
-still unknown and what a person should do next.
+A technician was allowed local administrator rights on a Windows computer for half an hour, to repair
+a printer. The half hour is over. You have a change ticket, some Security log events and perhaps a
+list of the group's members. Is the access gone?
 
-It also reviews access that remains after someone leaves, moves or reaches the end of a contract.
-It only reads files. It never changes an account and never connects to another system.
+Overstay puts those records in time order, separates what they show from what is missing, and
+recommends a next step with its reasons. A person decides. It only reads files: it never changes an
+account and never connects to another system.
 
-> **Status: v0.5.0 local candidate.** Synthetic data only; not yet tried with a file from a real
-> Windows computer. Not published, not independently reviewed, no licence chosen.
+![CASE-02 in the Overstay workspace, reviewed at 09:45. A timeline shows the approval from 09:00 to 09:30, the group addition E401 at 09:04, the member list S28 at 09:42 that arrived at 09:42:02, and the review time 09:45.](docs/images/case-02-timeline.png)
 
-## Try it: one command
+*CASE-02 as the analyst first sees it, with no answer on the page: the recommendation stays hidden
+until you ask for it. Screenshot of the running program with invented data. More:
+[judgment and answer](docs/images/case-02-judgment.png) ·
+[a removal that arrives late](docs/images/case-18-late-arrival.png) ·
+[a filtered log export](docs/images/lab-03-filtered-export.png) ·
+[who is connected to what](docs/images/trn-03-relationships.png)*
 
-You need Python 3.11 or newer. There is nothing to install. In the folder of this README:
+> **Status: v0.5.0, a local candidate.** Every record is invented. Overstay has never read a file from
+> a real Windows computer. No independent review yet, and no licence chosen.
+
+## Same question, three sets of evidence
+
+Ticket `CHG-184` lets `helpdesk.04` add `field.tech` to local Administrators on `BRANCH-PC07` from
+09:00 to 09:30. Event `E401` (Windows event 4732) records the addition at 09:04. The ticket list
+`TX-01` was exported at 08:55. All three cases share these records and are reviewed at 09:45. One thing
+differs:
+
+| Case | What else had arrived by 09:45 | Recommendation | What that proves, and what it does not |
+| --- | --- | --- | --- |
+| `CASE-01` | `R402`, event 4733: removed at 09:26 | `CLOSE` | The removal came four minutes before the end. It does not show whether the rights were used, or whether an open session still has them. |
+| `CASE-02` | `S28`, a complete member list from 09:42 with `field.tech` in it | `ESCALATE` | The account was a member twelve minutes after the end. That is not proof of misuse: an extension after 08:55 would not be in `TX-01`. |
+| `CASE-03` | Nothing: no removal, no member list | `VERIFY` | Nothing about the outcome. The removal may never have happened, or its event may never have reached you. |
+
+The fourth answer is `WATCH`: the permitted time is still running, for example `CASE-02` at 09:20.
+
+**What to check next**
+
+- `CASE-01`: close the ticket review and note `R402`. Use of the rights would be a separate question.
+- `CASE-02`: ask IT for a ticket or extension after 08:55, and collect a new member list. If nothing
+  was approved, ask the owner of the computer to remove the access.
+- `CASE-03`: collect a new member list, and check that Security events from `BRANCH-PC07` still arrive.
+
+## Try it: one minute, nothing to install
+
+You need Python 3.11 or newer. In the folder of this README, look at the evidence first:
 
 ```bash
-python3 -m overstay review cases/lab/LAB-02
+python3 -m overstay validate cases/catalog/CASE-02.json
 ```
 
-The answer is `ESCALATE`, one of four:
-
-| Answer | Meaning |
-| --- | --- |
-| `CLOSE` | The records show removal in time. |
-| `WATCH` | The permitted time is still running. |
-| `VERIFY` | The records cannot settle it. Get more evidence. |
-| `ESCALATE` | Someone has to act: for example, still a member after the end. |
-
-It is a recommendation with its reasons and open questions. A person decides. Where does the
-statement come from? Follow one record back to its file:
+Decide for yourself: close, watch, verify or escalate? Then compare:
 
 ```bash
-python3 -m overstay trace cases/lab/LAB-02 SEC-1010:5121
+python3 -m overstay review cases/catalog/CASE-02.json
 ```
 
-Next: the [walkthroughs](docs/walkthrough.md), a [sample report](examples/reports/LAB-02.md) and
-[sample handoffs](examples/handoffs).
+```text
+Recommendation: ESCALATE  (MEMBER_OBSERVED_AFTER_EXPIRY)
+Snapshot S28 observed field.tech as a direct member at 09:42, 12m 00s after CHG-184 (CHG-184-r1) ended at 09:30. No matching removal is visible by 09:45.
+```
 
-## Workspace in the browser
+Now ask the same question a moment before the member list arrived:
 
-Also needs Node 22.12 or newer. The first start downloads packages from PyPI and npm.
+```bash
+python3 -m overstay review cases/catalog/CASE-02.json --as-of 2026-12-10T09:42:01+05:00
+```
+
+`VERIFY`, and `S28` is not mentioned. The list was made at 09:42:00 but reached the analyst at 09:42:02.
+A judgment is measured against what had arrived, not against what had happened.
+
+## In the browser
+
+This also needs Node 22.12 or newer. The first start downloads packages from PyPI and npm.
 
 ```bash
 scripts/start.sh
 ```
 
-Open `http://127.0.0.1:8000`; stop with Ctrl+C. The evidence comes first and the recommendation stays
-hidden until you ask for it. See [docs/workspace.md](docs/workspace.md), and [docs/api.md](docs/api.md)
-for the service, its protections, backup and restore.
+Open `http://127.0.0.1:8000`. Stop with Ctrl+C. Then take the
+[60-second walkthrough](docs/walkthrough.md): judge first, reveal afterwards. Expected output, options
+and troubleshooting are in the [quickstart](docs/quickstart.md).
 
-## Where it was tried
+## How it reaches an answer
 
-| Environment | Command line | Workspace |
+1. **Check** the file. A time without a UTC offset, a malformed identifier or a contradictory ticket
+   history is refused, not guessed.
+2. **Cut** at the review time. A record counts only once it had both happened and arrived.
+3. **Match** by full security identifier (SID), never by display name.
+4. **Apply** a [written policy](docs/policy-table.md) in a fixed order. If the evidence that would
+   settle the question is missing, failed or contradictory, the answer is `VERIFY`, not a guess.
+   [One known gap](docs/security.md#known-limits) in this rule waits for a decision.
+5. **Explain**: the records relied on, the open questions, the next step for a person, the limits.
+
+The command line, the browser page and the reports use this same engine. Diagrams:
+[records and rules](docs/evidence-schema.md#1-evidence-flow-diagram),
+[parts and trust boundaries](docs/security.md#how-it-is-built).
+
+## What else it does
+
+| Question | Try | Read |
 | --- | --- | --- |
-| Linux, Python 3.14.6, Node 24.18, Chromium 150 | tested | tested |
-| Python 3.11, 3.12, 3.13 | intended, **not run** | intended, **not run** |
-| macOS; Windows as the reviewer's computer | not tried | not tried (`start.sh` needs a POSIX shell) |
-| Firefox 140 | | tested, same walk as in Chromium |
-| Safari, screen readers | | not tried |
+| Can I follow a statement back to its source file? | `python3 -m overstay trace cases/lab/LAB-02 SEC-1010:5121` | [Lab import](docs/lab-import.md) |
+| A removal is on record, but the log export was filtered. Enough? | `python3 -m overstay review cases/lab/LAB-03` | [Lab import](docs/lab-import.md#4-what-the-importer-protects-against) |
+| What is left after someone leaves, moves or reaches a contract end? | `python3 -m overstay review cases/lifecycle/TRN-03.json` | [Lifecycle policies](docs/lifecycle-policy.md) |
+| Which record says that these two are connected? | `python3 -m overstay relationships cases/lifecycle/TRN-03.json` | [Relationships](docs/relationships.md) |
+| Which way of watching finds more, and at what cost? | `python3 -m overstay experiment run --sample` | [Experiments](docs/experiments.md) |
+| What is still waiting when the analyst runs out of time? | `python3 -m overstay capacity run --exercise` | [Capacity](docs/capacity.md) |
 
-## The demonstration
+The last two are simulations with invented rates and minutes. They compare rules inside this project.
+They do not estimate accuracy or staffing in a real organization.
 
-Ticket `CHG-184` lets `helpdesk.04` add `field.tech` to local Administrators on `BRANCH-PC07`
-from 09:00 to 09:30. The addition happens at 09:04; the deadline stays 09:30.
+Reports can be written as text, JSON, Markdown or a single HTML file; see a
+[sample report](examples/reports/CASE-02.md) and [sample handoffs](examples/handoffs). All commands:
+`python3 -m overstay --help`.
 
-| Evidence visible at 09:45 | Recommendation | Why |
-| --- | --- | --- |
-| Removal recorded at 09:26 | `CLOSE` | Removed before the deadline. |
-| Snapshot at 09:42 lists the member | `ESCALATE` | Still a member 12 minutes after it ended. |
-| No removal and no usable snapshot | `VERIFY` | The outcome is unknown. |
-| (At 09:20, still in the window) | `WATCH` | Cleanup is not yet due. |
+## What has been tested
 
-Check all designed answers, and the tests:
-
-```bash
-python3 -m overstay evaluate cases/catalog --expected tests/expected/catalog.json
-```
-
-```bash
-python3 -m unittest discover -s tests -t .
-```
-
-## Your own lab export
-
-A capture is a folder with a log export as XML, member lists as CSV, the approvals and a short
-description of what was collected. This one has a removal on record, but a filtered export:
-
-```bash
-python3 -m overstay review cases/lab/LAB-03
-```
-
-`VERIFY`: nobody knows what the filter left out. The format, the collection commands and what is
-still untested are in [docs/lab-import.md](docs/lab-import.md). Sanitize files before they leave the lab.
-
-## Leaving, moving and contract end
-
-```bash
-python3 -m overstay review cases/lifecycle/TRN-03.json
-```
-
-A clerk moved to sales. After the seven-day overlap one finance permission is gone and one is
-still listed, so the case is `ESCALATE`: someone must remove it. That is not evidence of misuse,
-and the report says so. The rules are in [docs/lifecycle-policy.md](docs/lifecycle-policy.md).
-
-## Who is connected to what
-
-```bash
-python3 -m overstay relationships cases/lifecycle/TRN-03.json
-```
-
-Every link names its record, says whether it was observed, approved, recorded, expected or
-inferred, and how current it is. The workspace draws the same links. See
-[docs/relationships.md](docs/relationships.md).
-
-## Which rule works better?
-
-```bash
-python3 -m overstay experiment run --sample
-```
-
-Three ways of watching the same invented records, compared with what truly happened: how many
-violations each finds, how often it is wrong and how much work it makes. The project's own rules
-lose some of the rows. See [docs/experiments.md](docs/experiments.md).
-
-## What gets done when time runs out?
-
-```bash
-python3 -m overstay capacity run --exercise
-```
-
-The same requests and the same half hour, in two orders. Both finish two reviews, but not the same
-two. See [docs/capacity.md](docs/capacity.md).
-
-## Commands
-
-| Command | Purpose |
-| --- | --- |
-| `validate <case>` | Check a case and list the records visible at the cutoff. |
-| `capture <folder>` | Check a lab capture: files, periods, gaps. `--output` writes the case document. |
-| `trace <case> <record>` | Follow one record back to its source file and fields. |
-| `inspect <case>` | Show which records were matched or excluded, and why. |
-| `relationships <case>` | People, accounts, approvals and observations that the records connect. `--format text\|json\|markdown`. |
-| `capacity run\|item` | Simulate what a limited team finishes. `--exercise`, `--sample` or `--seed N`; `--analysts`, `--shift-minutes`. |
-| `experiment run\|item\|seeds\|generate` | Compare review policies on invented data. `--sample`, or `--seed N`. |
-| `review <case>` | Recommendation. `--format text\|json\|markdown\|html`, `--output`, `--as-of`. |
-| `evaluate <dir> --expected <file>` | Compare cases with designed answers. |
-| `db init\|load-samples\|import\|backup\|restore` | Manage the local database. |
-
-`<case>` is a case file or a capture folder.
-
-Exit codes: `0` success, `1` evaluation mismatch, `2` invalid input.
-
-## Documentation
-
-| Document | Contents |
-| --- | --- |
-| [docs/walkthrough.md](docs/walkthrough.md) | Guided tours of one to three minutes |
-| [docs/lab-import.md](docs/lab-import.md) | Capture format, field mapping, what is still unknown |
-| [docs/design-note.md](docs/design-note.md) | Problem, boundaries and failure modes |
-| [docs/evidence-schema.md](docs/evidence-schema.md) | Record formats and processing rules |
-| [docs/policy-table.md](docs/policy-table.md) | Ordered policy and the 20 scenarios |
-| [docs/lifecycle-policy.md](docs/lifecycle-policy.md) | Departure, transfer and contract-end policies |
-| [docs/experiments.md](docs/experiments.md) | Policy experiments: method, results and limits |
-| [docs/capacity.md](docs/capacity.md) | Capacity simulation: rules, exercise, results |
-| [docs/relationships.md](docs/relationships.md) | How to read the relationship view |
-| [docs/windows-evidence-research.md](docs/windows-evidence-research.md) | What the Windows sources do and do not show |
-| [docs/workspace.md](docs/workspace.md) | Browser workspace |
-| [docs/api.md](docs/api.md) | Local HTTP service and storage |
-| [docs/security.md](docs/security.md) | Security design, threat model, supported use, dependencies |
-| [docs/privacy.md](docs/privacy.md) | What is stored where, what reports contain, how to remove it |
-| [cases/README.md](cases/README.md) | Synthetic data and input formats |
-| [CHANGELOG.md](CHANGELOG.md), [release notes](docs/release-notes/v0.5.0.md) | What changed, what is pending |
-| [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) | How to work on it, how to report a problem |
-| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Packages and sources used |
+The 40 designed scenarios give their designed answers. That is **regression coverage only**: the same
+project wrote the rules and the answers, so it shows that behaviour has not changed, not that it would
+be right about real incidents. Tests, environments, speed and everything that was *not* tried are in
+[docs/testing.md](docs/testing.md).
 
 ## What it cannot tell you
 
-A snapshot shows direct membership at one moment. Nothing here proves continuous membership, use
-of the access, the state of an existing logon session, nested group access, intent or compromise.
-An export shows only what its filter let through. Agreement with the designed cases is not detection
-accuracy.
+A member list shows direct membership at one moment. Nothing here proves continuous membership, use of
+the access, the state of an open logon session, access through a nested group, intent or compromise. An
+export shows only what its filter let through.
+
+## How it was made
+
+This is a learning project, built with AI coding assistants. The design documents, code, tests and
+guides were written by Google Antigravity, Claude Code and OpenAI Codex, working from the project
+owner's instructions. Commits by Claude name it in a `Co-Authored-By` line; the others do not name their
+assistant. The owner set the scope and decided one policy question: what a
+[revoked exception](docs/lifecycle-policy.md#4-exceptions) means for access seen before it. The other
+rules are AI drafts that wait for the owner's review.
+
+## Documentation
+
+| Read this | For |
+| --- | --- |
+| [Quickstart](docs/quickstart.md) | Set-up, expected output, stopping, troubleshooting |
+| [Walkthroughs](docs/walkthrough.md) | 60 seconds with two cases, then longer tours |
+| [Workspace](docs/workspace.md) | Every part of the browser page |
+| [Policy and scenarios](docs/policy-table.md), [lifecycle policies](docs/lifecycle-policy.md) | The rules, in order |
+| [Evidence format](docs/evidence-schema.md), [sample cases](cases/README.md) | Record fields and time rules |
+| [Lab import](docs/lab-import.md) | Offline Windows exports: format, protections, what is still unknown |
+| [Design note](docs/design-note.md), [Windows research](docs/windows-evidence-research.md) | Why it works this way; what the Windows sources show |
+| [Local service](docs/api.md) | API, storage, backup and restore |
+| [Security design](docs/security.md), [privacy](docs/privacy.md) | Threat model; what is stored and what reports contain |
+| [Testing](docs/testing.md) | What was verified, where, and what was not |
+| [Changelog](CHANGELOG.md), [release notes](docs/release-notes/v0.5.0.md) | What changed |
+| [Contributing](CONTRIBUTING.md), [reporting a problem](SECURITY.md), [third-party notices](THIRD_PARTY_NOTICES.md) | Working on it |
 
 ## Licence
 
