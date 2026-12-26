@@ -1,9 +1,8 @@
 import { RecordLink } from "./RecordLink";
-import { compareTime } from "../format";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { EMPTY_DRAFT, isBlank, type Draft } from "../drafts";
-import { printable, when } from "../format";
+import { compareTime, printable, when } from "../format";
 import { caseHref } from "../route";
 import { ACTIONS, type CaseEvidence, type Review } from "../types";
 import { ACTION_HELP, Failure, Loading, Outcome } from "./Status";
@@ -27,6 +26,7 @@ interface Props {
 export function ReviewPanel({ data, draft, update, reviews }: Props) {
   const [save, setSave] = useState<SaveState>({ kind: "idle" });
   const [errors, setErrors] = useState<{ action?: string; rationale?: string }>({});
+  const [replaceWith, setReplaceWith] = useState<number>();
   const [confirmClear, setConfirmClear] = useState(false);
   const saving = useRef(false);
   const form = useRef<HTMLFormElement>(null);
@@ -46,6 +46,7 @@ export function ReviewPanel({ data, draft, update, reviews }: Props) {
   const edit = (change: Partial<Draft>) => {
     if (saving.current) return;
     setConfirmClear(false);
+    setReplaceWith(undefined);
     setSave({ kind: "idle" });
     update((old) => ({ ...old, ...change }));
   };
@@ -58,6 +59,7 @@ export function ReviewPanel({ data, draft, update, reviews }: Props) {
       rationale: draft.rationale.trim() ? undefined : "Write why, in a sentence or two.",
     };
     setErrors(problems);
+    setReplaceWith(undefined);
     if (!draft.action || problems.rationale) {
       const field = problems.action ? "input[name=action]" : "textarea";
       form.current?.querySelector<HTMLElement>(field)?.focus();
@@ -143,6 +145,7 @@ export function ReviewPanel({ data, draft, update, reviews }: Props) {
           Rationale (required)
           <textarea
             rows={4}
+            placeholder="Explain what the cited records show and what remains unknown."
             maxLength={MAX_RATIONALE}
             value={draft.rationale}
             readOnly={busy}
@@ -165,6 +168,7 @@ export function ReviewPanel({ data, draft, update, reviews }: Props) {
           <input
             type="text"
             maxLength={MAX_NEXT_ACTION}
+            placeholder="Who should check what, and when?"
             value={draft.nextAction}
             readOnly={busy}
             onChange={(event) => edit({ nextAction: event.target.value })}
@@ -230,17 +234,26 @@ export function ReviewPanel({ data, draft, update, reviews }: Props) {
             </p>
             <button
               type="button"
-              aria-label={`Copy revision ${review.revision} into the draft`}
-              onClick={() =>
+              disabled={busy}
+              aria-label={replaceWith === review.revision
+                ? `Replace draft with revision ${review.revision}`
+                : `Copy revision ${review.revision} into the draft`}
+              onClick={() => {
+                if (dirty && replaceWith !== review.revision) {
+                  setReplaceWith(review.revision);
+                  setConfirmClear(false);
+                  return;
+                }
                 edit({
                   action: review.action,
                   rationale: review.rationale,
                   nextAction: review.next_action,
                   cited: review.cited_refs,
-                })
-              }
+                });
+                form.current?.querySelector("textarea")?.focus();
+              }}
             >
-              Copy into draft
+              {replaceWith === review.revision ? "Replace draft?" : "Copy into draft"}
             </button>
             {compareTime(review.as_of, data.as_of) !== 0 && (
               <a className="revisit" href={caseHref(data.case_id, review.as_of)}>

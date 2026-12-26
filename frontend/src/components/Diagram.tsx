@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { printable } from "../format";
 import { BOX, layout } from "../layout";
 import { BASIS_HELP, doubtful, identifierOf, NODE_NAMES, number, sentence, STATE_NAMES } from "../relationship";
@@ -46,7 +46,16 @@ export function Diagram({ data, inferred, selected, onSelect }: Props) {
   const plan = layout(data, inferred);
   const viewport = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState<number | null>(null);
-  const scale = zoom ?? 1;
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    if (!viewport.current || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry!.contentRect.width));
+    observer.observe(viewport.current);
+    return () => observer.disconnect();
+  }, []);
+  // Auto-fit small overflows only. Keep labels readable on phones.
+  const ratio = width / plan.width;
+  const scale = zoom ?? (ratio >= .85 ? Math.min(1, ratio) : 1);
   const fit = () => Math.min(1, (viewport.current?.clientWidth || plan.width) / plan.width);
   const nodes = new Map(data.nodes.map((n) => [n.id, n]));
   const chosen = data.links.find((item) => item.id === selected);

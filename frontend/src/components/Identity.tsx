@@ -8,7 +8,11 @@ export function Identity({ value }: { value: IdentityValue }) {
   return (
     <>
       <span>{printable(value.name)}</span>
-      {value.name !== value.sid && <span className="sid">{value.sid} <CopyButton value={value.sid} label={`Copy SID for ${printable(value.name)}`} /></span>}
+      {value.name !== value.sid && (
+        <span className="sid">
+          {value.sid} <CopyButton value={value.sid} label={`Copy SID for ${printable(value.name)}`} />
+        </span>
+      )}
     </>
   );
 }

@@ -1,7 +1,6 @@
-import { compareTime } from "../format";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
-import { printable, when } from "../format";
+import { compareTime, printable, when, zoneLabel } from "../format";
 import { caseHref, compareHref } from "../route";
 import { setting, underReview } from "../subject";
 import type { CaseEvidence, Decision, EvidenceRecord, QueueCase } from "../types";
@@ -53,7 +52,8 @@ export function CompareView({ search, backHref }: { search: URLSearchParams; bac
   const b = search.get("b");
   const cases = queue.data?.cases;
   const first = cases?.find((item) => item.case_id === a);
-  const asOf = search.get("as_of") ?? first?.default_as_of ?? null;
+  const asOf = selectedTime && first && compareTime(first.as_of, selectedTime) === 0
+    ? first.as_of : selectedTime ?? first?.default_as_of ?? null;
   const go = (target: string | null) => {
     window.location.hash = compareHref(a, b, target);
   };
@@ -128,8 +128,8 @@ function CasePicker({
         <option value="">Choose a case</option>
         {cases.map((item) => (
           <option key={item.case_id} value={item.case_id}>
-            {item.case_id} · {printable(underReview(item))},{" "}
-            {printable(setting(item))}
+            {item.case_id} · {printable(underReview(item))}
+            {item.case_type === "admin_grant" && `, ${printable(setting(item))}`}
           </option>
         ))}
       </select>
@@ -190,6 +190,7 @@ function Timeline({ name, data, other }: { name: string; data: CaseEvidence; oth
       <h2 id={id}>
         Timeline {name} · {data.case_id}
       </h2>
+      <p className="muted">{data.as_of.slice(0, 10)} · {zoneLabel(data.display_timezone)}</p>
       <ol className="evidence">
         {data.records.map((record, index) => {
           const note = difference(record, other);
@@ -244,7 +245,7 @@ function Timeline({ name, data, other }: { name: string; data: CaseEvidence; oth
           </>
         ) : (
           <button type="button" aria-disabled={loading} onClick={reveal}>
-            Show recommendation for {data.case_id}
+            {loading ? "Asking…" : `Show recommendation for ${data.case_id}`}
           </button>
         )}
       </div>

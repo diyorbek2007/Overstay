@@ -1,6 +1,6 @@
 import { Overview } from "./Overview";
 import { Icon } from "./Icon";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import { api } from "../api";
 import { clock, compareTime, day, printable, zoneLabel } from "../format";
 import { caseHref, queueHref, replaceHash } from "../route";
@@ -48,8 +48,8 @@ export function filterCases(cases: QueueCase[], search: URLSearchParams): QueueC
 }
 
 const columns = [
-  ["id", "Case"], ["type", "Type"], ["account", "Account or person"],
-  ["host", "Host or change"], ["deadline", "Deadline"], ["latest", "Latest record"], ["review", "Review"],
+  ["id", "Case"], ["type", "Type"], ["account", "Identity"],
+  ["host", "Host / change"], ["deadline", "Deadline"], ["latest", "Latest record"], ["review", "Review"],
 ] as const;
 
 const pageSize = 50;
@@ -82,7 +82,20 @@ function Stamp({ at, item }: { at: string; item: QueueCase }) {
   </time>;
 }
 
-export function QueueView({ search, returnTo }: { search: URLSearchParams; returnTo: string | null }) {
+interface QueueProps {
+  search: URLSearchParams;
+  returnTo: string | null;
+  scroll: { table: number; page: number; query: string };
+}
+
+export function QueueView({ search, returnTo, scroll }: QueueProps) {
+  const table = useRef<HTMLDivElement>(null);
+  function remember(event: MouseEvent) {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    scroll.table = table.current?.scrollTop ?? 0;
+    scroll.page = window.scrollY;
+    scroll.query = search.toString();
+  }
   const queue = useResource("queue", api.queue);
   const heading = useRef<HTMLHeadingElement>(null);
   const restored = useRef(false);
@@ -95,6 +108,10 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
     const link = [...document.querySelectorAll<HTMLElement>("[data-case]")].find(
       (element) => element.dataset.case === returnTo,
     );
+    if (link && table.current && scroll.query === search.toString()) {
+      table.current.scrollTop = scroll.table;
+      window.scrollTo(0, scroll.page);
+    }
     (link ?? heading.current)?.focus();
   }, [queue.data, returnTo]);
 
@@ -103,6 +120,8 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
     if (name !== "page") next.delete("page");
     if (value && value !== "all") next.set(name, value);
     else next.delete(name);
+    if (table.current) table.current.scrollTop = 0;
+    if (name === "page") heading.current?.focus();
     replaceHash(queueHref(next));
   };
 
@@ -122,77 +141,78 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
       <div className="page-head">
         <div>
           <h1 id="queue-heading" ref={heading} tabIndex={-1}>Case queue</h1>
-          <p className="muted">Who still has access, and should they? Review each case at its own cutoff.</p>
+          <p className="muted">Who still has access, and should they? Start with a synthetic sample or review imported evidence.</p>
         </div>
         {demo && <a className="button" href={caseHref(demo.case_id)}>Investigate CASE-02 <Icon name="next" /></a>}
       </div>
       {cases && cases.length > 0 && <Overview cases={cases}
-        onFilter={(review) => replaceHash(queueHref(new URLSearchParams({review})))} />}
+        onFilter={(review) => change("review", review)} />}
       <div className="queue-tools">
-      <form className="filters" role="search" onSubmit={(event) => event.preventDefault()}>
-        <label>
-          Search cases
-          <input
-            type="search"
-            placeholder="Case, host, identity or SID"
-            value={search.get("q") ?? ""}
-            onChange={(event) => change("q", event.target.value)}
-          />
-        </label>
-        <label>
-          Case type
-          <select
-            value={search.get("type") ?? "all"}
-            onChange={(event) => change("type", event.target.value)}
-          >
-            <option value="all">All types</option>
-            {Object.entries(CASE_TYPES).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Review state
-          <select
-            value={search.get("review") ?? "all"}
-            onChange={(event) => change("review", event.target.value)}
-          >
-            {Object.entries(REVIEW_FILTERS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Deadline
-          <select
-            value={search.get("deadline") ?? "all"}
-            onChange={(event) => change("deadline", event.target.value)}
-          >
-            {Object.entries(DEADLINE_FILTERS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="mobile-sort">
-          Sort by
-          <select value={sort} onChange={(e) => change("sort", e.target.value)}>
-            {columns.flatMap(([id, label]) => [
-              <option key={id} value={id}>{label} ↑</option>,
-              <option key={"-" + id} value={"-" + id}>{label} ↓</option>,
-            ])}
-          </select>
-        </label>
-      </form>
-      <div className="results-line">
-        {cases && <span role="status">{shown.length} of {cases.length} cases</span>}
-        {active > 0 && <a href="#/">Clear search and filters ({active})</a>}
-      </div>
+        <form className="filters" role="search" onSubmit={(event) => event.preventDefault()}>
+          <label>
+            Search cases
+            <input
+              type="search"
+              placeholder="Case, host, identity or SID"
+              value={search.get("q") ?? ""}
+              onChange={(event) => change("q", event.target.value)}
+            />
+          </label>
+          <label>
+            Case type
+            <select
+              value={search.get("type") ?? "all"}
+              onChange={(event) => change("type", event.target.value)}
+            >
+              <option value="all">All types</option>
+              {Object.entries(CASE_TYPES).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Review state
+            <select
+              value={search.get("review") ?? "all"}
+              onChange={(event) => change("review", event.target.value)}
+            >
+              {Object.entries(REVIEW_FILTERS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Deadline
+            <select
+              value={search.get("deadline") ?? "all"}
+              onChange={(event) => change("deadline", event.target.value)}
+            >
+              {Object.entries(DEADLINE_FILTERS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="mobile-sort">
+            Sort by
+            <select value={sort} onChange={(e) => change("sort", e.target.value)}>
+              {columns.flatMap(([id, label]) => [
+                <option key={id} value={id}>{label} ↑</option>,
+                <option key={"-" + id} value={"-" + id}>{label} ↓</option>,
+              ])}
+            </select>
+          </label>
+        </form>
+        <div className="results-line">
+          {cases && <span role="status">{shown.length} of {cases.length} cases</span>}
+          <span>Times at each case’s review cutoff</span>
+          {active > 0 && <a href="#/">Clear search and filters ({active})</a>}
+        </div>
       </div>
 
       {queue.loading && <Loading what="the queue" />}
@@ -228,7 +248,7 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
               <p>Try a shorter identifier or clear the active filters.</p>
             </div>
           ) : (
-            <div className="table-wrap case-table">
+            <div ref={table} className="table-wrap case-table">
               <table className="queue">
                 <thead>
                   <tr>
@@ -245,14 +265,15 @@ export function QueueView({ search, returnTo }: { search: URLSearchParams; retur
                   {shown.slice((page - 1) * pageSize, page * pageSize).map((item) => (
                     <tr key={item.case_id} className={item.case_id === returnTo ? "recent" : ""}
                       onClick={(event) => {
+                        remember(event);
                         if (!(event.target as Element).closest("a") && !window.getSelection()?.toString())
                           window.location.hash = caseHref(item.case_id);
                       }}>
                       <th scope="row">
-                        <a href={caseHref(item.case_id)} data-case={item.case_id}>
+                        <a href={caseHref(item.case_id)} data-case={item.case_id} title={printable(item.title)}>
                           {item.case_id}
                         </a>
-                        <span className="sub case-title">{printable(item.title)}</span>
+                        <span className="sr-only case-title">{printable(item.title)}</span>
                       </th>
                       <td data-label="Type">{CASE_TYPES[item.case_type]}</td>
                       <td data-label="Account or person">{printable(underReview(item))}</td>

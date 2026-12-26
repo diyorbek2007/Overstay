@@ -28,7 +28,7 @@ export function ImportView() {
     } catch (e) {
       const path = e instanceof ApiError && e.where ? printable(e.where) + " · " : "";
       fail(path + printable((e as Error).message));
-      if (e instanceof ApiError && e.status === 409) {
+      if (e instanceof ApiError && e.status === 409 && e.message.includes("Import as a new version")) {
         setConflict(true);
         confirm(false);
       }
@@ -63,7 +63,7 @@ export function ImportView() {
               <label className="choice">
                 <input type="checkbox" disabled={!file || busy} checked={confirmed}
                   onChange={(event) => confirm(event.target.checked)} />
-                {conflict ? "Append a new evidence version and keep previous versions." : "This case is synthetic or sanitized."}
+                <span>{conflict ? "Append a new evidence version and keep previous versions." : "This case is synthetic or sanitized."}</span>
               </label>
               <div className="actions">
                 <button className="primary" disabled={!confirmed || busy}>

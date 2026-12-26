@@ -1,3 +1,4 @@
+import { printable } from "./format";
 import { Navigation } from "./components/Navigation";
 import { Icon } from "./components/Icon";
 import { ImportView } from "./components/ImportView";
@@ -21,6 +22,7 @@ export function App() {
   const route = parseRoute(hash);
   // Remember the queue's search and filters, and which case was opened from it.
   const queue = useRef(new URLSearchParams());
+  const scroll = useRef({ table: 0, page: 0, query: "" });
   const opened = useRef<string | null>(null);
   if (route.view === "queue") queue.current = route.search;
   else if ("caseId" in route) opened.current = route.caseId;
@@ -35,7 +37,7 @@ export function App() {
     relationships: () => `${opened.current} relationships`,
   }[route.view]();
   useEffect(() => {
-    document.title = `${title} · Overstay`;
+    document.title = `${printable(title ?? "")} · Overstay`;
   }, [title]);
 
   return (
@@ -46,7 +48,7 @@ export function App() {
       <div className={compact ? "workspace compact" : "workspace"}>
         <Navigation view={route.view} queue={queueHref(queue.current)} />
         <div className="canvas">
-          <div className="context">
+          <div className="context" role="region" aria-label="Workspace settings">
             <button className="collapse" aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
               onClick={() => setCompact(!compact)}><Icon name="panel" /></button>
             <span>Identity &amp; Access Risk Simulator</span>
@@ -59,33 +61,33 @@ export function App() {
             </button>
           </div>
           <main id="main" tabIndex={-1}>
-        {route.view === "import" ? (
-          <ImportView />
-        ) : route.view === "case" ? (
-          <CaseView
-            key={route.caseId}
-            caseId={route.caseId}
-            asOf={route.search.get("as_of")}
-            record={route.search.get("record")}
-            backHref={queueHref(queue.current)}
-          />
-        ) : route.view === "relationships" ? (
-          <RelationshipsView
-            key={route.caseId}
-            caseId={route.caseId}
-            asOf={route.search.get("as_of")}
-            selected={route.search.get("link")}
-            backHref={queueHref(queue.current)}
-          />
-        ) : route.view === "compare" ? (
-          <CompareView search={route.search} backHref={queueHref(queue.current)} />
-        ) : route.view === "experiments" ? (
-          <ExperimentsView search={route.search} />
-        ) : route.view === "capacity" ? (
-          <CapacityView search={route.search} />
-        ) : (
-          <QueueView search={route.search} returnTo={opened.current} />
-        )}
+            {route.view === "import" ? (
+              <ImportView />
+            ) : route.view === "case" ? (
+              <CaseView
+                key={route.caseId}
+                caseId={route.caseId}
+                asOf={route.search.get("as_of")}
+                record={route.search.get("record")}
+                backHref={queueHref(queue.current)}
+              />
+            ) : route.view === "relationships" ? (
+              <RelationshipsView
+                key={route.caseId}
+                caseId={route.caseId}
+                asOf={route.search.get("as_of")}
+                selected={route.search.get("link")}
+                backHref={queueHref(queue.current)}
+              />
+            ) : route.view === "compare" ? (
+              <CompareView search={route.search} backHref={queueHref(queue.current)} />
+            ) : route.view === "experiments" ? (
+              <ExperimentsView search={route.search} />
+            ) : route.view === "capacity" ? (
+              <CapacityView search={route.search} />
+            ) : (
+              <QueueView search={route.search} returnTo={opened.current} scroll={scroll.current} />
+            )}
           </main>
         </div>
       </div>

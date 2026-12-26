@@ -63,10 +63,12 @@ async function json<T>(path: string, init?: RequestInit, signal?: AbortSignal): 
   }
 }
 
+const writeHeaders = { "Content-Type": "application/json", "X-Overstay-Client": "1" };
+
 function post(body: unknown): RequestInit {
   return {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Overstay-Client": "1" },
+    headers: writeHeaders,
     body: JSON.stringify(body),
   };
 }
@@ -88,10 +90,10 @@ export const api = {
   importCase: (file: File, newVersion: boolean) =>
     json<{ case_id: string; status: string; version: number; sha256: string }>(
       "/api/cases" + query({ new_version: newVersion ? "true" : null }),
-      { ...post(null), body: file },
+      { method: "POST", headers: writeHeaders, body: file },
     ),
   queue: (signal?: AbortSignal, asOf?: string | null) =>
-    json<{ cases: QueueCase[]; unreadable: string[] }>("/api/cases" + query({as_of: asOf}), undefined, signal),
+    json<{ cases: QueueCase[]; unreadable: string[] }>("/api/cases" + query({ as_of: asOf }), undefined, signal),
 
   evidence: (id: string, asOf: string | null, signal?: AbortSignal) =>
     json<CaseEvidence>(casePath(id) + query({ as_of: asOf }), undefined, signal),

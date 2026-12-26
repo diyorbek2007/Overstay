@@ -1,8 +1,7 @@
-import { compareTime } from "../format";
 import { useState } from "react";
 import { api } from "../api";
 import { download } from "../download";
-import { printable, when } from "../format";
+import { compareTime, printable, when } from "../format";
 import type { CaseEvidence, Check, Decision, Review } from "../types";
 import { RecordLink } from "./RecordLink";
 import { Failure, Outcome } from "./Status";
@@ -72,7 +71,7 @@ export function RecommendationPanel({ data, decision, onReveal, reviews, earlier
   }
 
   const mine = reviews
-    ?.filter((r) => compareTime(r.as_of, data.as_of) === 0)
+    ?.filter((r) => compareTime(r.as_of, data.as_of) === 0 && r.evidence_version === data.evidence_version)
     .at(-1);
 
   return (
@@ -135,7 +134,7 @@ export function RecommendationPanel({ data, decision, onReveal, reviews, earlier
                   </strong>
                 </>
               ) : (
-                "You have not saved a judgment for this time."
+                "No judgment saved for this time and evidence version."
               )}
             </p>
             {decision.checks && decision.checks.length > 0 && (
@@ -211,6 +210,8 @@ export function RecommendationPanel({ data, decision, onReveal, reviews, earlier
               </ul>
               <p className="muted">Policy {decision.policy_version}</p>
             </details>
+            <p className="muted">Reports include visible evidence and the program decision at this cutoff.
+              Markdown also includes saved judgments. Keep downloads private.</p>
             <div className="actions">
               <button type="button" disabled={exportState.busy} onClick={() => exportReport("markdown")}>
                 Download Markdown report

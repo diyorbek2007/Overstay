@@ -1,8 +1,7 @@
-import { compareTime } from "../format";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { download } from "../download";
-import { printable, when } from "../format";
+import { compareTime, printable, when } from "../format";
 import { BASIS_HELP, identifierOf, NODE_NAMES, number, sentence, STATE_NAMES } from "../relationship";
 import { caseHref, relationshipsHref, replaceHash } from "../route";
 import type { GraphLink, GraphNode, Relationships } from "../types";

@@ -23,5 +23,5 @@ export function printable(text: string): string {
 /** Compare API timestamps across offsets without rounding sub-millisecond cutoffs. */
 export function compareTime(a: string, b: string): number {
   const micros = (stamp: string) => Number((/\.(\d+)/.exec(stamp)?.[1] ?? "").padEnd(6, "0").slice(3, 6));
-  return Date.parse(a) - Date.parse(b) || micros(a) - micros(b);
+  return (Date.parse(a) - Date.parse(b)) * 1000 + micros(a) - micros(b);
 }

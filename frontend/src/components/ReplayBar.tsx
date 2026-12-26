@@ -27,6 +27,9 @@ const localValue = (stamp: string) => stamp.replace(/(Z|[+-]\d\d:\d\d)$/, "");
 export function toCutoff(value: string, zone: string): string | null {
   value = value.trim().replace(" ", "T");
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?$/.test(value)) return null;
+  const parsed = Date.parse(value + "Z");
+  if (!Number.isFinite(parsed) || new Date(parsed).toISOString().slice(0, 16) !== value.slice(0, 16))
+    return null;
   return `${value.length === 16 ? `${value}:00` : value}${zone}`;
 }
 
@@ -67,6 +70,14 @@ export function ReplayBar({ asOf, zone, isDefault, step, onGo }: Props) {
     }
   }
 
+  function reset() {
+    request.current++;
+    setMoving(false);
+    setValue(localValue(asOf));
+    setMessage("");
+    onGo(null);
+  }
+
   function submit(event: React.FormEvent) {
     event.preventDefault();
     request.current++;
@@ -98,7 +109,7 @@ export function ReplayBar({ asOf, zone, isDefault, step, onGo }: Props) {
           <button type="button" aria-disabled={moving} onClick={() => move("next")}>
             Next change <Icon name="next" />
           </button>
-          <button type="button" onClick={() => { request.current++; setMoving(false); setValue(localValue(asOf)); setMessage(""); onGo(null); }}>
+          <button type="button" onClick={reset}>
             <Icon name="reset" />Reset
           </button>
         </div>
@@ -114,7 +125,7 @@ export function ReplayBar({ asOf, zone, isDefault, step, onGo }: Props) {
               onChange={(event) => setValue(event.target.value)}
             />
           </label>
-          <button type="submit">Go</button>
+          <button type="submit" className="primary">Go</button>
         </form>
       </div>
       <p className="replay-message" role="status">

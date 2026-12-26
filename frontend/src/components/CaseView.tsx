@@ -1,11 +1,10 @@
 import { Chronology } from "./Chronology";
 import { showRecord } from "./RecordLink";
 import { Icon } from "./Icon";
-import { compareTime } from "../format";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { draftKey, useDraft } from "../drafts";
-import { clock, day, printable, when, zoneLabel } from "../format";
+import { clock, compareTime, day, printable, when, zoneLabel } from "../format";
 import { caseHref, compareHref, relationshipsHref } from "../route";
 import { CASE_TYPES } from "../subject";
 import type { CaseEvidence, Decision } from "../types";
@@ -56,7 +55,7 @@ export function CaseView({ caseId, asOf, record, backHref }: Props) {
   const version = useRef<number>(undefined);
   if (data && data.evidence_version !== version.current) {
     version.current = data.evidence_version;
-    revealed.current.clear();
+    revealed.current = new Map();
     trail.current.previous = undefined;
   }
 

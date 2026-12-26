@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { compareTime, when, zoneLabel } from "../format";
 import type { CaseEvidence, EvidenceRecord } from "../types";
 import { showRecord } from "./RecordLink";
@@ -48,10 +49,13 @@ export function moments(data: CaseEvidence) {
 
 export function Chronology({ data }: { data: CaseEvidence }) {
   const { points, interval } = moments(data);
+  const [active, pointAt] = useState<number>();
   const first = points[0]!.time;
   const span = compareTime(points.at(-1)!.time, first);
   const position = (time: string) => span ? 100 * compareTime(time, first) / span : 50;
   const dense = points.length > 8;
+  // A cluster narrower than a marker is clearer as an ordered list on its own.
+  const clustered = points.some((point, i) => i > 0 && position(point.time) - position(points[i - 1]!.time) < 2);
   const shown = dense ? points.filter((point) => ["start", "end", "cutoff"].includes(point.kind)) : points;
 
   return (
@@ -60,14 +64,14 @@ export function Chronology({ data }: { data: CaseEvidence }) {
         <h2 id="chronology-heading">Access timeline</h2>
         <span className="muted">{zoneLabel(data.display_timezone)} · {data.records.length} visible records</span>
       </div>
-      {!dense && span > 0 && (
+      {!dense && !clustered && span > 0 && (
         <div className="axis" aria-hidden="true">
           {interval && <span className="interval" style={{
             left: position(interval.approved_start) + "%",
             width: position(interval.approved_end) - position(interval.approved_start) + "%",
           }} />}
           {points.map((point, i) => (
-            <span key={i} className={"tick " + point.kind} style={{ left: position(point.time) + "%" }} />
+            <span key={i} className={`tick ${point.kind}${active === i ? " active" : ""}`} style={{ left: position(point.time) + "%" }} />
           ))}
         </div>
       )}
@@ -77,10 +81,24 @@ export function Chronology({ data }: { data: CaseEvidence }) {
             <time dateTime={time}>{when(time, data.as_of)}</time>
             <span>{label}</span>
             {record && <code>{record.ref}</code>}
+            {record && (kind === "event" || kind === "observation" || kind === "failed") &&
+              compareTime(record.at, record.arrived_at) !== 0 && (
+                <small>Arrived {when(record.arrived_at, data.as_of)}</small>
+              )}
           </>;
           return (
             <li className={kind} key={index}>
-              {record ? <button onClick={() => showRecord(record.ref)}>{content}</button> : <div>{content}</div>}
+              {record ? (
+                <button
+                  onMouseEnter={() => pointAt(index)}
+                  onMouseLeave={() => pointAt(undefined)}
+                  onFocus={() => pointAt(index)}
+                  onBlur={() => pointAt(undefined)}
+                  onClick={() => showRecord(record.ref)}
+                >
+                  {content}
+                </button>
+              ) : <div>{content}</div>}
             </li>
           );
         })}
