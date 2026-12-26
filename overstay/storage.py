@@ -6,14 +6,23 @@ changed judgment is a new review revision.
 
 Migrations are ordered lists of statements. ``PRAGMA user_version`` records how
 many have been applied.
+
+The files hold evidence, so only their owner may read them. A backup is checked
+before it is used: its tables and triggers, its links and the hash of every
+evidence document.
 """
 
 import contextlib
+import hashlib
+import json
 import os
 import sqlite3
 import tempfile
 from collections.abc import Iterator
 from pathlib import Path
+
+from .errors import InputError
+from .loader import parse_json
 
 #: Marks a file as an Overstay database ("OVST").
 APPLICATION_ID = 0x4F565354
@@ -161,13 +170,28 @@ def migrate(connection: sqlite3.Connection, target: int | None = None) -> None:
             connection.execute(f"PRAGMA user_version = {version + 1}")
 
 
+def _make_folder(folder: Path) -> None:
+    """A folder made here is private. One that exists keeps the permissions its owner chose."""
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+
+def _make_private(path: Path) -> None:
+    """Take read and write access from everybody else. SQLite's own side files copy the mode."""
+    mode = path.stat().st_mode
+    if mode & 0o077:
+        path.chmod(mode & 0o700)
+
+
 def initialize(path: str | Path) -> None:
     """Create the database, or upgrade an older one."""
     path = Path(path)
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
+        _make_folder(path.parent)
+        with contextlib.suppress(FileExistsError):
+            os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
         with contextlib.closing(_open(path)) as connection:
             _check_ownership(connection)
+            _make_private(path)
             migrate(connection)
     except (OSError, sqlite3.DatabaseError):
         raise StorageError("the database could not be opened or upgraded") from None
@@ -183,25 +207,78 @@ def connect(path: str | Path) -> Iterator[sqlite3.Connection]:
         yield connection
 
 
-def _validate_source(path: Path, *, newer_is_fine: bool = False) -> None:
+def document_hash(data: object) -> str:
+    """The identity of an evidence document: equal content gives an equal hash."""
+    canonical = json.dumps(data, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _schema(connection: sqlite3.Connection) -> set[tuple]:
+    return {tuple(row) for row in connection.execute(
+        "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'")}
+
+
+def _check_content(connection: sqlite3.Connection) -> None:
+    """Refuse a backup that lost its protections or whose evidence was altered.
+
+    This finds damage and careless edits. Somebody who can write the file can also write a
+    matching hash, so it does not prove who made the backup.
+    """
+    with contextlib.closing(sqlite3.connect(":memory:", isolation_level=None)) as fresh:
+        migrate(fresh, _pragma(connection, "user_version"))
+        if _schema(connection) != _schema(fresh):
+            raise StorageError("the source does not have the tables and protections of Overstay")
+    if connection.execute("PRAGMA foreign_key_check").fetchone():
+        raise StorageError("the source holds records that belong to nothing")
+    for sha256, document in connection.execute("SELECT sha256, document FROM evidence_versions"):
+        try:
+            same = document_hash(parse_json(document)) == sha256
+        except (InputError, TypeError):
+            same = False
+        if not same:
+            raise StorageError("the source holds evidence that was changed after its import")
+
+
+def _validate(path: Path, name: str = "the source", *, replaced: bool = False) -> None:
+    """Check a file before it is copied, or before it is ``replaced``."""
     if not path.is_file():
-        raise StorageError("the source file does not exist")
+        raise StorageError(f"{name} does not exist or is not a file")
+    keep = "; nothing was changed. Move it away to continue" if replaced else ""
     try:
         with contextlib.closing(sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)) as c:
             if _pragma(c, "application_id") != APPLICATION_ID:
-                raise StorageError("the source is not an Overstay database")
-            if _pragma(c, "user_version") > len(MIGRATIONS) and not newer_is_fine:
-                raise StorageError("the source was written by a newer version of Overstay")
+                raise StorageError(f"{name} is not an Overstay database{keep}")
+            if _pragma(c, "user_version") > len(MIGRATIONS) and not replaced:
+                raise StorageError(f"{name} was written by a newer version of Overstay")
             if c.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-                raise StorageError("the source failed its integrity check")
+                raise StorageError(f"{name} failed its integrity check{keep}")
+            if not replaced:
+                _check_content(c)
     except sqlite3.DatabaseError:
-        raise StorageError("the source is not a readable SQLite database") from None
+        raise StorageError(f"{name} is damaged or not a SQLite database{keep}") from None
+
+
+def _settle(database: Path) -> None:
+    """Let SQLite finish or undo what a crash interrupted, before the file is replaced.
+
+    Otherwise the leftover journal would be applied to the restored file. Somebody else's file
+    is not opened for that; the check that follows refuses it.
+    """
+    with open(database, "rb") as handle:
+        header = handle.read(72)
+    if header[68:72] != APPLICATION_ID.to_bytes(4, "big"):
+        return
+    with contextlib.suppress(sqlite3.DatabaseError), contextlib.closing(_open(database)) as c:
+        c.execute("SELECT count(*) FROM sqlite_master").fetchone()
+    if any(Path(f"{database}{end}").exists() for end in ("-journal", "-wal")):
+        raise StorageError("the database is in use or was left by a crash; stop the service, or "
+                           "move the database and the files beside it away")
 
 
 def _copy(source: Path, destination: Path) -> None:
     """Consistent copy through SQLite's backup interface, then an atomic rename."""
     try:
-        destination.parent.mkdir(parents=True, exist_ok=True)
+        _make_folder(destination.parent)
         handle, temporary = tempfile.mkstemp(dir=destination.parent, suffix=".partial")
     except OSError:
         raise StorageError("the destination folder cannot be written") from None
@@ -210,7 +287,11 @@ def _copy(source: Path, destination: Path) -> None:
         with contextlib.closing(sqlite3.connect(source)) as reader, \
                 contextlib.closing(sqlite3.connect(temporary)) as writer:
             reader.backup(writer)
+        with open(temporary, "rb") as written:
+            os.fsync(written.fileno())
         os.replace(temporary, destination)
+    except (OSError, sqlite3.DatabaseError):
+        raise StorageError("the copy could not be written; nothing was replaced") from None
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
@@ -218,8 +299,8 @@ def _copy(source: Path, destination: Path) -> None:
 
 def backup(database: str | Path, destination: str | Path) -> None:
     database, destination = Path(database), Path(destination)
-    _validate_source(database)
-    if destination.exists():
+    _validate(database, "the database")
+    if destination.exists() or destination.is_symlink():
         raise StorageError("the backup file already exists; choose a new name")
     _copy(database, destination)
 
@@ -227,7 +308,7 @@ def backup(database: str | Path, destination: str | Path) -> None:
 def restore(source: str | Path, database: str | Path, *, force: bool = False) -> None:
     """Replace the database with a validated backup. Stop the service first."""
     source, database = Path(source), Path(database)
-    _validate_source(source)
+    _validate(source)
     if database.exists():
         if not force:
             raise StorageError("the database already exists (use --force to replace it)")
@@ -235,6 +316,9 @@ def restore(source: str | Path, database: str | Path, *, force: bool = False) ->
             raise StorageError("the source and the database are the same file")
         # Never replace a file that is not ours. One written by a newer version is ours:
         # replacing it with an older backup is how a rollback works.
-        _validate_source(database, newer_is_fine=True)
+        _settle(database)
+        _validate(database, "the existing database", replaced=True)
+    elif any(Path(f"{database}{end}").exists() for end in ("-journal", "-wal")):
+        raise StorageError("files of an earlier database are left beside this name; move them away")
     _copy(source, database)
     initialize(database)

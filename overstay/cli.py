@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -257,7 +258,7 @@ def cmd_db(args: argparse.Namespace) -> int:
                         if args.action == "import":
                             raise
                         # The samples of another version of Overstay. Stored evidence stays.
-                        print(f"{path.stem}: kept, the stored evidence differs from this sample "
+                        print(f"{printable(path.stem)}: kept, the stored evidence differs from this sample "
                               "(--new-version stores both)")
                         continue
                     print(f"{result['case_id']}: {result['status']} (version {result['version']})")
@@ -271,6 +272,10 @@ def cmd_db(args: argparse.Namespace) -> int:
             print(f"restored into: {database}")
     except (storage.StorageError, service.Conflict) as error:
         print(f"STORAGE_ERROR: {printable(str(error))}", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+    except sqlite3.DatabaseError:
+        print("STORAGE_ERROR: the database is damaged or in use; the last step was not saved",
+              file=sys.stderr)
         return EXIT_INPUT_ERROR
     return EXIT_OK
 

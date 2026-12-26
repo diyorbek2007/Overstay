@@ -4,7 +4,6 @@ This module stores and retrieves. Every recommendation comes from
 :mod:`overstay.engine`; no policy is repeated here.
 """
 
-import hashlib
 import json
 import re
 import sqlite3
@@ -21,7 +20,7 @@ from .lifecycle.model import LifecycleCase
 from .loader import Fields, check_ref, parse_case, parse_json
 from .model import ADMIN_GRANT, Case
 from .policy import CLOSE, ESCALATE, VERIFY, WATCH
-from .storage import transaction
+from .storage import document_hash, transaction
 from .timeutil import format_time, parse_timestamp
 from .visibility import AnyView, build_view
 
@@ -100,8 +99,7 @@ def import_case(db: sqlite3.Connection, text: str, *, new_version: bool = False)
     """
     data = parse_json(text)
     case = parse_case(data)
-    canonical = json.dumps(data, sort_keys=True, separators=(",", ":"))
-    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    digest = document_hash(data)
 
     with transaction(db):
         stored = db.execute(

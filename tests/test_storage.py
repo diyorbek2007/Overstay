@@ -3,7 +3,10 @@
 import contextlib
 import io
 import json
+import os
+import shutil
 import sqlite3
+import stat
 import subprocess
 import sys
 import tempfile
@@ -271,6 +274,111 @@ class MigrationAndRecoveryTests(DatabaseCase):
         with self.assertRaises(storage.StorageError):
             storage.restore(junk, self.path, force=True)
         self.assertEqual(self.count("cases"), 1)
+
+
+class ProtectedFileTests(DatabaseCase):
+    """Who may read the files, and which files are accepted as a backup."""
+
+    def setUp(self):
+        super().setUp()
+        service.import_case(self.db, case_text())
+        service.add_review(self.db, "CASE-01", review_body())
+        self.copy = self.folder / "copy.db"
+        storage.backup(self.path, self.copy)
+
+    def altered(self, *statements) -> Path:
+        path = self.folder / "altered.db"
+        shutil.copy(self.copy, path)
+        with contextlib.closing(sqlite3.connect(path, isolation_level=None)) as db:
+            for statement in statements:
+                db.execute(statement)
+        return path
+
+    @unittest.skipUnless(os.name == "posix", "POSIX file permissions")
+    def test_only_the_owner_can_read_databases_and_backups(self):
+        previous = os.umask(0o022)
+        self.addCleanup(os.umask, previous)
+        made = self.folder / "new" / "made.db"
+        storage.initialize(made)
+        saved = self.folder / "saved" / "copy.db"
+        storage.backup(made, saved)
+        restored = self.folder / "restored.db"
+        storage.restore(saved, restored)
+        for path in (made, saved, restored):
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600, path.name)
+        for path in (made.parent, saved.parent):
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o700, path.name)
+        # A database from an earlier version is closed to others when it is next opened.
+        made.chmod(0o644)
+        storage.initialize(made)
+        self.assertEqual(stat.S_IMODE(made.stat().st_mode), 0o600)
+
+    def test_an_altered_backup_is_refused_and_the_database_stays(self):
+        table = "evidence_versions"
+        with contextlib.closing(sqlite3.connect(self.copy)) as db:
+            trigger = db.execute("SELECT sql FROM sqlite_master WHERE name = ?",
+                                 (f"{table}_no_update",)).fetchone()[0]
+        drop = f"DROP TRIGGER {table}_no_update"
+        edit = f"UPDATE {table} SET document = replace(document, 'complete', 'partial')"
+        for statements, message in (
+            ((drop,), "tables and protections"),
+            (("CREATE TRIGGER extra AFTER INSERT ON reviews BEGIN SELECT 1; END",),
+             "tables and protections"),
+            ((drop, edit, trigger), "changed after its import"),
+            ((drop, f"UPDATE {table} SET document = '['", trigger), "changed after its import"),
+            (("PRAGMA foreign_keys = OFF",
+              "INSERT INTO review_refs VALUES (99, 0, 'R1')"), "belong to nothing"),
+        ):
+            source = self.altered(*statements)
+            with self.subTest(message), self.assertRaisesRegex(storage.StorageError, message):
+                storage.restore(source, self.path, force=True)
+            self.assertEqual(self.count("reviews"), 1)
+        storage.restore(self.altered(), self.folder / "fine.db")
+
+    def crashed(self) -> Path:
+        """A database whose writer was killed after it had changed the file."""
+        path = self.folder / "crashed.db"
+        shutil.copy(self.copy, path)
+        script = (
+            "import os, sqlite3, sys\n"
+            "db = sqlite3.connect(sys.argv[1], isolation_level=None)\n"
+            "db.execute('PRAGMA cache_size = 1'); db.execute('BEGIN IMMEDIATE')\n"
+            "db.execute('CREATE TABLE junk (x)')\n"
+            "for _ in range(200): db.execute('INSERT INTO junk VALUES (randomblob(3000))')\n"
+            "os._exit(9)\n")
+        subprocess.run([sys.executable, "-c", script, str(path)], check=False)
+        self.assertTrue(Path(f"{path}-journal").exists())
+        return path
+
+    def test_restore_after_a_crash(self):
+        path = self.crashed()
+        storage.restore(self.copy, path, force=True)
+        self.assertFalse(Path(f"{path}-journal").exists())
+        with storage.connect(path) as db:
+            self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+            self.assertEqual(len(service.list_reviews(db, "CASE-01")), 1)
+
+    def test_a_journal_without_its_database_is_never_applied_to_a_backup(self):
+        path = self.crashed()
+        path.unlink()
+        with self.assertRaisesRegex(storage.StorageError, "left beside this name"):
+            storage.restore(self.copy, path)
+        self.assertFalse(path.exists())
+
+    def test_a_damaged_database_is_kept_and_named(self):
+        path = self.folder / "damaged.db"
+        data = bytearray(self.copy.read_bytes())
+        data[4096:20480] = bytes(16384)
+        path.write_bytes(data)
+        with self.assertRaisesRegex(storage.StorageError, "existing database.*Move it away"):
+            storage.restore(self.copy, path, force=True)
+        self.assertEqual(path.read_bytes(), bytes(data))
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors), contextlib.redirect_stdout(io.StringIO()):
+            code = main(["db", "import", str(s.CATALOG / "CASE-02.json"), "--db", str(path)])
+        self.assertEqual(code, 2)
+        self.assertIn("STORAGE_ERROR", errors.getvalue())
+        self.assertNotIn(str(self.folder), errors.getvalue())
 
 
 class DbCommandTests(unittest.TestCase):
