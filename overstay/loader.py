@@ -44,6 +44,7 @@ MAX_RECORD_ID = 2**63 - 1
 _FILE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _REF = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,63}")
+_SURROGATE = re.compile("[\ud800-\udfff]")
 _REQUIRED = object()
 
 
@@ -181,9 +182,14 @@ def check_text(value: Any, where: str) -> str:
         raise InputError("must be a non-empty string", where)
     if len(value) > MAX_TEXT:
         raise InputError(f"is longer than {MAX_TEXT} characters", where)
-    if any(0xD800 <= ord(char) <= 0xDFFF for char in value):
-        raise InputError("holds an invalid Unicode character", where)
+    check_unicode(value, where)
     return value
+
+
+def check_unicode(value: str, where: str) -> None:
+    """Half of a surrogate pair is no character. It could be neither stored nor printed."""
+    if _SURROGATE.search(value):
+        raise InputError("holds an invalid Unicode character", where)
 
 
 def check_ref(value: Any, where: str) -> str:
@@ -423,15 +429,16 @@ def _check_references(case: Case) -> None:
         seen |= refs
     if len({s.ref for s in case.event_sources}) < len(case.event_sources):
         raise InputError("two event exports share a reference", "event_sources")
-    captures = {(s.channel, s.capture_id) for s in case.event_sources}
+    captures: dict[tuple[str, str], list[EventSource]] = {}
+    for source in case.event_sources:
+        captures.setdefault((source.channel, source.capture_id), []).append(source)
     if captures and any((e.channel, e.capture_id) not in captures for e in case.group_events):
         raise InputError("an event belongs to a capture without an event export", "group_events")
     # Otherwise the rules would use an event and not know how its export was limited.
     for event in case.group_events if captures else ():
         if same_host(event.host, case.focal_host) and not any(
                 same_host(s.host, event.host) and s.available_at <= event.available_at
-                and (s.channel, s.capture_id) == (event.channel, event.capture_id)
-                for s in case.event_sources):
+                for s in captures[event.channel, event.capture_id]):
             raise InputError("an event of the reviewed computer needs an event export of that "
                              "computer that arrived no later than the event", "group_events")
 
@@ -444,6 +451,20 @@ def _ticket_payload(ticket: Ticket) -> tuple:
         (ticket.host or "").casefold(), ticket.actor_sid, ticket.member_sid, ticket.group_sid,
         ticket.approved_start, ticket.approved_end, effective, ticket.reason,
     )
+
+
+def check_no_cycle(replaces: dict[str, str | None], message: str, where: str) -> None:
+    """``replaces`` names the predecessor of each record. Every record is looked at once."""
+    finished: set[str] = set()
+    for start in replaces:
+        path: set[str] = set()
+        current: str | None = start
+        while current in replaces and current not in finished:
+            if current in path:
+                raise InputError(message, where)
+            path.add(current)
+            current = replaces[current]
+        finished |= path
 
 
 def check_revision_graph(tickets: tuple[Ticket, ...]) -> None:
@@ -464,14 +485,9 @@ def check_revision_graph(tickets: tuple[Ticket, ...]) -> None:
                 raise InputError("a revision supersedes a revision of another ticket", where)
             if any(ticket.effective_at < old.effective_at for old in previous):
                 raise InputError("a revision takes effect before the one it supersedes", where)
-    for start in by_revision:
-        visited: set[str] = set()
-        current: str | None = start
-        while current in by_revision:
-            if current in visited:
-                raise InputError("ticket revisions form a cycle", where)
-            visited.add(current)
-            current = by_revision[current][0].supersedes_revision_id
+    check_no_cycle({revision: copies[0].supersedes_revision_id
+                    for revision, copies in by_revision.items()},
+                   "ticket revisions form a cycle", where)
 
 
 def parse_case(data: Any) -> "Case | LifecycleCase":

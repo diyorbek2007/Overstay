@@ -5,7 +5,7 @@ import re
 from .errors import InputError
 
 _NUMBER = r"(?:0|[1-9][0-9]{0,9})"
-_SID = re.compile(rf"S-1-({_NUMBER})((?:-{_NUMBER}){{1,15}})")
+_SID = re.compile(rf"S-1-{_NUMBER}(?:-{_NUMBER}){{1,15}}")
 _MAX_32_BIT = 2**32 - 1
 
 
@@ -20,11 +20,7 @@ def is_missing(value: object) -> bool:
 
 
 def is_valid_sid(value: str) -> bool:
-    match = _SID.fullmatch(value)
-    if not match:
-        return False
-    numbers = [match.group(1), *match.group(2).split("-")[1:]]
-    return all(int(number) <= _MAX_32_BIT for number in numbers)
+    return bool(_SID.fullmatch(value)) and max(map(int, value.split("-")[2:])) <= _MAX_32_BIT
 
 
 def parse_identity(value: object, where: str) -> str | None:

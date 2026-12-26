@@ -7,6 +7,7 @@ cannot leak a record that had not happened or had not arrived.
 
 from dataclasses import dataclass, fields
 from datetime import datetime
+from operator import attrgetter
 from typing import Any, Callable, Iterable, TypeVar
 
 from .lifecycle import model as life
@@ -87,15 +88,20 @@ def _collapse(
     The earliest arrival of a duplicated record is kept. Results do not depend
     on the order of the input list.
     """
+    records = list(records)
+    if len(records) < 2:
+        return records, [], []
+    # Sorting keeps equal elements in place, so ``order`` also decides between equal arrivals.
+    ordered = sorted(records, key=order)
     kept: dict[tuple, Record] = {}
     duplicates: list[tuple[str, str]] = []
-    for record in sorted(records, key=lambda r: (r.available_at, r.ref, order(r))):
-        identity = payload(record)
-        if identity in kept:
-            duplicates.append((kept[identity].ref, record.ref))
-        else:
-            kept[identity] = record
-    unique = sorted(kept.values(), key=order)
+    copies: set[int] = set()
+    for record in sorted(ordered, key=lambda r: (r.available_at, r.ref)):
+        first = kept.setdefault(payload(record), record)
+        if first is not record:
+            duplicates.append((first.ref, record.ref))
+            copies.add(id(record))
+    unique = [record for record in ordered if id(record) not in copies]
 
     contradictions: set[tuple[str, ...]] = set()
     for group_by in (key, lambda r: (r.ref,)):
@@ -189,10 +195,14 @@ class LifecycleView:
 AnyView = View | LifecycleView
 
 
+_CONTENT = {
+    kind: attrgetter(*(f.name for f in fields(kind) if f.name not in ("ref", "available_at")))
+    for kind in (life.StatusObservation, life.AccessObservation, life.ActivityRecord)}
+
+
 def _content(record: Any) -> tuple:
     """Everything a record says, apart from its label and when this copy arrived."""
-    return tuple(getattr(record, f.name) for f in fields(record)
-                 if f.name not in ("ref", "available_at"))
+    return _CONTENT[type(record)](record)
 
 
 def _once(records: Iterable[Record]) -> tuple[Record, ...]:

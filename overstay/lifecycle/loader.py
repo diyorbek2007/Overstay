@@ -5,7 +5,7 @@ from datetime import datetime
 from typing import Any
 
 from ..errors import InputError
-from ..loader import MAX_ALIASES, Fields, check_ref, check_text
+from ..loader import MAX_ALIASES, Fields, check_no_cycle, check_ref, check_text
 from ..model import COLLECTION_STATUSES
 from ..timeutil import parse_offset
 from . import model as m
@@ -159,17 +159,13 @@ def _check_history(records: tuple, where: str, same: tuple[str, ...]) -> None:
         by_ref.setdefault(record.ref, []).append(record)
     if any(len(set(copies)) > 1 for copies in by_ref.values()):
         raise InputError("one reference has two different contents", where)
-    for start, (record, *_) in by_ref.items():
+    for record, *_ in by_ref.values():
         previous = by_ref.get(record.supersedes_ref or "")
         if previous and any(
                 getattr(previous[0], name) != getattr(record, name) for name in same):
             raise InputError("a record replaces one about a different subject", where)
-        visited, current = set(), start
-        while current in by_ref:
-            if current in visited:
-                raise InputError("replacements form a cycle", where)
-            visited.add(current)
-            current = by_ref[current][0].supersedes_ref
+    check_no_cycle({ref: copies[0].supersedes_ref for ref, copies in by_ref.items()},
+                   "replacements form a cycle", where)
 
 
 def _check_copies(records: tuple, where: str) -> None:

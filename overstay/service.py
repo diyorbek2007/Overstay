@@ -17,7 +17,7 @@ from .errors import InputError
 from .graph import relationships
 from .lifecycle import records as lifecycle_records
 from .lifecycle.model import LifecycleCase
-from .loader import Fields, check_ref, parse_case, parse_json
+from .loader import Fields, check_ref, check_unicode, parse_case, parse_json
 from .model import ADMIN_GRANT, Case
 from .policy import CLOSE, ESCALATE, VERIFY, WATCH
 from .storage import document_hash, transaction
@@ -191,12 +191,14 @@ def list_cases(
     The rules for documents can become stricter. If a list is given for ``unreadable``, a stored
     case that no longer passes them is named there instead of hiding all the others.
     """
-    rows = db.execute(
-        "SELECT v.* FROM evidence_versions v JOIN ("
-        "  SELECT case_id, max(version) AS version FROM evidence_versions GROUP BY case_id"
-        ") latest USING (case_id, version) ORDER BY v.case_id").fetchall()
+    latest = db.execute(
+        "SELECT case_id, max(version) AS version FROM evidence_versions "
+        "GROUP BY case_id ORDER BY case_id").fetchall()
     result = []
-    for row in rows:
+    for key in latest:
+        # One document at a time: together they can be larger than everything else in memory.
+        row = db.execute("SELECT * FROM evidence_versions WHERE case_id = ? AND version = ?",
+                         tuple(key)).fetchone()
         try:
             evidence = _evidence(row)
         except InputError:
@@ -335,12 +337,14 @@ def list_reviews(
     db: sqlite3.Connection, case_id: str, as_of: datetime | None = None
 ) -> list[dict]:
     """Analyst revisions recorded at or before the cutoff, oldest first."""
-    latest = load_evidence(db, case_id)
-    cutoff = _stamp(as_of or latest.case.as_of)
+    return _reviews(db, load_evidence(db, case_id).case, as_of)
+
+
+def _reviews(db: sqlite3.Connection, case: AnyCase, as_of: datetime | None) -> list[dict]:
     rows = db.execute(
         "SELECT * FROM reviews WHERE case_id = ? AND as_of <= ? ORDER BY revision",
-        (case_id, cutoff)).fetchall()
-    return [_review(db, row, latest.case.zone) for row in rows]
+        (case.case_id, _stamp(as_of or case.as_of))).fetchall()
+    return [_review(db, row, case.zone) for row in rows]
 
 
 def add_review(db: sqlite3.Connection, case_id: str, text: str) -> tuple[dict, bool]:
@@ -362,8 +366,7 @@ def add_review(db: sqlite3.Connection, case_id: str, text: str) -> tuple[dict, b
     if not isinstance(next_action, str) or len(next_action) > MAX_NEXT_ACTION:
         raise InputError(f"at most {MAX_NEXT_ACTION} characters", "review.next_action")
     for name, value in (("rationale", rationale), ("next_action", next_action)):
-        if any(0xD800 <= ord(char) <= 0xDFFF for char in value):
-            raise InputError("holds an invalid Unicode character", f"review.{name}")
+        check_unicode(value, f"review.{name}")
     cited = [check_ref(ref, "review.cited_refs")
              for ref in fields.items("cited_refs", MAX_CITED)]
     if len(set(cited)) != len(cited):
@@ -422,8 +425,7 @@ def export_report(
     if output_format not in report.FORMATS:
         raise InputError(f"format must be one of: {', '.join(report.FORMATS)}", "format")
     evidence = load_evidence(db, case_id, version)
-    reviews = (list_reviews(db, case_id, as_of or evidence.case.as_of)
-               if output_format == "markdown" else None)
+    reviews = _reviews(db, evidence.case, as_of) if output_format == "markdown" else None
     return report.render(build_view(evidence.case, as_of), output_format, reviews)
 
 
