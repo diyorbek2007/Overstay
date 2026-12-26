@@ -21,7 +21,10 @@ GRAPH_FORMATS = ("text", "json", "markdown")
 
 def printable(text: str) -> str:
     """Replace control and formatting characters (including bidi overrides)."""
-    return "".join("?" if unicodedata.category(char)[0] == "C" else char for char in str(text))
+    text = str(text)
+    if text.isprintable():  # true for nearly all evidence, and never with such a character
+        return text
+    return "".join("?" if unicodedata.category(char)[0] == "C" else char for char in text)
 
 
 #: The label for ``delay_display``, for administrator and lifecycle cases.
@@ -33,13 +36,14 @@ def to_json(decision: AnyDecision) -> str:
 
 
 def _json(data: dict) -> str:
-    text = json.dumps(data, indent=2, ensure_ascii=False)
-    # Control characters can only occur inside JSON strings, where \uXXXX is equivalent.
-    return "".join(
-        json.dumps(char)[1:-1]
-        if char != "\n" and unicodedata.category(char)[0] == "C" else char
-        for char in text
-    ) + "\n"
+    def visible(line: str) -> str:
+        # Control characters can only occur inside JSON strings, where \uXXXX is equivalent.
+        return "".join(json.dumps(char)[1:-1] if unicodedata.category(char)[0] == "C" else char
+                       for char in line)
+
+    # A line break inside a string is already written as \n, so each line stands alone.
+    lines = json.dumps(data, indent=2, ensure_ascii=False).split("\n")
+    return "\n".join(line if line.isprintable() else visible(line) for line in lines) + "\n"
 
 
 def _record_facts(record: dict) -> list[tuple[str, str]]:
