@@ -318,58 +318,243 @@ These rules close gaps found while checking the design before implementation. Th
 }
 ```
 
-### 3.5 Decision (Engine Output)
+### 3.5 Decision (engine output)
+
+Run `python3 -m overstay review cases/catalog/CASE-02.json --format json` for this decision.
+The JSON report returns the same object. The evaluation endpoint wraps it in `decision`
+alongside `evaluation_id`, `evidence_version` and `recorded_at`. The timeline distinguishes
+event or window time (`at`) from evidence delivery (`arrived_at`). The empty
+`matched_removal_refs` array means no matching removal was visible at this cutoff.
 
 ```json
 {
   "decision_id": "DEC-CASE-02-20261210T044500Z",
   "case_id": "CASE-02",
+  "title": "BRANCH-PC07 — Temporary administrator grant",
   "as_of": "2026-12-10T09:45:00+05:00",
   "display_timezone": "+05:00",
+  "policy_version": "lab-policy-1.3",
   "recommendation": "ESCALATE",
   "reason_code": "MEMBER_OBSERVED_AFTER_EXPIRY",
   "controlling_evidence_ref": "S28",
-  "summary": "Direct membership for field.tech was observed in snapshot S28 at 09:42 (+05:00), 12m 00s after CHG-184 (CHG-184-r1) expired at 09:30, with no matching 4733 removal visible by 09:45.",
+  "summary": "Snapshot S28 observed field.tech as a direct member at 09:42, 12m 00s after CHG-184 (CHG-184-r1) ended at 09:30. No matching removal is visible by 09:45.",
+  "host": "BRANCH-PC07",
+  "subject": {
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1128",
+    "name": "field.tech"
+  },
+  "group": {
+    "sid": "S-1-5-32-544",
+    "name": "local Administrators"
+  },
+  "grant_operator": {
+    "sid": "S-1-5-21-3623811015-3361044348-30300820-1104",
+    "name": "helpdesk.04"
+  },
   "anchored_grant_ref": "E401",
   "matched_ticket_id": "CHG-184",
   "matched_ticket_revision_id": "CHG-184-r1",
+  "approved_start": "2026-12-10T09:00:00+05:00",
+  "approved_end": "2026-12-10T09:30:00+05:00",
   "matched_removal_refs": [],
-  "supporting_refs": ["TX-01", "CHG-184-r1", "E401", "S28"],
+  "supporting_refs": [
+    "TX-01",
+    "CHG-184-r1",
+    "E401",
+    "S28"
+  ],
   "expiry_coincided": false,
   "ordering_ambiguous": false,
   "delay_seconds": 720,
   "delay_display": "12m 00s",
   "timeline": [
-    {"at": "2026-12-10T09:00:00+05:00", "ref": "CHG-184-r1", "kind": "ticket_window_start", "note": "Approved window opened"},
-    {"at": "2026-12-10T09:04:00+05:00", "ref": "E401", "kind": "group_add_4732", "note": "helpdesk.04 added field.tech to S-1-5-32-544"},
-    {"at": "2026-12-10T09:30:00+05:00", "ref": "CHG-184-r1", "kind": "ticket_window_end", "note": "Approved window expired"},
-    {"at": "2026-12-10T09:42:00+05:00", "ref": "S28", "kind": "snapshot_present", "note": "Complete snapshot observed field.tech in S-1-5-32-544"}
+    {
+      "at": "2026-12-10T09:00:00+05:00",
+      "ref": "CHG-184-r1",
+      "kind": "window_start",
+      "note": "Approved window opens",
+      "arrived_at": "2026-12-10T08:55:00+05:00"
+    },
+    {
+      "at": "2026-12-10T09:04:00+05:00",
+      "ref": "E401",
+      "kind": "addition",
+      "note": "helpdesk.04 added field.tech (4732)",
+      "arrived_at": "2026-12-10T09:04:05+05:00"
+    },
+    {
+      "at": "2026-12-10T09:30:00+05:00",
+      "ref": "CHG-184-r1",
+      "kind": "window_end",
+      "note": "Approved window ends",
+      "arrived_at": "2026-12-10T08:55:00+05:00"
+    },
+    {
+      "at": "2026-12-10T09:42:00+05:00",
+      "ref": "S28",
+      "kind": "snapshot_present",
+      "note": "Complete snapshot lists field.tech",
+      "arrived_at": "2026-12-10T09:42:02+05:00"
+    }
   ],
+  "records": [
+    {
+      "ref": "CHG-184-r1",
+      "kind": "ticket",
+      "at": "2026-12-10T08:55:00+05:00",
+      "arrived_at": "2026-12-10T08:55:00+05:00",
+      "arrival_assumed": false,
+      "ticket_id": "CHG-184",
+      "revision_id": "CHG-184-r1",
+      "supersedes_revision_id": null,
+      "status": "approved",
+      "host": "BRANCH-PC07",
+      "operator": {
+        "sid": "S-1-5-21-3623811015-3361044348-30300820-1104",
+        "name": "helpdesk.04"
+      },
+      "member": {
+        "sid": "S-1-5-21-3623811015-3361044348-30300820-1128",
+        "name": "field.tech"
+      },
+      "group": {
+        "sid": "S-1-5-32-544",
+        "name": "local Administrators"
+      },
+      "approved_start": "2026-12-10T09:00:00+05:00",
+      "approved_end": "2026-12-10T09:30:00+05:00",
+      "effective_at": "2026-12-10T08:55:00+05:00",
+      "reason_text": "Printer repair on BRANCH-PC07",
+      "cited": true
+    },
+    {
+      "ref": "TX-01",
+      "kind": "ticket_export",
+      "at": "2026-12-10T08:55:00+05:00",
+      "arrived_at": "2026-12-10T08:55:00+05:00",
+      "arrival_assumed": false,
+      "source": "itsm_change_export",
+      "collection_status": "complete",
+      "error_detail": null,
+      "cited": true
+    },
+    {
+      "ref": "E401",
+      "kind": "event",
+      "at": "2026-12-10T09:04:00+05:00",
+      "arrived_at": "2026-12-10T09:04:05+05:00",
+      "arrival_assumed": false,
+      "event_id": 4732,
+      "action": "added",
+      "host": "BRANCH-PC07",
+      "operator": {
+        "sid": "S-1-5-21-3623811015-3361044348-30300820-1104",
+        "name": "helpdesk.04"
+      },
+      "member": {
+        "sid": "S-1-5-21-3623811015-3361044348-30300820-1128",
+        "name": "field.tech"
+      },
+      "group": {
+        "sid": "S-1-5-32-544",
+        "name": "local Administrators"
+      },
+      "source": "windows_security_evtx_normalized",
+      "channel": "Security",
+      "capture_id": "CAP-PC07-20261210",
+      "event_record_id": 174856,
+      "member_name_raw": "-",
+      "cited": true
+    },
+    {
+      "ref": "S28",
+      "kind": "snapshot",
+      "at": "2026-12-10T09:42:00+05:00",
+      "arrived_at": "2026-12-10T09:42:02+05:00",
+      "arrival_assumed": false,
+      "host": "BRANCH-PC07",
+      "group": {
+        "sid": "S-1-5-32-544",
+        "name": "local Administrators"
+      },
+      "collection_status": "complete",
+      "members": [
+        {
+          "sid": "S-1-5-21-3623811015-3361044348-30300820-500",
+          "name": "local.admin"
+        },
+        {
+          "sid": "S-1-5-21-3623811015-3361044348-30300820-1128",
+          "name": "field.tech"
+        }
+      ],
+      "source": "powershell_get_localgroupmember",
+      "capture_id": "SNAP-PC07-20261210-0942",
+      "error_detail": null,
+      "cited": true
+    }
+  ],
+  "exclusions": [],
   "open_questions": [
-    "Ticket export TX-01 was collected at 08:55 (+05:00); was an extension approved after 08:55?",
-    "Is field.tech still a direct member of local Administrators on BRANCH-PC07 now?"
+    "Ticket export TX-01 was collected at 08:55. Was an extension approved after that?",
+    "Is field.tech still a direct member on BRANCH-PC07 now?"
   ],
-  "next_human_action": "Escalate to L2/IT to check for approvals issued after 08:55 and collect a fresh membership snapshot; if unapproved, route removal to the authorized endpoint owner.",
+  "next_human_action": "Escalate to L2/IT: check for a later approval and collect a fresh membership snapshot. If unapproved, ask the authorized endpoint owner to remove the access.",
   "limitations": [
-    "Direct group membership observation only; does not establish continuous membership, privilege use, existing logon access tokens, nested membership, intent, or compromise."
+    "Direct group membership at observation times only. This does not establish continuous membership, privilege use, existing logon access tokens, nested membership, intent or compromise.",
+    "Only evidence that had both occurred and arrived by the review cutoff was considered.",
+    "A synthetic lab policy. It is not a measure of real-world detection accuracy."
   ]
 }
 ```
 
-### 3.6 Human Review (Analyst Record — Strictly Separate & Evidence-Bounded)
+### 3.6 Human review (analyst judgment)
+
+This synthetic example uses `POST /api/cases/CASE-02/reviews` on an imported case before
+the service has revealed an evaluation. The CLI command above does not record a reveal.
+The path supplies the case ID. Send this JSON body with the [API headers](api.md).
+The service uses `request_id` internally to recognize a repeated submission.
 
 ```json
 {
-  "review_id": "REV-0001",
+  "request_id": "case02-review-01",
+  "action": "ESCALATE",
+  "rationale": "S28 shows direct membership at 09:42, twelve minutes after CHG-184-r1 expired. TX-01 was collected at 08:55.",
+  "next_action": "Check for a later extension and request a fresh membership list.",
+  "cited_refs": [
+    "TX-01",
+    "CHG-184-r1",
+    "E401",
+    "S28"
+  ],
+  "as_of": "2026-12-10T09:45:00+05:00",
+  "evidence_version": 1
+}
+```
+
+The response contains the saved review. The integer ID and UTC creation time are generated
+on save. The service assigns a revision within the case and records whether it already
+showed an answer at this cutoff or later. Evidence row IDs stay internal. No analyst
+identity, agreement flag or decision link is required or returned.
+
+```json
+{
+  "review_id": 2,
   "case_id": "CASE-02",
-  "decision_id": "DEC-CASE-02-20261210T044500Z",
-  "analyst_id": "soc.analyst.01",
-  "reviewed_at": "2026-12-10T09:48:00+05:00",
-  "analyst_action": "ESCALATE",
-  "agrees_with_engine": true,
-  "cited_refs": ["TX-01", "CHG-184-r1", "E401", "S28"],
-  "rationale": "Complete snapshot S28 showed field.tech in S-1-5-32-544 at 09:42 (+05:00), 12m 00s after CHG-184-r1 expired at 09:30, and no matching 4733 removal was visible by 09:45. Because ticket export TX-01 was collected at 08:55, a later extension cannot be ruled out; escalated to L2/IT to confirm any later approvals and obtain a fresh membership snapshot.",
-  "follow_up_status": "handed_off_to_l2"
+  "revision": 1,
+  "action": "ESCALATE",
+  "rationale": "S28 shows direct membership at 09:42, twelve minutes after CHG-184-r1 expired. TX-01 was collected at 08:55.",
+  "next_action": "Check for a later extension and request a fresh membership list.",
+  "cited_refs": [
+    "TX-01",
+    "CHG-184-r1",
+    "E401",
+    "S28"
+  ],
+  "as_of": "2026-12-10T09:45:00+05:00",
+  "evidence_version": 1,
+  "after_reveal": false,
+  "created_at": "2026-12-27T03:05:21.632028Z"
 }
 ```
 
