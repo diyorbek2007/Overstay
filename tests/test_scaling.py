@@ -77,10 +77,26 @@ class WorkTests(unittest.TestCase):
         self.assert_linear(make)
 
     def test_ordinary_text_is_not_examined_letter_by_letter(self):
-        view = build_view(parse_case(history(50)))
-        for form in ("json", "markdown", "html"):
-            text = report.render(view, form)
-            self.assertLess(calls(lambda f=form: report.render(view, f)), len(text) / 2, form)
+        # Measure extra work when ordinary printable strings grow on identical case structure,
+        # isolating per-character inspection from stdlib per-object JSON/dataclass overhead.
+        def build(pad: str):
+            tickets = [
+                s.ticket(f"CHG-{n}-r1", ticket_id=f"CHG-{n}",
+                         reason=f"check {pad}" if pad else "check")
+                for n in range(40)
+            ]
+            data = s.case(tickets=tickets, as_of=s.at("23:00:00"))
+            data["title"] = f"Case {pad}" if pad else "Case"
+            return build_view(parse_case(data))
+
+        short_view = build("")
+        long_view = build("ordinary text " * 30)
+        for form in report.FORMATS:
+            added = len(report.render(long_view, form)) - len(report.render(short_view, form))
+            self.assertGreater(added, 400, form)
+            extra = (calls(lambda f=form: report.render(long_view, f))
+                     - calls(lambda f=form: report.render(short_view, f)))
+            self.assertLess(extra, added / 10, f"{form}: {extra} extra calls for {added} chars")
 
 
 class SameAnswerTests(unittest.TestCase):
