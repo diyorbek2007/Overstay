@@ -9,10 +9,10 @@ What was checked, on what, and what the results do and do not mean. Commands for
 scripts/check.sh
 ```
 
-| Check | Extent on 2026-12-26 |
+| Check | Suite on 2026-12-27 |
 | --- | --- |
-| Python tests | 332. Without the API packages 22 of them are skipped, not passed |
-| Tests of the page | 107, in a simulated browser without layout |
+| Python tests | 345. Without the API packages 23 of them are skipped, not passed |
+| Tests of the page | 108, in a simulated browser without layout |
 | Designed scenarios | 40: 20 administrator grants, 17 lifecycle cases, 3 lab captures |
 | Generated examples and test data | Must equal what the program writes now |
 | Linters, type check, production build | Python, shell, TypeScript |
@@ -74,10 +74,18 @@ Expect other numbers on another computer.
 | 2,000 events, mostly about other accounts: HTML report | 79 ms |
 | Queue of 1,000 stored ordinary cases | 0.25 s |
 
-To measure yourself:
+For the full benchmark, complete the [workspace setup](quickstart.md#3-browser-workspace)
+and stop the service. The HTTP group needs the API packages and permission to open a loopback
+socket. Use the project environment.
 
 ```bash
-python3 scripts/benchmark.py
+.venv/bin/python scripts/benchmark.py
+```
+
+With only the Python standard library, measure startup and core operations.
+
+```bash
+python3 scripts/benchmark.py startup core
 ```
 
 The tests in `tests/test_scaling.py` count work instead of time, so they fail when a step starts to grow

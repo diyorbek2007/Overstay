@@ -132,6 +132,9 @@ class RevisionTests(unittest.TestCase):
         self.assertEqual(outcome(after)[:2], ("WATCH", "GRANT_ACTIVE_WITHIN_WINDOW"))
         self.assertEqual(after.matched_ticket_revision_id, "CHG-184-r2")
         self.assertIn("ticket_revision", [entry["kind"] for entry in after.timeline])
+        self.assertEqual(after.supporting_refs, ["TX-01", "CHG-184-r2", "E401"])
+        self.assertIn("S28", [entry["ref"] for entry in after.timeline])
+        self.assertFalse(next(r for r in after.records if r["ref"] == "S28")["cited"])
 
     def test_cancellation_or_scope_change_needs_a_human(self):
         for change in ({"status": "cancelled"}, {"host": "BRANCH-PC08"}, {"actor_sid": s.HD09}):

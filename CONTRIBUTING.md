@@ -41,8 +41,17 @@ python3 scripts/make_examples.py && python3 scripts/make_ui_fixtures.py
 
 ## Is it slower now?
 
+After setup, stop the service and run the full benchmark in the project environment.
+The HTTP group starts a temporary loopback service.
+
 ```bash
 .venv/bin/python scripts/benchmark.py
+```
+
+For the standard-library subset, run
+
+```bash
+python3 scripts/benchmark.py startup core
 ```
 
 This measures invented cases of increasing size. To compare with another checkout, run it again with

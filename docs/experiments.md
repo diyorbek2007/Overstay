@@ -23,9 +23,14 @@ The workspace shows the same results under **Experiments**.
 2. **Evidence second.** From that history it writes ordinary case files, then loses, fails or delays
    some records. History and evidence use separate random streams, so worse logging never changes
    what truly happened.
-3. **Freeze.** `experiment generate --seed 11 --output-dir FOLDER` writes `dataset.json` and, apart
-   from it, `labels.json`. Every result shows the SHA-256 fingerprint of both. Item order does not
-   change a fingerprint.
+3. **Freeze.** The output directory must already exist. Run these commands from the project
+   root to create a fresh private directory and write `dataset.json` and `labels.json` there.
+   Each result includes both SHA-256 fingerprints. Item order does not change them.
+
+```bash
+folder=$(mktemp -d)
+python3 -m overstay experiment generate --seed 11 --output-dir "$folder"
+```
 
 `--set NAME=NUMBER` changes a rate, for example `--set event_lost=30`. The parameters are stored in
 the dataset. The 37 designed acceptance cases are not used here.

@@ -132,12 +132,13 @@ export shows only what its filter let through.
 
 ## How it was made
 
-This is a learning project, built with AI coding assistants. The design documents, code, tests and
-guides were written by Google Antigravity, Claude Code and OpenAI Codex, working from the project
-owner's instructions. Commits by Claude name it in a `Co-Authored-By` line; the others do not name their
-assistant. The owner set the scope and decided one policy question: what a
-[revoked exception](docs/lifecycle-policy.md#4-exceptions) means for access seen before it. The other
-rules are AI drafts that wait for the owner's review.
+The project owner set the scope. Google Antigravity, Claude Code and OpenAI Codex worked from
+the owner's instructions to write the design documents, implementation, tests and guides.
+
+When the only observation of access predates a [revocation](docs/lifecycle-policy.md#4-exceptions)
+and falls within a valid exception, Overstay recommends `VERIFY` and requests fresh evidence.
+For a timely administrator removal followed by a failed check or an unidentified account in a
+complete list, it asks for a fresh list with resolved identities. These are synthetic lab rules.
 
 ## Documentation
 

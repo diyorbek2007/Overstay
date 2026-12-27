@@ -285,6 +285,11 @@ class CommandTests(unittest.TestCase):
 
     def test_frozen_files_give_the_same_result_as_the_seed(self):
         with tempfile.TemporaryDirectory() as folder:
+            absent = Path(folder) / "missing"
+            code, _, err = self.run_cli("generate", "--seed", "11", "--output-dir", str(absent))
+            self.assertEqual(code, 2)
+            self.assertIn("folder does not exist", err)
+            self.assertFalse(absent.exists())
             code, out, _ = self.run_cli("generate", "--seed", "7", "--output-dir", folder,
                                         "--set", "grants=9")
             self.assertEqual(code, 0)
