@@ -134,6 +134,30 @@ class OperationTests(ApiCase):
             self.assertEqual(sent.status_code, 201)
         return paths
 
+    def test_approval_boundary_and_rollback(self):
+        from .test_exception_replay import early
+
+        self.assertEqual(self.client.post("/api/cases", json=early(), headers=HEADERS).status_code,
+                         201)
+        path = "/api/cases/EARLY"
+        for clock in ("08:30:00", "08:49:59.999999", "08:50:00", "08:30:00"):
+            params = {"as_of": s.at(clock)}
+            outputs = [
+                self.client.get(path, params=params),
+                self.client.get(path + "/relationships", params=params),
+                self.client.post(path + "/evaluations", params=params, json={}, headers=HEADERS),
+                self.client.get(path + "/evaluations", params=params),
+                *(self.client.get(path + "/report", params={**params, "format": fmt})
+                  for fmt in report.FORMATS),
+            ]
+            for response in outputs:
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual("EX-1" in response.text, clock == "08:50:00",
+                                 (clock, response.request.url))
+            self.assertEqual(len(outputs[0].json()["records"]), 4 if clock == "08:50:00" else 3)
+        rejected = self.review("EARLY", as_of=s.at("08:30:00"), cited_refs=["EX-1"])
+        self.assertEqual(rejected.status_code, 422)
+
     def test_cli_and_api_agree_on_lifecycle_cases(self):
         for path in self.load_lifecycle():
             case = load_case_file(path)
