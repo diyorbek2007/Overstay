@@ -1,6 +1,6 @@
 # Overstay Lab Policy & 20-Scenario Acceptance Table
 
-> **Status:** The policy in use, `lab-policy-1.2`. **AI-assisted draft; the owner's own review is pending.**
+> **Status:** The policy in use, `lab-policy-1.3`. **AI-assisted draft; the owner's own review is pending.**
 > It was written in the design stage ("Phase 00"). Codes such as `CR-08` and `BR-06` mark points raised
 > in design review; you can ignore them.
 >
@@ -43,6 +43,7 @@ These fictional lab operating rules implement the five rules from the project sp
      4. Complete scoped pre-expiry positive snapshot at `earliest_removal.occurred_at <= collected_at < approved_end` -> **`VERIFY`** (`SIMULTANEOUS_REMOVAL_AND_SNAPSHOT_CONFLICT` if equal-time, else `CONFLICTING_POST_REMOVAL_OBSERVATION`).
      5. Two or more distinct matched timely removals (`<= approved_end`) without an intervening `4732` -> **`VERIFY`** (`MULTIPLE_DISTINCT_TIMELY_REMOVALS`; `controlling_evidence_ref` = canonically latest removal; never silently `CLOSE`).
      5a. *(Added in 0.5.0, only for cases that describe their event exports.)* The described exports leave a hole between the removal and `approved_end` (or the end of the last export, if that is earlier; the report then says that later changes were not collected), or a complete export that covers the time of the removal does not hold it -> **`VERIFY`** (`EVENT_SOURCE_INCOMPLETE`; `controlling_evidence_ref` = the export concerned). An export whose start is unknown (`covers_from: null`) counts only from the oldest event it holds, because the log may have been cleared or overwritten. The last two rules came with `lab-policy-1.2`. A case without such descriptions, including all 20 below, is unaffected.
+     5b. A check of the same host and group collected strictly after a timely removal failed, or a complete list contains an unidentified account. If no strictly later complete list with all identities resolved settles it, return **`VERIFY`** (`POST_REMOVAL_MEMBERSHIP_UNCERTAIN`). Cite the removal and the unresolved checks. Request a fresh complete membership list with resolved identities for this group on this host. Only evidence that has arrived counts.
      6. Single distinct matched timely removal (`<= approved_end`, no conflicts) -> **`CLOSE`** (`TIMELY_REMOVAL_RECORDED`; `controlling_evidence_ref` = `removal.ref`; `delay_seconds: 0`; `expiry_coincided: true` if `removed_at == approved_end`, `CASE-01`, `CASE-05`, `CASE-06`).
    - Before any `CLOSE`, apply the incomplete-observation and unknown-scope rules in [evidence-schema.md](evidence-schema.md) Section 2.8.
 5. **Evaluate open window vs post-expiry snapshots (when no matched removal exists):**
@@ -106,6 +107,16 @@ Unless modified by a scenario's **Single Changed Fact**:
 - `09:30:00` + member absent -> `CLOSE` (`TIMELY_REMOVAL_RECORDED`, `controlling_evidence_ref: removal`, `expiry_coincided: true`)
 - `09:30:01` + member present -> `ESCALATE` (`CONFLICTING_POST_EXPIRY_MEMBERSHIP`, `controlling_evidence_ref: snapshot`, `ordering_ambiguous: true`, `delay_seconds: 1`, `delay_display: "0m 01s"`)
 - `09:30:01` + member absent -> `ESCALATE` (`LATE_REMOVAL_RECORDED`, `controlling_evidence_ref: removal`, `delay_seconds: 1`, `delay_display: "0m 01s"`)
+
+For example, after removal at 09:26, a failed check at 09:42 or a complete list with
+`null` or `UNKNOWN` gives `VERIFY` on arrival. A complete empty list at 09:44 can clear
+that uncertainty. A complete list showing the subject at 09:42 still escalates, even if it
+also contains an unknown entry. A distinct full SID counts as identified without a display
+name. A partial list omitting the subject neither creates nor clears this particular doubt.
+
+**Timing for review.** A check simultaneous with removal is outside rule 5b. The existing
+conflict rules above still apply. Independent checks collected at the same instant cannot
+resolve one another. Neither arrival order nor the reference name breaks that tie.
 
 ### 4.2 Ticket Revision-Chain Traces (`CR-08`)
 - **Valid linear chain (`CHG-184-r1` -> `CHG-184-r2` extending to `10:00`, arriving & effective at `09:50`, `S28` positive at `09:42`):**

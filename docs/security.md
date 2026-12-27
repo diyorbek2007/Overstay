@@ -38,7 +38,7 @@ not support, because then nobody looks again.
 
 | Boundary | What could go wrong | What prevents it | What remains |
 | --- | --- | --- | --- |
-| **Evidence → answer** | Missing, contradicting or late records lead to `CLOSE`; replay shows the future | Records are filtered by arrival time once, before any rule. Gaps, failed collections, contradictions and unknown identities give `VERIFY` when no complete record settles the question. Names and input order decide nothing | Overstay cannot know what a file leaves out without saying so. Invented but consistent records are believed. A removal in time outweighs a later doubtful list, see [known limits](#known-limits) |
+| **Evidence → answer** | Missing, contradicting or late records lead to `CLOSE`; replay shows the future | Replay checks arrival and observation times, including the time of exception approval. Gaps, failed collections, contradictions and unknown identities give `VERIFY` when no complete record settles the question. Names and input order decide nothing | Overstay cannot know what a file leaves out without saying so. Invented but consistent records are believed. |
 | **File → loader** | Huge, deep or malformed input; a path out of the folder; entities in XML | Size, count and depth limits; plain file names only, links refused; document types refused; unknown and repeated fields refused; errors name the field, not its content | The folder must not be changed while it is read |
 | **Browser → service** | Another website reads or writes; DNS rebinding | Loopback only; `Host` and `Origin` checks; a required header; no CORS; requests from other sites refused; body limit | No login: every program that runs on this computer can use the service while it runs |
 | **Text → page and reports** | Markup in a record runs or misleads | React text only, a strict content policy, escaping per format, control and direction characters replaced | Text that merely looks convincing is shown as written |
@@ -72,9 +72,11 @@ whether to pin them.
 
 ## Known limits
 
-- **A recorded removal in time gives `CLOSE` even if a later member list failed, or is complete but has an
-  entry without an identity.** That entry could be the reviewed person. Whether it should give `VERIFY`
-  is an open policy question. If you see such a list, collect a new one before you close.
+- A timely removal cannot establish current membership if a later check fails or a later
+  complete list contains an unidentified account. In these cases `lab-policy-1.3` changes
+  an otherwise clean `CLOSE` to `VERIFY` and requests a fresh complete list with resolved
+  identities. This uncertainty alone does not show a new grant. A later usable list can
+  resolve it. See the [precedence and timing rules](policy-table.md).
 - Never tried with an export from a real Windows computer or from Wazuh.
 - Permissions of the files were tested on Linux only.
 - Reports written with `--output` get the usual permissions of your account, because they are meant

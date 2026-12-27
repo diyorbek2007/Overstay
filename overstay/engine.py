@@ -114,7 +114,8 @@ def assess_view(view: View | LifecycleView) -> AnyDecision:
         records=records,
         exclusions=[{"ref": x.ref, "reason": x.reason} for x in evidence.exclusions],
         open_questions=open_questions(evidence, finding),
-        next_human_action=NEXT_ACTIONS[finding.reason],
+        next_human_action=NEXT_ACTIONS[finding.reason].format(
+            group=case.focal_group_sid, host=case.focal_host),
         limitations=list(LIMITATIONS),
     )
 
@@ -156,8 +157,12 @@ def build_timeline(evidence: Evidence) -> list[dict]:
     for snapshot in (*evidence.snapshots, *evidence.unscoped_snapshots):
         listed = evidence.lists_member(snapshot)
         if snapshot.collection_status == "complete":
-            kind = "snapshot_present" if listed else "snapshot_absent"
-            note = f"Complete snapshot {'lists' if listed else 'does not list'} {member}"
+            if not listed and None in snapshot.direct_member_sids:
+                kind = "snapshot_unidentified"
+                note = f"Unidentified account in complete snapshot. Membership of {member} unknown"
+            else:
+                kind = "snapshot_present" if listed else "snapshot_absent"
+                note = f"Complete snapshot {'lists' if listed else 'does not list'} {member}"
         else:
             kind = "snapshot_incomplete"
             note = f"Snapshot status {snapshot.collection_status}" + (

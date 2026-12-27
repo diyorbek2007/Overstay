@@ -4,16 +4,24 @@ All versions are local, unpublished candidates.
 
 ## Unreleased
 
-Corrections from a security review, a full quality pass, one policy decision, work on speed and upkeep, and
+Corrections from a security review, a full quality pass, policy changes, work on speed and upkeep, and
 new documentation. Every designed answer is unchanged. `--version` still says `0.5.0`.
 
-Documentation:
+Replay and membership checks
+
+- Changed `lab-policy-1.3` to request a fresh complete membership list with resolved identities
+  when a later check fails or a later complete list has an unidentified entry after timely
+  removal. This gives `VERIFY` until a usable check settles the question.
+- Fixed lifecycle replay showing an exception before approval. Saved evidence and judgments
+  stay intact. Replay uses the later of approval and arrival, including for replacement revisions.
+- Regenerated the simulations with the same inputs. For seed 11, verification requests
+  rose from 96 to 111 and total requests from 215 to 242. The 38 alerts stayed the same.
+
+Documentation
 
 - Added: a README that starts with one investigation, a [quickstart](docs/quickstart.md) with expected
   output and troubleshooting, a 60-second walkthrough, one page about [testing](docs/testing.md), and five
   screenshots of the running program.
-- Fixed: [security.md](docs/security.md) said that unknown identities and failed collections always give
-  `VERIFY`. A recorded removal in time outweighs such a later list; this is now stated as a known limit.
 - Fixed: the 0.5.0 release notes named superseded policy versions, and design documents called finished
   parts planned.
 

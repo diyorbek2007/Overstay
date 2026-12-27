@@ -158,6 +158,7 @@ Verified against Microsoft `[MS-DTYP]` sections `2.4.2.1` (*SID String Format Sy
     3. Else if `len(distinct_removals) == 1` and `occurred_at > approved_end` -> **`ESCALATE`** (`LATE_REMOVAL_RECORDED`); `controlling_evidence_ref` = `removal.ref`; `delay_seconds` = `removal.occurred_at - approved_end`. (Any corroborating positive post-expiry snapshot taken strictly before that late removal is preserved and cited without overriding the late removal as controlling evidence.)
     4. Else if any complete scoped pre-expiry snapshot at `earliest_removal.occurred_at <= collected_at < approved_end` contains `focal_member_sid` -> **`VERIFY`** (`SIMULTANEOUS_REMOVAL_AND_SNAPSHOT_CONFLICT` if equal-time, else `CONFLICTING_POST_REMOVAL_OBSERVATION`).
     5. Else if `len(distinct_removals) >= 2` (all timely `<= approved_end`) -> **`VERIFY`** (`MULTIPLE_DISTINCT_TIMELY_REMOVALS`); `controlling_evidence_ref` = canonically latest timely removal (`removals[-1].ref`); `delay_seconds: null` (never silently `CLOSE` over anomalous repeat removals without a logged re-grant).
+    5b. Apply the post-removal checks in Section 2.8 before closing.
     6. Else (`len(distinct_removals) == 1`, timely `<= approved_end`, no conflicts) -> **`CLOSE`** (`TIMELY_REMOVAL_RECORDED`); `controlling_evidence_ref` = `removal.ref`; `delay_seconds: 0`.
 - **Fractional / sub-minute delay precision (`CR-07`):**
   - Canonical delay is stored as **`delay_seconds`** (exact non-negative seconds past `approved_end`, or `null` when not applicable) plus **`delay_display`** (`"0m 01s"`, `"8m 00s"`, `"12m 00s"`). Any `delay_seconds > 0` is strictly late and must never truncate to `0` minutes.
@@ -173,7 +174,8 @@ These rules close gaps found while checking the design before implementation. Th
 5. **Sub-second delays.** `delay_seconds` is a whole number rounded **up**, so a removal `0.4` seconds late reports `1`, never `0`. Timestamps are accepted with up to 9 fractional digits and compared at microsecond precision (extra digits are truncated).
 6. **Earlier focal additions.** The policy anchors the latest visible `4732`. When earlier focal additions are visible, the decision lists an open question saying they were not assessed.
 7. **Revision arrival inside one export.** A case file holds one approval export. A later revision inside it is modelled with its own `available_at` and `effective_at`, standing for a later delivery from the same source.
-8. **Host names** are compared case-insensitively as whole strings. Short names and fully qualified names are different hosts.
+8. **Unresolved membership after removal.** For an otherwise timely closure, a strictly later failed check or complete list with an unidentified entry on the same host and group requires a fresh complete list with resolved identities. Compare collection times after filtering by arrival. Only a strictly later usable complete list can clear this uncertainty. Preserve observed presence and prior conflicts. See [policy-table.md](policy-table.md).
+9. **Host names** are compared case-insensitively as whole strings. Short names and fully qualified names are different hosts.
 
 ---
 
@@ -378,6 +380,7 @@ These rules close gaps found while checking the design before implementation. Th
 | Reason Code | Recommendation | Meaning |
 | --- | --- | --- |
 | `TIMELY_REMOVAL_RECORDED` | `CLOSE` | Authorized grant has a single distinct matched removal `4733` at or before `approved_end` with no conflicting simultaneous or post-removal observations (`expiry_coincided` marks `removed_at == approved_end`). |
+| `POST_REMOVAL_MEMBERSHIP_UNCERTAIN` | `VERIFY` | A matching timely removal was recorded. A subsequent scoped check failed or a complete list has an unidentified entry, with no later fully identified complete list to settle membership. The latest unresolved check controls. |
 | `GRANT_ACTIVE_WITHIN_WINDOW` | `WATCH` | Authorized grant has no removal yet and `as_of < approved_end`. |
 | `MEMBER_OBSERVED_AFTER_EXPIRY` | `ESCALATE` | Authorized grant has no removal and at least one complete scoped snapshot at `collected_at >= approved_end` contains `focal_member_sid` (preserved even if a later snapshot omits the member). |
 | `LATE_REMOVAL_RECORDED` | `ESCALATE` | Authorized grant has a single distinct matched removal `4733` strictly after `approved_end` (`delay_seconds > 0`, including sub-minute delays such as `1` second) with no conflicting snapshot at or after that removal. |

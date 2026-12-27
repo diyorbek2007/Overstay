@@ -3,4 +3,4 @@
 __version__ = "0.5.0"
 
 #: Version of the lab decision policy (docs/policy-table.md). Stored with every decision.
-POLICY_VERSION = "lab-policy-1.2"
+POLICY_VERSION = "lab-policy-1.3"

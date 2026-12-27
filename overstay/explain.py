@@ -20,6 +20,9 @@ LIMITATIONS = (
 NEXT_ACTIONS = {
     "TIMELY_REMOVAL_RECORDED":
         "Close the routine ticket review and note the removal reference.",
+    "POST_REMOVAL_MEMBERSHIP_UNCERTAIN":
+        "Request a fresh complete membership list with resolved identities for group {group} "
+        "on {host}.",
     "GRANT_ACTIVE_WITHIN_WINDOW":
         "Recheck after the approved end for a removal record or a new membership snapshot.",
     "MEMBER_OBSERVED_AFTER_EXPIRY":
@@ -129,6 +132,11 @@ def summarize(evidence: Evidence, finding: Finding) -> str:
             relation = "exactly at" if finding.expiry_coincided else "before"
             return (f"{key.ref} records removal of {member} at {clock(key.occurred_at, zone)}, "
                     f"{relation} the {end} end of {label}.")
+        case "POST_REMOVAL_MEMBERSHIP_UNCERTAIN":
+            problem = ("failed" if key.collection_status == "failed"
+                       else "contains an unidentified account")
+            return (f"{removals} records timely removal of {member}. The later membership check "
+                    f"{key.ref} {problem} and cannot confirm current membership.")
         case "GRANT_ACTIVE_WITHIN_WINDOW":
             return (f"{grant.ref} added {member} at {clock(grant.occurred_at, zone)} under "
                     f"{label}. The approved window runs until {end} and no removal is visible "
@@ -232,6 +240,9 @@ def open_questions(evidence: Evidence, finding: Finding) -> list[str]:
             "Was an extension approved after that?")
     if finding.action == ESCALATE:
         questions.append(f"Is {member} still a direct member on {case.focal_host} now?")
+    if finding.reason == "POST_REMOVAL_MEMBERSHIP_UNCERTAIN":
+        questions.append(f"Is {member} a direct member of {case.focal_group_sid} "
+                         f"on {case.focal_host} now?")
     if finding.reason == "TIMELY_REMOVAL_RECORDED":
         questions.append("Existing logon tokens and privilege use were not checked.")
 

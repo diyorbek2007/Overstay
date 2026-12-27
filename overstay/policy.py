@@ -250,6 +250,20 @@ def _with_removals(
     if unseen:
         return finding(VERIFY, "EVENT_SOURCE_INCOMPLETE", unseen[-1], unseen)
 
+    # A later failed or unidentified check leaves current membership unresolved.
+    # Only a strictly newer, fully identified list can settle it. Equal times
+    # cannot be ordered by arrival, reference or capture ID.
+    settled = max((s.collected_at for s in complete if None not in s.direct_member_sids),
+                  default=latest.occurred_at)
+    uncertain = [
+        s for s in evidence.snapshots
+        if s.collected_at > latest.occurred_at and s.collected_at >= settled
+        and (s.collection_status == "failed"
+             or (s.collection_status == "complete" and None in s.direct_member_sids))
+    ]
+    if uncertain:
+        return finding(VERIFY, "POST_REMOVAL_MEMBERSHIP_UNCERTAIN", uncertain[-1], uncertain)
+
     # P6.
     return finding(CLOSE, "TIMELY_REMOVAL_RECORDED", latest,
                    delay_seconds=0, expiry_coincided=latest.occurred_at == end)

@@ -194,7 +194,8 @@ class ContradictionTests(unittest.TestCase):
         self.assertEqual(outcome(unscoped)[:2], ("VERIFY", "ESSENTIAL_IDENTITY_MISSING"))
         failed_empty = decide(
             s.case([s.removal()], [s.snapshot(members=[], collection_status="failed")]))
-        self.assertEqual(failed_empty.recommendation, "CLOSE")
+        self.assertEqual(outcome(failed_empty),
+                         ("VERIFY", "POST_REMOVAL_MEMBERSHIP_UNCERTAIN", "S28", None))
 
     def test_pre_expiry_observation_after_removal(self):
         decision = decide(s.case([s.removal()], [s.snapshot("09:28:00")]))
@@ -279,6 +280,87 @@ class ReplayProgressionTests(unittest.TestCase):
         self.assertEqual(decide(s.base(), s.at("09:30:00")).recommendation, "VERIFY")
         at_end = decide(s.case(snapshots=[s.snapshot("09:30:00")]))
         self.assertEqual((at_end.delay_seconds, at_end.expiry_coincided), (0, True))
+
+
+class LaterMembershipTests(unittest.TestCase):
+    def test_a_doubtful_check_blocks_only_an_otherwise_timely_close(self):
+        for quality, members in (("failed", []), ("complete", [None]),
+                                 ("complete", [s.OTHER, "UNKNOWN"])):
+            with self.subTest(quality=quality, members=members):
+                check = s.snapshot(members=members, collection_status=quality)
+                decision = decide(s.case([s.removal()], [check]))
+                self.assertEqual(outcome(decision), (
+                    "VERIFY", "POST_REMOVAL_MEMBERSHIP_UNCERTAIN", "S28", None))
+                self.assertLessEqual({"R402", "S28"}, set(decision.supporting_refs))
+                self.assertIn("R402", decision.summary)
+                self.assertIn("S28", decision.summary)
+                self.assertIn("cannot confirm", decision.summary)
+                for text in ("fresh complete membership list", "resolved identities",
+                             "BRANCH-PC07", s.ADMINS):
+                    self.assertIn(text, decision.next_human_action)
+                self.assertTrue(decision.open_questions)
+                self.assertNotIn("snapshot_absent", [r["kind"] for r in decision.timeline])
+                late = decide(s.case([s.removal("09:40:00")], [check]))
+                self.assertEqual(late.reason_code, "LATE_REMOVAL_RECORDED")
+                wrong = decide(s.case([s.removal()], [check], [s.ticket(actor_sid=s.HD09)]))
+                self.assertEqual(wrong.reason_code, "UNAUTHORIZED_OPERATOR_MISMATCH")
+
+    def test_scope_time_quality_and_full_identity(self):
+        for snapshots in (
+            [], [s.snapshot(members=[])], [s.snapshot(members=[s.OTHER])],
+            [s.snapshot(members=[], collection_status="partial")],
+            [s.snapshot(members=[None], host="BRANCH-PC08")],
+            [s.snapshot(members=[], group_sid="S-1-5-32-545", collection_status="failed")],
+            [s.snapshot("09:25:59", [], collection_status="failed", available_at=s.at("09:43:00"))],
+            [s.snapshot("09:26:00", [None])],
+            [s.snapshot("09:26:00", [], collection_status="failed")],
+        ):
+            with self.subTest(snapshots=snapshots):
+                self.assertEqual(decide(s.case([s.removal()], snapshots)).recommendation, "CLOSE")
+        for when in ("09:26:00.000001", "09:30:00"):
+            check = s.snapshot(when, [None], host="branch-pc07")
+            self.assertEqual(decide(s.case([s.removal()], [check])).recommendation, "VERIFY")
+
+    def test_presence_and_conflicts_still_take_precedence(self):
+        for quality, clock, reason in (
+            ("complete", "09:42:00", "CONFLICTING_POST_EXPIRY_MEMBERSHIP"),
+            ("complete", "09:27:00", "CONFLICTING_POST_REMOVAL_OBSERVATION"),
+            ("partial", "09:42:00", "CONFLICTING_POST_REMOVAL_OBSERVATION"),
+            ("failed", "09:42:00", "CONFLICTING_POST_REMOVAL_OBSERVATION"),
+        ):
+            checks = [s.snapshot(clock, [None, s.TECH], collection_status=quality),
+                      s.snapshot("09:43:00", [], "FAILED", collection_status="failed"),
+                      s.snapshot("09:44:00", [], "CLEAR")]
+            with self.subTest(quality=quality, clock=clock):
+                self.assertEqual(decide(s.case([s.removal()], checks)).reason_code, reason)
+        clash = [s.snapshot(members=[None]), s.snapshot(members=[], ref="B", capture_id="SNAP-S28")]
+        self.assertEqual(decide(s.case([s.removal()], clash)).reason_code,
+                         "CONTRADICTORY_RECORD_PROVENANCE")
+
+    def test_replay_before_at_after_and_back_in_both_orders(self):
+        for members, quality in (([None], "complete"), ([], "failed")):
+            checks = [
+                s.snapshot("09:29:00", members, collection_status=quality,
+                           available_at=s.at("09:40:00")),
+                s.snapshot("09:29:00", [], "SAME"),
+                s.snapshot("09:41:00", [], "PART", collection_status="partial"),
+                s.snapshot("09:42:00", [], "OTHER", host="OTHER"),
+                s.snapshot("09:43:00", [s.OTHER], "CLEAR", available_at=s.at("09:44:00")),
+            ]
+            forward = s.case([s.removal()], checks)
+            reverse = s.case([s.removal()], reversed(checks))
+            reverse["group_events"].reverse()
+            for clock, action in (("09:39:59.999999", "CLOSE"), ("09:40:00", "VERIFY"),
+                                  ("09:43:59", "VERIFY"), ("09:44:00", "CLOSE"),
+                                  ("09:40:00", "VERIFY"), ("09:39:59", "CLOSE")):
+                with self.subTest(clock=clock, quality=quality):
+                    result = decide(forward, s.at(clock))
+                    self.assertEqual(result, decide(reverse, s.at(clock)))
+                    self.assertEqual(result.recommendation, action)
+                    if clock < "09:40:00":
+                        self.assertNotIn("S28", json.dumps(result.to_dict()))
+                    if action == "VERIFY":
+                        self.assertIn("S28", result.supporting_refs)
 
 
 if __name__ == "__main__":

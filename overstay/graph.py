@@ -292,6 +292,8 @@ def _admin(view: View, g: _Graph) -> str:
                               doubt="" if member else "the listed account is not identified"),
                    [snapshot.ref], **times)
         if group == focal_group and case.focal_member_sid not in snapshot.direct_member_sids:
+            if complete and None in snapshot.direct_member_sids:
+                partial = "a listed account is unidentified"
             g.link(focal, node, "is not listed in", OBSERVED,
                    g.observed(snapshot.ref, snapshot.collected_at,
                               newest=latest(group, case.focal_member_sid),

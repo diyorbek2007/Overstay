@@ -102,17 +102,17 @@ lowered the manual review time by about 40 % and changed nothing else. In short:
 | Violations with an alert | 76–84 % | 76–81 % | 76–87 % |
 | Items with an extra alert, of 120 | 0–5 | 39–56 | 2–6 |
 | Incorrect closures | 0–3 | 1–6 | 0–2 |
-| Verification requests | 11–18 | 0 | 80–102 |
+| Verification requests | 11–19 | 0 | 101–116 |
 | Middle delay | 20–24 h | 0 h | 8–21 h |
-| Review time | 1,537–1,807 min | 1,075–1,623 min | 1,505–1,849 min |
+| Review time | 1,537–1,807 min | 1,075–1,623 min | 1,823–2,047 min |
 
 **The trade-off.** The evidence-aware rules do not clearly find more. They find about as many
 violations as the others, with few extra alerts and few wrong closures, and pay for it with the most
-verification requests and usually the most time. The expiry alert is fastest and cheapest here, but
+verification requests and the most time on all five seeds. The expiry alert is fastest and cheapest here, but
 57 to 67 % of the items it alerted on were fine, and it keeps repeating.
 
 **What could reverse this.** If a verification took 10 minutes instead of 15, the evidence-aware
-rules would be the cheapest in three of the five seeds, and at 5 minutes in all five. If ignoring a false alert were free, the expiry alert
+rules would be the cheapest only for seed 22. At 5 minutes they would be cheapest in all five. If ignoring a false alert were free, the expiry alert
 would look better still. If more accounts were unknown to the register, no approach would help.
 
 **An example of a loss.** `LEAVE-008`, seed 11: a second account was never linked to the person. The

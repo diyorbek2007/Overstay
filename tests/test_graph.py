@@ -122,6 +122,13 @@ class MeaningTests(unittest.TestCase):
         path = found.one(basis="inferred")
         self.assertEqual(path["refs"], ["E401"], "the addition is still the newest usable record")
 
+    def test_unidentified_account_does_not_confirm_absence_after_removal(self):
+        found = Lookup(build(s.case([s.removal()], [s.snapshot(members=[None])])))
+        absent = found.one("is not listed in")
+        self.assertEqual(absent["state"], "uncertain")
+        self.assertIn("unidentified", absent["note"])
+        self.assertFalse(found.links(basis="inferred"))
+
     def test_opposite_records_at_one_moment_conflict(self):
         data = s.case([s.removal("09:42:00")], [s.snapshot("09:42:00")])
         path = Lookup(build(data)).one(basis="inferred")

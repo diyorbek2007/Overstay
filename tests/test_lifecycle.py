@@ -74,7 +74,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_administrator_cases_still_use_their_own_policy(self):
         decision = assess(load_case_file(s.CATALOG / "CASE-02.json"))
-        self.assertEqual(decision.policy_version, "lab-policy-1.2")
+        self.assertEqual(decision.policy_version, "lab-policy-1.3")
         self.assertFalse(hasattr(decision, "checks"))
 
 

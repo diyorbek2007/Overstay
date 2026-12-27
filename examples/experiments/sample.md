@@ -14,7 +14,7 @@
 | --- | --- | --- | --- |
 | Scheduled manual review (assumed behaviour) | scheduled-review-1.0 | Every working day at 09:00 one careful person opens each unfinished item that is due, reads the newest complete record and decides. A closed item is never opened again. | Approvals, exceptions, events and complete lists that arrived before 09:00. |
 | Expiry alert | expiry-alert-1.0 | A timer alerts in the first hour after the approved end unless an end is on record, and repeats every 24 hours until one is. | Approvals and removal events; for employee changes, status and access lists. It never reads group membership lists and never alerts without an approved end. |
-| Evidence-aware review | lab-policy-1.2 + lifecycle-policy-1.3 | The policies used in this product, asked again whenever a record arrives or a visible deadline passes. It reports only when its answer changes. | Every record in the case that has arrived. |
+| Evidence-aware review | lab-policy-1.3 + lifecycle-policy-1.3 | The policies used in this product, asked again whenever a record arrives or a visible deadline passes. It reports only when its answer changes. | Every record in the case that has arrived. |
 
 ## Results
 
