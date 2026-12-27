@@ -110,6 +110,23 @@ describe("queue", () => {
 });
 
 describe("case view", () => {
+  it("does not report absence when a complete list contains an unidentified account", async () => {
+    const base = evidence[`CASE-02@${AT_0945}`]!;
+    const records = base.records.map((record) =>
+      record.kind === "snapshot" ? { ...record, members: [{ sid: null, name: "unknown" }] } : record,
+    );
+    fakeServer().override((call) =>
+      call.path === "/api/cases/CASE-02" ? reply({ ...base, records }) : undefined,
+    );
+    start("#/cases/CASE-02");
+    await caseReady();
+    const snapshot = document.getElementById("record-S28")!;
+    expect(snapshot.textContent).toContain("membership uncertain for field.tech");
+    expect(snapshot.textContent).not.toContain("Does not list");
+    expect(snapshot.textContent).not.toMatch(PROGRAM_WORDS);
+    expect(document.querySelector(".verdict")).toBeNull();
+  });
+
   it("shows ordered evidence without any recommendation until asked", async () => {
     const server = fakeServer();
     const { user } = start("#/cases/CASE-02");

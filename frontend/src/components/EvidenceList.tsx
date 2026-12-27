@@ -82,10 +82,14 @@ function Details({ record, data }: { record: EvidenceRecord; data: CaseEvidence 
     case "snapshot": {
       const member = data.case_type === "admin_grant" ? data.member : null;
       const lists = record.members.some((m) => m.sid === member?.sid);
+      const unidentified = !lists && record.members.some((m) => m.sid === null);
       return (
         <>
           <p className="finding">
-            {lists ? "Lists" : "Does not list"} {printable(member?.name ?? "the member")}.
+            {unidentified
+              ? "An unidentified account leaves membership uncertain for"
+              : lists ? "Lists" : "Does not list"}{" "}
+            {printable(member?.name ?? "the member")}.
             {record.collection_status !== "complete" &&
               " The collection is incomplete, so a missing name proves nothing."}
           </p>
