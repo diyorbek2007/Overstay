@@ -189,13 +189,20 @@ def _admin(view: View, g: _Graph) -> str:
         node = scoped(snapshot.group_sid, snapshot.host, snapshot.ref, snapshot.collected_at)
         lists.setdefault(node, []).append(snapshot)
 
+    def proves_absence(snapshot) -> bool:
+        """Only a complete, scoped list with every member identified can prove absence."""
+        return (snapshot.collection_status == "complete"
+                and bool(snapshot.host) and snapshot.group_sid is not None
+                and None not in snapshot.direct_member_sids)
+
     def said(node, member) -> list[tuple[datetime, str, bool]]:
         """Every record that says whether this member was in this group, in time order."""
         found = [(e.occurred_at, e.ref, e.event_id == ADDED) for e in view.events
                  if e.member_sid == member and _group(g, e.group_sid, e.host, e.ref) == node]
         found += [(s.collected_at, s.ref, member in s.direct_member_sids)
                   for s in lists.get(node, ())
-                  if s.collection_status == "complete" or member in s.direct_member_sids]
+                  if (member is not None and member in s.direct_member_sids)
+                  or proves_absence(s)]
         return sorted(found)
 
     replaced = {t.supersedes_revision_id: t.ref for t in view.tickets if t.supersedes_revision_id}
@@ -237,20 +244,23 @@ def _admin(view: View, g: _Graph) -> str:
     def group_of(record) -> str:
         return _group(g, record.group_sid, record.host, record.ref)
 
-    newest_event = _newest(view.events, "occurred_at", lambda e: (group_of(e), e.member_sid))
-    newest_list = _newest(view.snapshots, "collected_at", group_of)
-    newest_complete = _newest((s for s in view.snapshots if s.collection_status == "complete"),
-                              "collected_at", group_of)
-    newest_naming: dict[tuple[str, str | None], _Dated] = {}
+    newest_event = _newest((e for e in view.events if e.member_sid is not None),
+                           "occurred_at", lambda e: (group_of(e), e.member_sid))
+    newest_absence = _newest((s for s in view.snapshots if proves_absence(s)),
+                             "collected_at", group_of)
+    newest_naming: dict[tuple[str, str], _Dated] = {}
     for snapshot in view.snapshots:
         node, dated = group_of(snapshot), (snapshot.collected_at, snapshot.ref)
         for member in snapshot.direct_member_sids:
-            newest_naming[node, member] = max(newest_naming.get((node, member), dated), dated)
+            if member is not None:
+                newest_naming[node, member] = max(newest_naming.get((node, member), dated), dated)
 
     def latest(node, member) -> _Dated | None:
         """The newest record that ``said`` would list, without looking at all of them."""
+        if member is None:
+            return None
         told = (newest_event.get((node, member)), newest_naming.get((node, member)),
-                newest_complete.get(node))
+                newest_absence.get(node))
         return max((dated for dated in told if dated), default=None)
 
     for event in view.events:
@@ -279,11 +289,15 @@ def _admin(view: View, g: _Graph) -> str:
         node = g.record("observation", snapshot.ref, "Membership snapshot",
                         f"{snapshot.collection_status}, {count} listed")
         times = {"at": snapshot.collected_at, "arrived": snapshot.available_at}
+        unidentified = complete and None in snapshot.direct_member_sids
         partial = "" if complete else f"the collection was {snapshot.collection_status}"
+        list_doubt = (
+            "the snapshot does not identify the group" if not snapshot.group_sid
+            else partial or ("a listed account is unidentified" if unidentified else "")
+        )
         g.link(node, group, "lists direct members of", OBSERVED,
-               g.observed(snapshot.ref, snapshot.collected_at, newest=newest_list[group],
-                          doubt=partial if snapshot.group_sid else
-                          "the snapshot does not identify the group"),
+               g.observed(snapshot.ref, snapshot.collected_at, newest=newest_absence.get(group),
+                          doubt=list_doubt),
                [snapshot.ref], **times)
         for member in dict.fromkeys(snapshot.direct_member_sids):
             g.link(g.account(member, snapshot.ref, "member"), node, "is listed in", OBSERVED,
@@ -292,12 +306,12 @@ def _admin(view: View, g: _Graph) -> str:
                               doubt="" if member else "the listed account is not identified"),
                    [snapshot.ref], **times)
         if group == focal_group and case.focal_member_sid not in snapshot.direct_member_sids:
-            if complete and None in snapshot.direct_member_sids:
-                partial = "a listed account is unidentified"
+            absence_doubt = partial or ("a listed account is unidentified" if unidentified else "")
             g.link(focal, node, "is not listed in", OBSERVED,
                    g.observed(snapshot.ref, snapshot.collected_at,
                               newest=latest(group, case.focal_member_sid),
-                              doubt=partial and f"{partial}, so a missing name proves nothing"),
+                              doubt=absence_doubt
+                              and f"{absence_doubt}, so a missing name proves nothing"),
                    [snapshot.ref], **times)
 
     for node, (host, named) in hosts.items():

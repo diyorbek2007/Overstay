@@ -219,6 +219,40 @@ class OperationTests(ApiCase):
             self.client.get("/api/cases/CASE-02/relationships?format=html").status_code, 422)
         self.assertEqual(self.client.get("/api/cases/NONE/relationships").status_code, 404)
 
+    def test_unidentified_snapshot_relationships_and_reports_via_api(self):
+        scenarios = (
+            ("UNID-NO-REM", s.case(snapshots=[s.snapshot(members=[None])], case_id="UNID-NO-REM"),
+             True, "E401", "ESSENTIAL_IDENTITY_MISSING"),
+            ("UNID-WITH-REM", s.case([s.removal()], [s.snapshot(members=[None])],
+                                     case_id="UNID-WITH-REM"),
+             False, "R402", "POST_REMOVAL_MEMBERSHIP_UNCERTAIN"),
+        )
+        for case_id, payload, expect_inferred, latest_ref, expected_reason in scenarios:
+            with self.subTest(case_id=case_id):
+                posted = self.client.post("/api/cases", json=payload, headers=HEADERS)
+                self.assertEqual(posted.status_code, 201)
+                graph = self.client.get(f"/api/cases/{case_id}/relationships").json()
+                inferred = [k for k in graph["links"] if k["basis"] == "inferred"]
+                self.assertEqual(bool(inferred), expect_inferred)
+                if expect_inferred:
+                    self.assertEqual(inferred[0]["refs"], ["E401"])
+                latest_links = [k for k in graph["links"]
+                                if k["refs"] == [latest_ref] and k["basis"] == "observed"]
+                self.assertEqual({k["state"] for k in latest_links}, {"latest"})
+                s28_links = [k for k in graph["links"]
+                             if k["refs"] == ["S28"] and k["basis"] == "observed"]
+                self.assertEqual({k["state"] for k in s28_links}, {"uncertain"})
+                md = self.client.get(f"/api/cases/{case_id}/relationships?format=markdown").text
+                html = self.client.get(f"/api/cases/{case_id}/report?format=html").text
+                self.assertIn("a listed account is unidentified", md)
+                self.assertIn("a listed account is unidentified", html)
+                self.assertEqual("has an inferred path" in md, expect_inferred)
+                self.assertEqual("has an inferred path" in html, expect_inferred)
+                decision = self.client.post(f"/api/cases/{case_id}/evaluations",
+                                            headers=HEADERS, json={}).json()["decision"]
+                self.assertEqual(decision["recommendation"], "VERIFY")
+                self.assertEqual(decision["reason_code"], expected_reason)
+
     def test_history_and_report_with_analyst_judgment(self):
         self.load(1)
         created = self.review()
