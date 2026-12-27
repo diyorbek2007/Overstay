@@ -1,11 +1,19 @@
 # Changelog
 
-All versions are local, unpublished candidates.
+No version has been released yet: there is no tag and no release package.
 
 ## Unreleased
 
 Corrections from a security review, a full quality pass, policy changes, work on speed and upkeep, and
 new documentation. Every designed answer is unchanged. `--version` still says `0.5.0`.
+
+Licence, reporting and CI
+
+- Added: the [MIT licence](LICENSE), copyright 2026 diyorbek2007.
+- Changed: [SECURITY.md](SECURITY.md) explains how to report a vulnerability privately through GitHub.
+- Fixed: the CI file was not valid YAML, so hosted CI could not have started.
+- Changed: the CI actions are pinned to full commit hashes, in releases that run on Node 24. GitHub
+  removed Node 20, which the earlier ones needed, from its runners in September 2026.
 
 Replay and membership checks
 

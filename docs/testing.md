@@ -49,10 +49,13 @@ It agrees with 7 of the 20 administrator cases, without looking at a single reco
 | Environment | Command line | Workspace |
 | --- | --- | --- |
 | Linux, Python 3.14.6, Node 24.18 | tested | tested in Chromium 150 and Firefox 140 |
-| Python 3.11, 3.12, 3.13 | intended, **not run** | intended, **not run** |
+| Python 3.11, 3.12, 3.13 | intended, **not run** yet | intended, **not run** yet |
 | macOS; Windows as the reviewer's computer | not tried | not tried (`start.sh` needs a POSIX shell) |
 | Safari, phones, screen readers | | not tried; phone sizes were emulated |
-| Hosted CI (`.github/workflows/ci.yml`) | defined, **never run** | defined, **never run** |
+| Hosted CI (`.github/workflows/ci.yml`, Python 3.11 and 3.13) | **not run** yet | **not run** yet |
+
+"Not run yet" describes the day this page was written, before the first upload. Hosted CI runs on every
+push; its results are on the Actions page of the repository.
 
 The pages were walked through in both browsers at seven window sizes, in both themes and by keyboard,
 with an accessibility checker that sees the real colours. That replaces neither a person nor a screen

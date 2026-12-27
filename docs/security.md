@@ -44,7 +44,7 @@ not support, because then nobody looks again.
 | **Text → page and reports** | Markup in a record runs or misleads | React text only, a strict content policy, escaping per format, control and direction characters replaced | Text that merely looks convincing is shown as written |
 | **Stored judgments** | A judgment is changed or attached to other evidence | Database triggers refuse updates and deletions; a judgment names its evidence version and cutoff; a repeated request is stored once | Whoever can write the file can replace it. No signature, no analyst identity |
 | **Database and backups** | Others read them; a damaged backup replaces good data | Files open to the owner only; the backup is checked completely before anything is replaced; the present file stays until then | Not encrypted. A forger who also recalculates the hashes is not noticed. On Windows the folder's permissions apply |
-| **Packages and start-up** | A changed or malicious package | Exact versions; hashes for Python and npm packages; no npm install scripts; the command line needs none of them | A package that was bad when its hash was recorded |
+| **Packages and start-up** | A changed or malicious package | Exact versions; hashes for Python and npm packages; no npm install scripts; CI actions pinned by commit; the command line needs none of them | A package that was bad when its hash was recorded |
 | **Repository → public** | Real records or names are published | Ignore rules for raw exports, databases and captures; synthetic data only | Ignore rules do not recognize a renamed file. Look before you publish |
 
 Out of reach for a program like this: malware or another administrator on the same computer, and
@@ -66,9 +66,10 @@ cd frontend && npm audit
 pipx run pip-audit -r requirements-lock.txt
 ```
 
-Both send package names and versions to public services, nothing else from this project. The CI
-actions are named by version tag, not by commit; whoever publishes the repository should decide
-whether to pin them.
+Both send package names and versions to public services, nothing else from this project.
+
+The CI actions are pinned to full commit hashes, with the version in a comment. To update one, take
+the commit of a release tag from the action's own repository and change both.
 
 ## Known limits
 

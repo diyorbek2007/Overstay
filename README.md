@@ -19,8 +19,8 @@ until you ask for it. Screenshot of the running program with invented data. More
 [a filtered log export](docs/images/lab-03-filtered-export.png) ·
 [who is connected to what](docs/images/trn-03-relationships.png)*
 
-> **Status: v0.5.0, a local candidate.** Every record is invented. Overstay has never read a file from
-> a real Windows computer. No independent review yet, and no licence chosen.
+> **Status: v0.5.0, for synthetic data only.** Every record is invented. Overstay has never read a file
+> from a real Windows computer. Nobody outside the project has reviewed it yet.
 
 ## Same question, three sets of evidence
 
@@ -163,4 +163,5 @@ treating that uncertainty as proof of membership or absence. These are synthetic
 
 ## Licence
 
-None yet. The owner has not chosen one, so no permission to copy, change or distribute is given.
+[MIT](LICENSE), copyright 2026 diyorbek2007. Packages that you install or build with keep their own
+licences; see the [third-party notices](THIRD_PARTY_NOTICES.md).

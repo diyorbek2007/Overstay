@@ -2,13 +2,22 @@
 
 ## Reporting
 
-There is no public repository or contact address yet. Until there is one, report a problem directly
-to the person who gave you this copy. Useful: the version or commit, the steps, what you expected and
-what happened, with a **synthetic** case that shows it. Do not attach real logs, names or SIDs, do
-not test against computers or data that are not yours, and give time for a correction before you
-tell others.
+Please report a vulnerability privately, through GitHub:
 
-*Before publication the owner has to add a private reporting channel here.*
+1. Open the **Security** tab of this repository. GitHub may call it *Security and quality*.
+2. Choose **Advisories**, then **Report a vulnerability**.
+3. Fill in the form. Only you and the maintainers can read the report.
+
+The button is there only while private vulnerability reporting is switched on for the repository. If
+you do not see it, open an issue that asks for a private channel and says nothing else about the
+problem.
+
+Do not put details, a proof of concept or a sample file in a public issue, discussion or pull request.
+
+Useful: the version or commit, the steps, what you expected and what happened, with a **synthetic**
+case that shows it. Never attach real logs, names, SIDs or credentials, not even to a private report.
+Do not test against computers or data that are not yours, and give time for a correction before you
+tell others.
 
 ## What Overstay is, and is not
 
@@ -32,4 +41,4 @@ in which missing or broken evidence leads to `CLOSE`.
 
 ## Supported versions
 
-Only the latest local candidate.
+Only the latest commit on `main`.

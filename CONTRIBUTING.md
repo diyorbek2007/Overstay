@@ -1,7 +1,8 @@
 # Contributing
 
-Overstay is a learning project and an unpublished candidate. No licence has been chosen yet, so
-please ask before you reuse or contribute code.
+Overstay is a learning project under the [MIT licence](LICENSE). What you contribute is published
+under the same licence. Report a security problem as [SECURITY.md](SECURITY.md) describes, not in a
+public issue.
 
 ## Set up
 
