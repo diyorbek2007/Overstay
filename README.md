@@ -91,8 +91,11 @@ and troubleshooting are in the [quickstart](docs/quickstart.md).
 2. **Cut** at the review time. A record counts only once it had both happened and arrived.
 3. **Match** by full security identifier (SID), never by display name.
 4. **Apply** a [written policy](docs/policy-table.md) in a fixed order. If the evidence that would
-   settle the question is missing, failed or contradictory, the answer is `VERIFY`, not a guess.
-   [One known gap](docs/security.md#known-limits) in this rule waits for a decision.
+   settle the question is missing, failed or contradictory — including a later failed check or an
+   unidentified account in a complete list after a timely removal — the answer is `VERIFY`, not a
+   guess. An uncertain collection proves neither membership nor absence; Overstay asks for a fresh
+   complete list with resolved identities. See [security protections](docs/security.md#threat-model)
+   and [known limits](docs/security.md#known-limits).
 5. **Explain**: the records relied on, the open questions, the next step for a person, the limits.
 
 The command line, the browser page and the reports use this same engine. Diagrams:
@@ -138,7 +141,8 @@ the owner's instructions to write the design documents, implementation, tests an
 When the only observation of access predates a [revocation](docs/lifecycle-policy.md#4-exceptions)
 and falls within a valid exception, Overstay recommends `VERIFY` and requests fresh evidence.
 For a timely administrator removal followed by a failed check or an unidentified account in a
-complete list, it asks for a fresh list with resolved identities. These are synthetic lab rules.
+complete list, it recommends `VERIFY` and asks for a fresh list with resolved identities without
+treating that uncertainty as proof of membership or absence. These are synthetic lab rules.
 
 ## Documentation
 

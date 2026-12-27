@@ -12,6 +12,9 @@ Replay and membership checks
 - Changed `lab-policy-1.3` to request a fresh complete membership list with resolved identities
   when a later check fails or a later complete list has an unidentified entry after timely
   removal. This gives `VERIFY` until a usable check settles the question.
+- Fixed: in the relationship graph, a complete snapshot containing an unidentified account no
+  longer proves absence, supersedes an earlier grant or removal, or drops the inferred path
+  from an active grant; valid positive evidence in mixed snapshots is preserved.
 - Fixed lifecycle replay showing an exception before approval. Saved evidence and judgments
   stay intact. Replay uses the later of approval and arrival, including for replacement revisions.
 - Regenerated the simulations with the same inputs. For seed 11, verification requests
@@ -24,6 +27,9 @@ Documentation
   screenshots of the running program.
 - Fixed: the 0.5.0 release notes named superseded policy versions, and design documents called finished
   parts planned.
+- Fixed: removed the stale README statement saying the unidentified-member rule waited for a decision
+  and placed the implemented `lab-policy-1.3` protection in the threat model section of
+  [security.md](docs/security.md).
 
 Speed and upkeep (measured on one laptop with invented cases, see `scripts/benchmark.py`):
 
