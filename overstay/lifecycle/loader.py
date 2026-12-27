@@ -117,6 +117,7 @@ def _exception(fields: Fields) -> m.AccessException:
         supersedes_ref=fields.ref("supersedes_ref", None))
     if record.valid_until <= record.valid_from:
         raise InputError("valid_until must be after valid_from", fields.where)
+    # An entry may arrive before approval. Keep both instants for replay.
     if record.status == "approved" and None in (record.approved_by, record.approved_at):
         raise InputError("an approved exception needs approved_by and approved_at", fields.where)
     return record

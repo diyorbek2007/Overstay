@@ -5,7 +5,7 @@ it (correlation, policy, reports, API, UI) sees a :class:`View` and therefore
 cannot leak a record that had not happened or had not arrived.
 """
 
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from datetime import datetime
 from operator import attrgetter
 from typing import Any, Callable, Iterable, TypeVar
@@ -233,7 +233,11 @@ def _build_lifecycle_view(case: life.LifecycleCase, as_of: datetime) -> Lifecycl
     hr_records = _once(arrived(case.hr_records))
     roles = _once(arrived(case.role_definitions))
     links = _once(arrived(case.account_links))
-    exceptions = _once(arrived(export.exceptions)) if export else ()
+    exceptions = ()
+    if export:
+        exceptions = _once(e for e in export.exceptions
+                           if (moment := e.visible_at) is not None and moment <= as_of)
+        export = replace(export, exceptions=exceptions)
 
     referenced = {case.person_id}
     for record in (*hr_records, *links, *exceptions):

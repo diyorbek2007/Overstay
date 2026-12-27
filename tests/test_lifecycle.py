@@ -211,11 +211,13 @@ class DepartureTests(unittest.TestCase):
         decision = decide(data, noon)
         self.assertEqual((decision.recommendation, decision.reason_code),
                          ("VERIFY", "EVIDENCE_TOO_OLD"))
+        self.assertIn("Collect a new observation", decision.next_human_action)
         self.assertLessEqual({"EXC-31", "EXC-31-r2"}, set(decision.supporting_refs))
         self.assertFalse({"EXC-31", "EXC-31-r2"} & {x["ref"] for x in decision.exclusions})
         for clock, value, expected in (
             ("11:59:59", "enabled", ("VERIFY", "EVIDENCE_TOO_OLD")),
             ("12:00:00", "enabled", ("ESCALATE", "EXCEPTION_EXPIRED_ACCESS_REMAINS")),
+            ("12:00:01", "enabled", ("ESCALATE", "EXCEPTION_EXPIRED_ACCESS_REMAINS")),
             ("12:00:00", "disabled", ("CLOSE", "ACCESS_ENDED")),
         ):
             data = self.revoked()

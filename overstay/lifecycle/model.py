@@ -105,6 +105,15 @@ class AccessException:
     reason: str | None
     supersedes_ref: str | None
 
+    @property
+    def visible_at(self) -> datetime | None:
+        """Earliest replay instant, subject also to the enclosing export."""
+        if self.status != "approved":
+            return self.available_at
+        if self.approved_at is None:
+            return None
+        return max(self.available_at, self.approved_at)
+
 
 @dataclass(frozen=True)
 class ExceptionExport:

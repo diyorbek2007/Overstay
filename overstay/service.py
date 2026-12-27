@@ -158,13 +158,10 @@ def _latest_visible_record(view: AnyView) -> str | None:
 
 def _review_state(db: sqlite3.Connection, evidence: Evidence, view: AnyView) -> dict:
     """What has been judged at or before this cutoff. Later notes stay hidden."""
-    row = db.execute(
-        "SELECT revision, action, evidence_id FROM reviews WHERE case_id = ? AND as_of <= ? "
-        "ORDER BY revision DESC LIMIT 1", (evidence.case.case_id, _stamp(view.as_of))).fetchone()
-    if row is None:
-        return {"state": "not_reviewed", "revision": None, "action": None}
-    state = "reviewed" if row["evidence_id"] == evidence.id else "evidence_changed"
-    return {"state": state, "revision": row["revision"], "action": row["action"]}
+    for row in _review_rows(db, evidence.case, view.as_of):
+        state = "reviewed" if row["evidence_id"] == evidence.id else "evidence_changed"
+        return {"state": state, "revision": row["revision"], "action": row["action"]}
+    return {"state": "not_reviewed", "revision": None, "action": None}
 
 
 def _header(evidence: Evidence, view: AnyView) -> dict:
@@ -263,6 +260,13 @@ def step_cutoff(
     return format_time(chosen, case.zone) if chosen else None
 
 
+def _early_approval(decision: dict) -> bool:
+    """Legacy answers may have disclosed an approval before it happened."""
+    return any(r["kind"] == "exception" and r["status"] == "approved"
+               and parse_as_of(r["approved_at"]) > parse_as_of(decision["as_of"])
+               for r in decision.get("records", ()))
+
+
 def evaluate_case(
     db: sqlite3.Connection, case_id: str, as_of: datetime | None = None,
     version: int | None = None,
@@ -272,10 +276,15 @@ def evaluate_case(
     decision = assess_view(build_view(evidence.case, as_of))
     view_moment = _stamp(as_of or evidence.case.as_of)
     key = (evidence.id, view_moment, decision.policy_version)
+    lookup = "SELECT * FROM evaluations WHERE evidence_id = ? AND as_of = ? AND policy_version = ?"
     with transaction(db):
-        row = db.execute(
-            "SELECT * FROM evaluations WHERE evidence_id = ? AND as_of = ? AND policy_version = ?",
-            key).fetchone()
+        row = db.execute(lookup, key).fetchone()
+        if (row is not None and isinstance(evidence.case, LifecycleCase)
+                and _early_approval(json.loads(row["decision"]))):
+            # Rows are immutable. Disambiguate only a collision with a premature answer.
+            # The public policy version in the decision itself has not changed.
+            key = (evidence.id, view_moment, decision.policy_version + "+replay.2")
+            row = db.execute(lookup, key).fetchone()
         if row is None:
             cursor = db.execute(
                 "INSERT INTO evaluations (evidence_id, as_of, policy_version, recommendation, "
@@ -309,7 +318,8 @@ def list_evaluations(
     rows = db.execute(
         "SELECT e.*, v.version FROM evaluations e JOIN evidence_versions v ON v.id = e.evidence_id "
         "WHERE v.case_id = ? AND e.as_of <= ? ORDER BY e.id", (case_id, cutoff)).fetchall()
-    return [_stored_evaluation(row, row["version"]) for row in rows]
+    answers = (_stored_evaluation(row, row["version"]) for row in rows)
+    return [answer for answer in answers if not _early_approval(answer["decision"])]
 
 
 def _review(db: sqlite3.Connection, row: sqlite3.Row, zone) -> dict:
@@ -340,11 +350,31 @@ def list_reviews(
     return _reviews(db, load_evidence(db, case_id).case, as_of)
 
 
-def _reviews(db: sqlite3.Connection, case: AnyCase, as_of: datetime | None) -> list[dict]:
+def _review_rows(db: sqlite3.Connection, case: AnyCase, cutoff: datetime):
+    """Newest first. An older replay could let a reviewer cite a future approval."""
     rows = db.execute(
-        "SELECT * FROM reviews WHERE case_id = ? AND as_of <= ? ORDER BY revision",
-        (case.case_id, _stamp(as_of or case.as_of))).fetchall()
-    return [_review(db, row, case.zone) for row in rows]
+        "SELECT * FROM reviews WHERE case_id = ? AND as_of <= ? ORDER BY revision DESC",
+        (case.case_id, _stamp(cutoff)))
+    hidden: dict[int, set[str]] = {}
+    for row in rows:
+        if isinstance(case, LifecycleCase):
+            # Check the version actually judged, even after a later import.
+            key = row["evidence_id"]
+            if key not in hidden:
+                source = db.execute("SELECT document FROM evidence_versions WHERE id = ?",
+                                    (key,)).fetchone()
+                items = parse_json(source["document"])["exception_export"]["exceptions"]
+                hidden[key] = {item["ref"] for item in items if item["status"] == "approved"
+                               and parse_timestamp(item["approved_at"], "approved_at") > cutoff}
+            if hidden[key] and any(ref in hidden[key] for ref, in db.execute(
+                    "SELECT ref FROM review_refs WHERE review_id = ?", (row["id"],))):
+                continue
+        yield row
+
+
+def _reviews(db: sqlite3.Connection, case: AnyCase, as_of: datetime | None) -> list[dict]:
+    rows = _review_rows(db, case, as_of or case.as_of)
+    return [_review(db, row, case.zone) for row in reversed(list(rows))]
 
 
 def add_review(db: sqlite3.Connection, case_id: str, text: str) -> tuple[dict, bool]:

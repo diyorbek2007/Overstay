@@ -437,7 +437,7 @@ def _lifecycle(view: LifecycleView, g: _Graph) -> str:
             state = UNCERTAIN, f"the exception list was {view.export.collection_status}"
         else:
             state = g.dated(item.valid_from, item.valid_until)
-        times = {"at": item.available_at, "arrived": item.available_at,
+        times = {"at": item.visible_at, "arrived": item.available_at,
                  "valid_from": item.valid_from, "valid_until": item.valid_until}
         g.link(g.account(item.account_sid, item.ref), node, "is named in", APPROVED, state,
                [item.ref], **times)

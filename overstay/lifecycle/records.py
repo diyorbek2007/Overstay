@@ -60,12 +60,13 @@ def describe_records(view: LifecycleView) -> list[dict]:
     if view.export:
         add(view.export, "exception_export", view.export.collected_at,
             collection_status=view.export.collection_status, error_detail=view.export.error_detail)
+    visible_refs = {r.ref for r in view.exceptions}
     for r in view.exceptions:
-        add(r, "exception", r.available_at, person=named(view, r.person_id),
+        add(r, "exception", r.visible_at, person=named(view, r.person_id),
             account=account(view, r.account_sid), resource=named(view, r.resource_id),
             status=r.status, approved_by=r.approved_by, approved_at=when(r.approved_at),
             valid_from=when(r.valid_from), valid_until=when(r.valid_until), reason_text=r.reason,
-            supersedes_ref=r.supersedes_ref)
+            supersedes_ref=r.supersedes_ref if r.supersedes_ref in visible_refs else None)
     return [row for _, _, row in sorted(rows, key=lambda r: (r[0], r[1]))]
 
 
@@ -121,7 +122,8 @@ def arrival_moments(case: m.LifecycleCase) -> set:
     export = case.exception_export
     exported = max(export.collected_at, export.available_at)
     moments = {exported}
-    moments.update(max(exported, e.available_at) for e in export.exceptions)
+    moments.update(max(exported, moment) for e in export.exceptions
+                   if (moment := e.visible_at) is not None)
     for record in (*case.hr_records, *case.role_definitions, *case.account_links):
         moments.add(record.available_at)
     for record in (*case.status_observations, *case.access_observations):

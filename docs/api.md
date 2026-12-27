@@ -135,6 +135,11 @@ Every error has the same shape:
 
 - A changed case is rejected unless imported with `new_version=true`; earlier versions remain.
 - Evidence, evaluations and reviews cannot be updated or deleted (database triggers).
+- Previously saved lifecycle cases still load with their original timestamps. Earlier versions
+  could show an exception before approval. Replay omits such an evaluation from history and
+  stores the corrected answer separately on request. Only a collision with a premature answer
+  adds `+replay.2` to the database lookup key. The decision still names `lifecycle-policy-1.3`.
+  A judgment citing that exception stays hidden until approval. Original rows remain intact.
 - On Linux and macOS only your account can read the database and its backups (mode 0600). A
   database from an earlier version is changed to that when it is next opened.
 - Schema upgrades run automatically at start and keep data. An older version refuses a newer

@@ -98,6 +98,14 @@ counts only if it is visible, is the current revision (or was, until it was revo
 starts by the deadline and is not longer than the policy allows. Otherwise it is listed with the
 reason it did not count. It never covers another person's account, even one with the same name.
 
+In schema 0.2 an entry can reach the register before final approval. An approved entry
+requires both an approver and an approval time. Replay shows it only once the export has been
+collected and delivered and both the entry’s `available_at` and `approved_at` have passed or
+equal the cutoff. Compare instants including offsets and microseconds. The record keeps its
+original arrival time. A future approval cannot replace an earlier one in the meantime.
+Pending, rejected and revoked entries need no approval time and appear on delivery of the
+entry and export. An announced HR change remains visible before its effective time.
+
 A newer revision that revokes an exception ends it at the moment that revision arrives. The time
 before stays permitted, so the arrival becomes the limit:
 
