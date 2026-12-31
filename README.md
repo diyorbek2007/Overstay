@@ -19,8 +19,8 @@ until you ask for it. Screenshot of the running program with invented data. More
 [a filtered log export](docs/images/lab-03-filtered-export.png) ·
 [who is connected to what](docs/images/trn-03-relationships.png)*
 
-> **Status: v0.5.0, for synthetic data only.** Every record is invented. Overstay has never read a file
-> from a real Windows computer. Nobody outside the project has reviewed it yet.
+> **v0.5.0 release candidate · Synthetic data only.** The examples use invented records.
+> Testing with real Windows exports and independent review are still pending.
 
 ## Same question, three sets of evidence
 
@@ -44,9 +44,19 @@ The fourth answer is `WATCH`: the permitted time is still running, for example `
   was approved, ask the owner of the computer to remove the access.
 - `CASE-03`: collect a new member list, and check that Security events from `BRANCH-PC07` still arrive.
 
-## Try it: one minute, nothing to install
+## Try a case in one minute
 
-You need Python 3.11 or newer. In the folder of this README, look at the evidence first:
+The command line needs Python 3.11 or newer and uses only the standard library.
+If you already have the project, open the directory containing this README. Otherwise,
+[download the source ZIP](https://github.com/diyorbekrasulmatov/Overstay/archive/refs/heads/main.zip)
+and extract it, or use Git.
+
+```bash
+git clone https://github.com/diyorbekrasulmatov/Overstay.git
+cd Overstay
+```
+
+Start with the evidence.
 
 ```bash
 python3 -m overstay validate cases/catalog/CASE-02.json
@@ -77,7 +87,7 @@ A judgment is measured against what had arrived, not against what had happened.
 This also needs Node 22.12 or newer. The first start downloads packages from PyPI and npm.
 
 ```bash
-scripts/start.sh
+sh scripts/start.sh
 ```
 
 Open `http://127.0.0.1:8000`. Stop with Ctrl+C. Then take the
@@ -163,5 +173,5 @@ treating that uncertainty as proof of membership or absence. These are synthetic
 
 ## Licence
 
-[MIT](LICENSE), copyright 2026 diyorbek2007. Packages that you install or build with keep their own
+[MIT](LICENSE), copyright 2026 [Diyorbek Rasulmatov](https://github.com/diyorbekrasulmatov). Packages that you install or build with keep their own
 licences; see the [third-party notices](THIRD_PARTY_NOTICES.md).
