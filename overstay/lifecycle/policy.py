@@ -13,7 +13,7 @@ from ..timeutil import late_seconds
 from ..visibility import LifecycleView
 from . import model as m
 
-LIFECYCLE_POLICY_VERSION = "lifecycle-policy-1.3"
+LIFECYCLE_POLICY_VERSION = "lifecycle-policy-1.4"
 TRANSFER_OVERLAP = timedelta(days=7)
 LONGEST_EXCEPTION = {
     m.DEPARTURE: timedelta(days=14), m.TRANSFER: timedelta(days=30),
@@ -40,6 +40,8 @@ class Check:
     exception_ref: str | None = None
     delay_seconds: int | None = None
     coincided: bool = False
+    #: a complete record that shows the access gone, but alone no longer settles the question
+    outdated: str | None = None
 
 
 @dataclass(frozen=True)
@@ -172,7 +174,10 @@ def review(view: LifecycleView) -> Outcome:
                         _refs([change.ref], (r.ref for r in roles), [link.ref]))
                   for link in links]
 
-    key = min(checks, key=lambda c: (SEVERITY.index(c.action), c.reason != "ACTIVITY_AFTER_DEADLINE"))
+    # Among equals, use of the account comes first, and a check that a failed collection only
+    # reopened comes last: what the records do show is the better place to start.
+    key = min(checks, key=lambda c: (SEVERITY.index(c.action), c.reason != "ACTIVITY_AFTER_DEADLINE",
+                                     c.outdated is not None))
     waiting = [c.limit for c in checks if c.action == WATCH and c.limit]
     return result(
         key.action, key.reason, key.controlling,
@@ -347,22 +352,23 @@ class _Accounts:
         if disputed:
             return check(VERIFY, "CONTRADICTORY_RECORDS", disputed[-1], disputed)
 
-        complete = [s for s in since if s.complete]
-        if complete and not complete[-1].holds:
-            last = complete[-1]
-            # An incomplete list cannot prove absence, but it can still show presence. So can
-            # another complete source at the same moment: its name must not decide.
-            if not any(s.holds and s.at >= last.at for s in since):
-                return check(CLOSE, "ACCESS_ENDED", last.ref, [last.ref])
+        last = next((s for s in reversed(since) if s.complete), None)
+        # The latest complete record answers only if nothing from its moment on leaves a doubt: no
+        # failed, partial or missing collection, and no other source that still shows the access.
+        # Equal times cannot be ordered, so neither a name nor the arrival decides between them.
+        newest = [s for s in since if last and s.at >= last.at]
+        if newest and all(s.complete and not s.holds for s in newest):
+            return check(CLOSE, "ACCESS_ENDED", last.ref, [last.ref])
         if view.as_of < limit:
             reason = ("EXCEPTION_ACTIVE" if view.as_of >= self.deadline
                       else "OVERLAP_PERIOD_ACTIVE")
             return check(WATCH, reason, exception if view.as_of >= self.deadline
-                         else self.change.ref, [s.ref for s in complete[-1:]])
+                         else self.change.ref, [s.ref for s in newest])
         # At one moment a failed collection comes first: repeating it is what helps.
         failed = [s.ref for s in since if s.at == since[-1].at and not s.complete]
         if failed:
-            return check(VERIFY, "COLLECTION_FAILED", failed[-1], [s.ref for s in since])
+            return check(VERIFY, "COLLECTION_FAILED", failed[-1], [s.ref for s in since],
+                         outdated=last.ref if last and not last.holds else None)
         if seen:
             return check(VERIFY, "EVIDENCE_TOO_OLD", seen[-1].ref, [seen[-1].ref])
         return check(VERIFY, "NO_OBSERVATION", self.change.ref)

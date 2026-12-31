@@ -146,7 +146,11 @@ def explain_check(view: LifecycleView, check: Check) -> str:
         case "EXCEPTION_ACTIVE":
             return f"{subject}: approved exception {check.exception_ref} runs until {limit}."
         case "COLLECTION_FAILED":
-            return f"{subject}: {ref} at {at} is {record.collection_status}, so the state is unknown."
+            text = f"{subject}: {ref} at {at} is {record.collection_status}, so the state is unknown."
+            if older := records.get(check.outdated):
+                text += (f" {older.ref} {gone} at {moment(older.collected_at, view)}, which alone "
+                         "does not settle it.")
+            return text
         case "EVIDENCE_TOO_OLD":
             return f"{subject}: the latest record, {ref} at {at}, is too old to show what holds now."
         case "NO_OBSERVATION":

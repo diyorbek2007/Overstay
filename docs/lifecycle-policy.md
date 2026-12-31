@@ -7,12 +7,14 @@
 should an analyst verify?
 
 The administrator-grant policy ([policy-table.md](policy-table.md)) is separate and unchanged.
-Policy version: `lifecycle-policy-1.3`. Version 1.1 changed one situation: two complete sources
+Policy version: `lifecycle-policy-1.4`. Version 1.1 changed one situation: two complete sources
 that disagree at the same moment no longer count as access gone (rule g). Version 1.2 changed
 another: access seen before an exception was revoked is no longer an escalation (section 4).
 Version 1.3 closes three gaps: a later incomplete list that shows an unexplained permission counts,
 every link of a person is compared with other people's links (rule b), and a failed collection is
-named before a complete one of the same moment (rule i).
+named before a complete one of the same moment (rule i). Version 1.4 closes one more: a complete
+observation of access gone no longer gives `CLOSE` once a collection of that moment or later has
+failed, was partial or is missing (rule g).
 
 ## 1. Terms
 
@@ -69,9 +71,9 @@ Then one check per account (departure, contract end) or per account and permissi
 | d | The account was used at or after the limit (departure, contract end) | `ESCALATE` `ACTIVITY_AFTER_DEADLINE` |
 | e | Access seen at or after the limit | `ESCALATE` `ACCESS_REMAINS_AFTER_DEADLINE`, `EXCEPTION_EXPIRED_ACCESS_REMAINS` or `EXCEPTION_OUTSIDE_POLICY` |
 | f | Two records from one source and moment disagree | `VERIFY` `CONTRADICTORY_RECORDS` |
-| g | The latest complete observation since the effective time shows access gone, and nothing from that moment or later still shows it, not even another source or an incomplete list | satisfied: `CLOSE` `ACCESS_ENDED` |
+| g | Since the effective time, the latest complete observation and every other collection from that moment on are complete and show access gone | satisfied: `CLOSE` `ACCESS_ENDED` |
 | h | The limit has not been reached | `WATCH` `OVERLAP_PERIOD_ACTIVE` or `EXCEPTION_ACTIVE` |
-| i | A collection of the newest moment since the effective time failed or was partial | `VERIFY` `COLLECTION_FAILED` |
+| i | A collection of the newest moment since the effective time failed, was partial or is missing | `VERIFY` `COLLECTION_FAILED` |
 | j | Only older observations exist | `VERIFY` `EVIDENCE_TOO_OLD` |
 | k | No observation exists | `VERIFY` `NO_OBSERVATION` |
 
@@ -85,11 +87,28 @@ counts, another source of that same moment, and any later incomplete list.
 "Access seen" in rules c and e means a complete observation that no copy of itself contradicts. An
 incomplete list or one of two disagreeing copies never escalates; it prevents `CLOSE` (rules f, g, i).
 
+**The newest collection decides.** Take a leaver whose account a complete export shows disabled at
+08:00, and an export at 10:00 that fails:
+
+| What arrives next | Result |
+| --- | --- |
+| Nothing | `VERIFY` `COLLECTION_FAILED`, citing both exports. With an exception that still runs: `WATCH`, because nothing is due yet |
+| A complete export from 11:00: disabled | `CLOSE` `ACCESS_ENDED` |
+| A complete export from 11:00: enabled | `ESCALATE` `ACCESS_REMAINS_AFTER_DEADLINE` |
+| A complete export from 10:00 (another source) or 09:00: disabled | still `VERIFY` |
+
+The time of collection counts, not the time of arrival. Before the failed export has arrived, replay
+shows the `CLOSE` that a reviewer would have seen. Two collections of one moment cannot be put in
+order, so neither a name nor the arrival lets one of them settle the other. If the newest status
+export failed, a contractor's account is not known to be disabled, so rule e applies to permissions
+that a complete list still shows.
+
 If the new role includes everything the old role had, a transfer needs no removal: `CLOSE`
 `NO_ACCESS_TO_REMOVE`.
 
 **The case result is its most serious check:** `ESCALATE`, then `VERIFY`, then `WATCH`, then
-`CLOSE`. `CLOSE` therefore needs every linked account to be satisfied.
+`CLOSE`. `CLOSE` therefore needs every linked account to be satisfied. Among several `VERIFY` checks
+the case names one that a failed collection only reopened last.
 
 ## 4. Exceptions
 

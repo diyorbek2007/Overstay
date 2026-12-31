@@ -5,8 +5,8 @@
 - Simulation: analyst-queue-1.1
 - Data: lab-organization-1.0, seed 11, 2026-11-02T00:00:00+05:00 to 2026-11-16T00:00:00+05:00
 - Input fingerprint: 717c1609d2152c081ec8430e4d9bf146cac16d33018ae8db6e9fbd6fa4427a21
-- Requests from: Evidence-aware review (lab-policy-1.3 + lifecycle-policy-1.3)
-- Requests: 242 (38 alert, 111 check, 93 confirm closure) for 117 cases, 33 of them urgent
+- Requests from: Evidence-aware review (lab-policy-1.3 + lifecycle-policy-1.4)
+- Requests: 269 (38 alert, 128 check, 103 confirm closure) for 117 cases, 33 of them urgent
 - Analysts: 1
 - Minutes per analyst and working day: 1 h
 - Shift start: 09:00
@@ -30,12 +30,12 @@
 | Share of urgent cases reviewed in time | % | 15.2 | 36.4 | best: Urgent first; worst: First come, first served |
 | Real violations reviewed | cases | 23 | 29 | best: Urgent first; worst: First come, first served |
 | Middle wait of urgent cases | minutes | 5,159 | 3,037 | best: Urgent first; worst: First come, first served |
-| Middle wait of routine cases | minutes | 5,513 | 8,209 | best: First come, first served; worst: Urgent first |
+| Middle wait of routine cases | minutes | 5,516 | 8,209 | best: First come, first served; worst: Urgent first |
 | Finished reviews | reviews | 98 | 81 | best: First come, first served; worst: Urgent first |
-| Cases with nothing left open | cases | 83 | 70 | best: First come, first served; worst: Urgent first |
+| Cases with nothing left open | cases | 75 | 62 | best: First come, first served; worst: Urgent first |
 | Cases in progress at the end | cases | 0 | 1 | not ranked |
-| Cases still waiting at the end | cases | 34 | 46 | best: First come, first served; worst: Urgent first |
-| Oldest wait at the end | minutes | 8,100 | 10,860 | best: First come, first served; worst: Urgent first |
+| Cases still waiting at the end | cases | 42 | 54 | best: First come, first served; worst: Urgent first |
+| Oldest wait at the end | minutes | 8,880 | 10,860 | best: First come, first served; worst: Urgent first |
 | Overdue cases | cases | 77 | 79 | best: First come, first served; worst: Urgent first |
 | Analyst minutes used | minutes | 516 | 516 | not ranked |
 | Share of available time used | % | 86.0 | 86.0 | not ranked |
@@ -88,17 +88,17 @@ Cases reviewed sooner with urgent first: 26. Later or not at all: 62. No differe
 | GRANT-040 | routine | 4 d 18 h 17 min | not finished |
 | CONTRACT-014 | routine | 4 d 16 h 13 min | not finished |
 | LEAVE-018 | routine | 4 d 9 h 22 min | not finished |
-| CONTRACT-018 | routine | 4 d 24 min | not finished |
-| MOVE-011 | routine | 3 d 23 h 28 min | not finished |
-| LEAVE-013 | routine | 3 d 23 h 26 min | not finished |
-| LEAVE-003 | routine | 3 d 22 h 32 min | not finished |
-| GRANT-047 | routine | 3 d 22 h 30 min | not finished |
-| GRANT-024 | routine | 3 d 21 h 34 min | not finished |
-| GRANT-050 | routine | 3 d 20 h 38 min | not finished |
-| GRANT-021 | routine | 3 d 20 h 36 min | not finished |
-| GRANT-003 | routine | 3 d 19 h 53 min | not finished |
-| GRANT-020 | routine | 3 d 17 h 55 min | not finished |
-| LEAVE-017 | routine | 3 d 16 h 57 min | not finished |
+| CONTRACT-018 | routine | 4 d 27 min | not finished |
+| MOVE-011 | routine | 3 d 23 h 31 min | not finished |
+| LEAVE-013 | routine | 3 d 23 h 29 min | not finished |
+| LEAVE-003 | routine | 3 d 22 h 35 min | not finished |
+| GRANT-047 | routine | 3 d 22 h 33 min | not finished |
+| GRANT-024 | routine | 3 d 21 h 37 min | not finished |
+| GRANT-050 | routine | 3 d 20 h 41 min | not finished |
+| GRANT-021 | routine | 3 d 20 h 39 min | not finished |
+| GRANT-003 | routine | 3 d 19 h 56 min | not finished |
+| GRANT-020 | routine | 3 d 17 h 58 min | not finished |
+| LEAVE-017 | routine | 3 d 17 h | not finished |
 | GRANT-052 | routine | 22 h 50 min | 3 d 22 h 3 min |
 | LEAVE-007 | routine | 23 h 48 min | 3 d 23 h 1 min |
 | GRANT-013 | routine | 3 d 18 h 29 min | 5 d 18 h 37 min |
@@ -147,27 +147,27 @@ Cases reviewed sooner with urgent first: 26. Later or not at all: 62. No differe
 | value | fifo urgent in time % | priority urgent in time % | fifo still waiting | priority still waiting |
 | --- | --- | --- | --- | --- |
 | 0 | 0.0 | 0.0 | 117 | 117 |
-| 1 (chosen) | 15.2 | 36.4 | 34 | 46 |
-| 2 | 63.6 | 90.9 | 10 | 10 |
-| 3 | 81.8 | 97.0 | 10 | 10 |
+| 1 (chosen) | 15.2 | 36.4 | 42 | 54 |
+| 2 | 63.6 | 90.9 | 19 | 19 |
+| 3 | 81.8 | 97.0 | 19 | 19 |
 
 ## Only this input changed: Minutes per analyst and working day
 
 | value | fifo urgent in time % | priority urgent in time % | fifo still waiting | priority still waiting |
 | --- | --- | --- | --- | --- |
-| 30 min | 3.0 | 18.2 | 75 | 85 |
-| 1 h (chosen) | 15.2 | 36.4 | 34 | 46 |
-| 2 h | 72.7 | 90.9 | 9 | 9 |
-| 4 h | 72.7 | 93.9 | 9 | 9 |
+| 30 min | 3.0 | 18.2 | 84 | 87 |
+| 1 h (chosen) | 15.2 | 36.4 | 42 | 54 |
+| 2 h | 72.7 | 90.9 | 18 | 18 |
+| 4 h | 72.7 | 93.9 | 18 | 18 |
 
 ## Only this input changed: Longest wait before a routine case takes its turn
 
 | value | fifo urgent in time % | priority urgent in time % | fifo still waiting | priority still waiting |
 | --- | --- | --- | --- | --- |
-| 1 d | 15.2 | 36.4 | 34 | 46 |
-| 3 d (chosen) | 15.2 | 36.4 | 34 | 46 |
-| 7 d | 15.2 | 57.6 | 34 | 51 |
-| 60 d | 15.2 | 57.6 | 34 | 51 |
+| 1 d | 15.2 | 36.4 | 42 | 54 |
+| 3 d (chosen) | 15.2 | 36.4 | 42 | 54 |
+| 7 d | 15.2 | 57.6 | 42 | 63 |
+| 60 d | 15.2 | 57.6 | 42 | 63 |
 
 ## What each result means
 

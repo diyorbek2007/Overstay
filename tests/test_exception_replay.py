@@ -126,7 +126,7 @@ class ApprovalTests(unittest.TestCase):
                 self.assertEqual(service.list_evaluations(db, "EARLY"), [])
                 answer = service.evaluate_case(db, "EARLY")
                 self.assertNotIn("EX-1", json.dumps(answer))
-                self.assertEqual(answer["decision"]["policy_version"], "lifecycle-policy-1.3")
+                self.assertEqual(answer["decision"]["policy_version"], "lifecycle-policy-1.4")
                 self.assertEqual(service.evaluate_case(db, "EARLY"), answer)
                 self.assertEqual(service.list_evaluations(db, "EARLY"), [answer])
                 self.assertEqual(db.execute("SELECT count(*) FROM evaluations").fetchone()[0], 2)

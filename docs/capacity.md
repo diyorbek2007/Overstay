@@ -89,28 +89,28 @@ Requests from the evidence-aware approach, one analyst. Each cell: first come / 
 | Seed | Real violations reviewed, of those alerted | Urgent in time | Still waiting at the end | Overdue |
 | --- | --- | --- | --- | --- |
 | **60 minutes a day** | | | | |
-| 11 | 23 / 29 of 31 | 15 % / 36 % | 34 / 46 | 77 / 79 |
-| 22 | 20 / 28 of 29 | 6 % / 29 % | 47 / 58 | 86 / 93 |
-| 33 | 15 / 25 of 26 | 21 % / 46 % | 58 / 56 | 82 / 84 |
-| 44 | 18 / 25 of 26 | 7 % / 69 % | 49 / 57 | 94 / 85 |
-| 55 | 19 / 26 of 26 | 3 % / 87 % | 45 / 58 | 96 / 85 |
+| 11 | 23 / 29 of 31 | 15 % / 36 % | 42 / 54 | 77 / 79 |
+| 22 | 19 / 26 of 29 | 6 % / 29 % | 55 / 64 | 86 / 93 |
+| 33 | 15 / 25 of 26 | 21 % / 46 % | 65 / 63 | 82 / 84 |
+| 44 | 15 / 25 of 26 | 7 % / 72 % | 63 / 66 | 95 / 84 |
+| 55 | 19 / 26 of 26 | 3 % / 87 % | 60 / 64 | 96 / 85 |
 | **120 minutes a day** | | | | |
-| 11 | 30 / 30 of 31 | 73 % / 91 % | 9 / 9 | 10 / 4 |
-| 22 | 29 / 29 of 29 | 60 % / 97 % | 11 / 9 | 16 / 3 |
-| 33 | 25 / 25 of 26 | 64 % / 93 % | 15 / 12 | 21 / 13 |
-| 44 | 25 / 25 of 26 | 66 % / 97 % | 15 / 16 | 18 / 9 |
-| 55 | 26 / 26 of 26 | 73 % / 100 % | 10 / 10 | 21 / 20 |
+| 11 | 30 / 30 of 31 | 73 % / 91 % | 18 / 18 | 11 / 6 |
+| 22 | 28 / 29 of 29 | 40 % / 97 % | 17 / 16 | 33 / 18 |
+| 33 | 24 / 25 of 26 | 50 % / 93 % | 28 / 26 | 31 / 18 |
+| 44 | 25 / 25 of 26 | 59 % / 97 % | 23 / 24 | 19 / 9 |
+| 55 | 26 / 26 of 26 | 60 % / 100 % | 17 / 17 | 36 / 25 |
 
 **What it shows here**
 
-1. With 60 minutes a day, urgent first reviews 6 to 10 more real violations. It leaves 8 to 13
+1. With 60 minutes a day, urgent first reviews 6 to 10 more real violations. It leaves 3 to 12
    more cases waiting on four seeds. On seed 33 it leaves two fewer waiting.
-2. With twice the time, both orders review the same number of violations. Timing and the
-   number waiting at the end can still differ.
+2. With twice the time, both orders review nearly the same number of violations: one more with
+   urgent first on seeds 22 and 33. Timing and the number waiting at the end still differ.
 3. If everything is urgent, order cannot help. The expiry alert marks every request as an alert,
    and both orders give identical results.
 4. The safeguard costs something. For seed 11, waiting 7 days instead of 3 raises "urgent in time"
-   from 36 % to 58 % and leaves 5 more cases waiting.
+   from 36 % to 58 % and leaves 9 more cases waiting.
 
 [Full result for seed 11](../examples/capacity/seed-11.md), with one-input-at-a-time tables for
 analysts, minutes and the safeguard.

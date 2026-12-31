@@ -2,6 +2,17 @@
 
 The current build is a [v0.5.0 release candidate](docs/release-notes/v0.5.0.md).
 
+## After v0.5.0-rc.1, not released yet
+
+Every designed answer is unchanged.
+
+- Fixed: `CLOSE` for a departure, transfer or contract end although a later collection had failed, was
+  partial or is missing. The older record that showed the access gone decided alone. The answer is
+  now `VERIFY`, or `WATCH` while the access is still permitted, until a later complete collection
+  settles it (`lifecycle-policy-1.4`). The report names both records.
+- Regenerated the simulations with the same inputs. For seed 11, verification requests rose from 111
+  to 128 and total requests from 242 to 269. The 38 alerts stayed the same.
+
 ## v0.5.0 release candidate
 
 Corrections from a security review, a full quality pass, policy changes, work on speed and upkeep, and

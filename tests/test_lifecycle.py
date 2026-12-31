@@ -578,6 +578,13 @@ class InvariantTests(unittest.TestCase):
                     if limit:
                         self.assertLess(parse_timestamp(record["at"], "t"),
                                         parse_timestamp(limit, "t"), "closed over an open account")
+            for sid in limits:
+                since = [r for r in decision.records if r["kind"] == "account_status"
+                         and r["account"]["sid"] == sid and parse_timestamp(r["at"], "t")
+                         >= parse_timestamp(decision.change["effective_at"], "t")]
+                self.assertEqual(
+                    {r["collection_status"] for r in since if r["at"] == since[-1]["at"]},
+                    {"complete"}, "closed although the newest collection failed")
         shuffled = json.loads(json.dumps(data))
         for key in ("hr_records", "account_links", "status_observations", "access_observations",
                     "role_definitions"):

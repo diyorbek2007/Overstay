@@ -38,11 +38,11 @@ Generator lab-organization-1.0, policy-experiment-1.0. Every seed that was run i
 
 | Seed | Violations | Scheduled manual review | Expiry alert | Evidence-aware review | Reading |
 | --- | --- | --- | --- | --- | --- |
-| 11 | 41 | 12 | 0 | 111 | best: Expiry alert; worst: Evidence-aware review |
-| 22 | 36 | 19 | 0 | 112 | best: Expiry alert; worst: Evidence-aware review |
-| 33 | 33 | 13 | 0 | 101 | best: Expiry alert; worst: Evidence-aware review |
-| 44 | 30 | 18 | 0 | 108 | best: Expiry alert; worst: Evidence-aware review |
-| 55 | 31 | 11 | 0 | 116 | best: Expiry alert; worst: Evidence-aware review |
+| 11 | 41 | 12 | 0 | 128 | best: Expiry alert; worst: Evidence-aware review |
+| 22 | 36 | 19 | 0 | 123 | best: Expiry alert; worst: Evidence-aware review |
+| 33 | 33 | 13 | 0 | 118 | best: Expiry alert; worst: Evidence-aware review |
+| 44 | 30 | 18 | 0 | 122 | best: Expiry alert; worst: Evidence-aware review |
+| 55 | 31 | 11 | 0 | 140 | best: Expiry alert; worst: Evidence-aware review |
 
 ## Middle detection delay (hours)
 
@@ -58,11 +58,11 @@ Generator lab-organization-1.0, policy-experiment-1.0. Every seed that was run i
 
 | Seed | Violations | Scheduled manual review | Expiry alert | Evidence-aware review | Reading |
 | --- | --- | --- | --- | --- | --- |
-| 11 | 41 | 1,613 | 1,285 | 1,956 | best: Expiry alert; worst: Evidence-aware review |
-| 22 | 36 | 1,807 | 1,623 | 1,981 | best: Expiry alert; worst: Evidence-aware review |
-| 33 | 33 | 1,537 | 1,075 | 1,823 | best: Expiry alert; worst: Evidence-aware review |
-| 44 | 30 | 1,570 | 1,393 | 1,907 | best: Expiry alert; worst: Evidence-aware review |
-| 55 | 31 | 1,612 | 1,382 | 2,047 | best: Expiry alert; worst: Evidence-aware review |
+| 11 | 41 | 1,613 | 1,285 | 2,049 | best: Expiry alert; worst: Evidence-aware review |
+| 22 | 36 | 1,807 | 1,623 | 2,071 | best: Expiry alert; worst: Evidence-aware review |
+| 33 | 33 | 1,537 | 1,075 | 1,955 | best: Expiry alert; worst: Evidence-aware review |
+| 44 | 30 | 1,570 | 1,393 | 2,000 | best: Expiry alert; worst: Evidence-aware review |
+| 55 | 31 | 1,612 | 1,382 | 2,173 | best: Expiry alert; worst: Evidence-aware review |
 
 ## Input fingerprints
 

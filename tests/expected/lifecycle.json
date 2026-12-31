@@ -1,6 +1,6 @@
 {
   "description": "Designed answers from docs/lifecycle-policy.md, written before the first run. Never read at runtime.",
-  "policy_version": "lifecycle-policy-1.3",
+  "policy_version": "lifecycle-policy-1.4",
   "cases": [
     {"case_id": "DEP-01", "action": "CLOSE", "reason_code": "ACCESS_ENDED", "required_refs": ["HR-1001", "LNK-2101", "ST-2"], "controlling_ref": "ST-2", "delay_seconds": null},
     {"case_id": "DEP-02", "action": "ESCALATE", "reason_code": "ACCESS_REMAINS_AFTER_DEADLINE", "required_refs": ["HR-1002", "LNK-2152", "ST-2"], "controlling_ref": "ST-2", "delay_seconds": 50400},
