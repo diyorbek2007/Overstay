@@ -73,8 +73,8 @@ keeps its type across versions.
 | `GET /api/cases?as_of=` | Queue: case type, host and member or person and change, deadline, latest record, review state. `unreadable` names stored cases that this version cannot read |
 | `GET /api/cases/{id}?as_of=&version=` | Visible evidence, without any judgment |
 | `GET /api/cases/{id}/step?direction=&as_of=` | Next, previous or first cutoff where the view changes |
-| `POST /api/cases/{id}/evaluations?as_of=` | Run the engine and store the answer |
-| `GET /api/cases/{id}/evaluations?as_of=` | Stored answers up to the cutoff |
+| `POST /api/cases/{id}/evaluations?as_of=` | Run the engine and store the answer, unless the newest stored one is the same |
+| `GET /api/cases/{id}/evaluations?as_of=` | Stored answers up to the cutoff. `superseded_by` is the ID of the present one for the same evidence and cutoff, or null |
 | `POST /api/cases/{id}/reviews` | Append an analyst judgment (`after_reveal` marks one saved after an answer for that time or later) |
 | `GET /api/cases/{id}/reviews?as_of=` | Judgments recorded at or before the cutoff |
 | `GET /api/cases/{id}/relationships?as_of=&format=` | Nodes and links as JSON, or `format=markdown\|text\|json` as a download |
@@ -135,10 +135,14 @@ Every error has the same shape:
 
 - A changed case is rejected unless imported with `new_version=true`; earlier versions remain.
 - Evidence, evaluations and reviews cannot be updated or deleted (database triggers).
+- A stored answer is never used in place of the rules. Every request runs them; the newest stored
+  answer is returned only if it says the same. Otherwise the present answer is added beside it, and
+  the older one stays in the history with the policy version that gave it and `superseded_by`.
+- The database keeps one row per evidence version, cutoff and policy version. If a build gives
+  another answer under the same version, that row gets a number, such as `lab-policy-1.3+2`. The
+  decision itself names the version without it.
 - Previously saved lifecycle cases still load with their original timestamps. Earlier versions
-  could show an exception before approval. Replay omits such an evaluation from history and
-  stores the corrected answer separately on request. Only a collision with a premature answer
-  adds `+replay.2` to the database lookup key. The decision still names `lifecycle-policy-1.3`.
+  could show an exception before approval. Replay omits such an evaluation from history.
   A judgment citing that exception stays hidden until approval. Original rows remain intact.
 - On Linux and macOS only your account can read the database and its backups (mode 0600). A
   database from an earlier version is changed to that when it is next opened.

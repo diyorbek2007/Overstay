@@ -322,7 +322,7 @@ These rules close gaps found while checking the design before implementation. Th
 
 Run `python3 -m overstay review cases/catalog/CASE-02.json --format json` for this decision.
 The JSON report returns the same object. The evaluation endpoint wraps it in `decision`
-alongside `evaluation_id`, `evidence_version` and `recorded_at`. The timeline distinguishes
+alongside `evaluation_id`, `evidence_version`, `recorded_at` and `superseded_by`. The timeline distinguishes
 event or window time (`at`) from evidence delivery (`arrived_at`). The empty
 `matched_removal_refs` array means no matching removal was visible at this cutoff.
 

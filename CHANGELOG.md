@@ -10,6 +10,10 @@ Every designed answer is unchanged.
   partial or is missing. The older record that showed the access gone decided alone. The answer is
   now `VERIFY`, or `WATCH` while the access is still permitted, until a later complete collection
   settles it (`lifecycle-policy-1.4`). The report names both records.
+- Fixed: a stored answer was returned without comparing it with the present rules, if both named the
+  same policy version. The rules now decide on every request. The older answer stays in the history,
+  marked with `superseded_by` in the API. The database format is unchanged.
+- Added: a test that fails when the rules answer differently under an unchanged policy version.
 - Regenerated the simulations with the same inputs. For seed 11, verification requests rose from 111
   to 128 and total requests from 242 to 269. The 38 alerts stayed the same.
 
@@ -32,9 +36,9 @@ Licence, reporting and CI
 
 Replay and membership checks
 
-- Changed `lab-policy-1.3` to request a fresh complete membership list with resolved identities
-  when a later check fails or a later complete list has an unidentified entry after timely
-  removal. This gives `VERIFY` until a usable check settles the question.
+- Changed: `lab-policy-1.3` replaces 1.2. It requests a fresh complete membership list with
+  resolved identities when a later check fails or a later complete list has an unidentified entry
+  after timely removal. This gives `VERIFY` until a usable check settles the question.
 - Fixed: in the relationship graph, a complete snapshot containing an unidentified account no
   longer proves absence, supersedes an earlier grant or removal, or drops the inferred path
   from an active grant; valid positive evidence in mixed snapshots is preserved.

@@ -271,26 +271,30 @@ def evaluate_case(
     db: sqlite3.Connection, case_id: str, as_of: datetime | None = None,
     version: int | None = None,
 ) -> dict:
-    """Run the engine and keep the answer. Asking again returns the stored one."""
+    """Run the engine and keep the answer. Asking again returns the stored one.
+
+    The rules decide, not the store: the newest stored answer is returned only if it is what they
+    say now. An answer of other rules stays in the history, whatever policy version it names.
+    """
     evidence = load_evidence(db, case_id, version)
     decision = assess_view(build_view(evidence.case, as_of))
-    view_moment = _stamp(as_of or evidence.case.as_of)
-    key = (evidence.id, view_moment, decision.policy_version)
-    lookup = "SELECT * FROM evaluations WHERE evidence_id = ? AND as_of = ? AND policy_version = ?"
+    answer = json.dumps(decision.to_dict())
+    key = (evidence.id, _stamp(as_of or evidence.case.as_of))
     with transaction(db):
-        row = db.execute(lookup, key).fetchone()
-        if (row is not None and isinstance(evidence.case, LifecycleCase)
-                and _early_approval(json.loads(row["decision"]))):
-            # Rows are immutable. Disambiguate only a collision with a premature answer.
-            # The public policy version in the decision itself has not changed.
-            key = (evidence.id, view_moment, decision.policy_version + "+replay.2")
-            row = db.execute(lookup, key).fetchone()
-        if row is None:
+        stored = db.execute("SELECT * FROM evaluations WHERE evidence_id = ? AND as_of = ? "
+                            "ORDER BY id", key).fetchall()
+        row = stored[-1] if stored else None
+        if row is None or json.loads(row["decision"]) != json.loads(answer):
+            # Rows are immutable, and one per policy version is allowed. Another answer under the
+            # same version gets a number in this column; the decision names the version without it.
+            same = sum(r["policy_version"].partition("+")[0] == decision.policy_version
+                       for r in stored)
             cursor = db.execute(
                 "INSERT INTO evaluations (evidence_id, as_of, policy_version, recommendation, "
                 "reason_code, controlling_ref, decision, created_at) VALUES (?,?,?,?,?,?,?,?)",
-                (*key, decision.recommendation, decision.reason_code,
-                 decision.controlling_evidence_ref, json.dumps(decision.to_dict()), _now()))
+                (*key, decision.policy_version + (f"+{same + 1}" if same else ""),
+                 decision.recommendation, decision.reason_code,
+                 decision.controlling_evidence_ref, answer, _now()))
             db.executemany(
                 "INSERT INTO evaluation_refs VALUES (?, ?, ?)",
                 [(cursor.lastrowid, position, ref)
@@ -300,11 +304,13 @@ def evaluate_case(
     return _stored_evaluation(row, evidence.version)
 
 
-def _stored_evaluation(row: sqlite3.Row, version: int) -> dict:
+def _stored_evaluation(row: sqlite3.Row, version: int, newest: int | None = None) -> dict:
     return {
         "evaluation_id": row["id"],
         "evidence_version": version,
         "recorded_at": row["created_at"],
+        # The newer answer for the same evidence and cutoff, if there is one.
+        "superseded_by": None if newest == row["id"] else newest,
         "decision": json.loads(row["decision"]),
     }
 
@@ -318,8 +324,10 @@ def list_evaluations(
     rows = db.execute(
         "SELECT e.*, v.version FROM evaluations e JOIN evidence_versions v ON v.id = e.evidence_id "
         "WHERE v.case_id = ? AND e.as_of <= ? ORDER BY e.id", (case_id, cutoff)).fetchall()
-    answers = (_stored_evaluation(row, row["version"]) for row in rows)
-    return [answer for answer in answers if not _early_approval(answer["decision"])]
+    shown = [row for row in rows if not _early_approval(json.loads(row["decision"]))]
+    newest = {(row["evidence_id"], row["as_of"]): row["id"] for row in shown}
+    return [_stored_evaluation(row, row["version"], newest[row["evidence_id"], row["as_of"]])
+            for row in shown]
 
 
 def _review(db: sqlite3.Connection, row: sqlite3.Row, zone) -> dict:

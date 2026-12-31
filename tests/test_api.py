@@ -12,17 +12,18 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from overstay import report
+from overstay import report, storage
 from overstay.capacity import catalog as capacity
 from overstay.capture.manifest import capture_text
 from overstay.engine import assess
 from overstay.experiment.compare import compare
 from overstay.experiment.sample import sample
 from overstay.experiment.text import comparison_markdown
-from overstay.loader import MAX_BYTES, load_case_file
+from overstay.loader import MAX_BYTES, load_case_file, parse_case
 from overstay.visibility import build_view
 
 from . import support as s
+from .test_stored_answers import GRANT, LEAVER, closed, keep, plain
 
 HAS_API = all(importlib.util.find_spec(name) for name in ("fastapi", "uvicorn", "httpx2"))
 HEADERS = {"Content-Type": "application/json", "X-Overstay-Client": "1"}
@@ -170,6 +171,22 @@ class OperationTests(ApiCase):
                 for name in report.FORMATS:
                     exported = self.client.get(f"/api/cases/{path.stem}/report?format={name}")
                     self.assertEqual(exported.text, report.render(build_view(case), name), name)
+
+    def test_an_outdated_stored_answer_is_only_history(self):
+        for number, data in enumerate((GRANT, LEAVER), 1):
+            path = f"/api/cases/{data['case_id']}"
+            self.assertEqual(self.client.post("/api/cases", json=data, headers=HEADERS).status_code,
+                             201)
+            now = plain(assess(parse_case(data)))
+            with storage.connect(self.database) as db:
+                old = keep(db, number, closed(data, now["policy_version"]))
+            with self.subTest(data["case_id"]):
+                got = self.client.post(f"{path}/evaluations", json={}, headers=HEADERS).json()
+                self.assertEqual((got["decision"], got["superseded_by"]), (now, None))
+                history = self.client.get(f"{path}/evaluations").json()["evaluations"]
+                self.assertEqual([(e["evaluation_id"], e["superseded_by"]) for e in history],
+                                 [(old, got["evaluation_id"]), (got["evaluation_id"], None)])
+                self.assertEqual(self.client.get(f"{path}/report?format=json").json(), now)
 
     def test_a_posted_capture_agrees_with_the_command_and_keeps_its_source(self):
         for number in (1, 2, 3):

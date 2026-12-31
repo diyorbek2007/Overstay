@@ -68,6 +68,8 @@ than its input, and never because the computer is busy.
 - **Answers stay apart.** Expected results live in `tests/expected/` and are never read at runtime.
 - A change of a recommendation needs the policy document, a new policy version and tests first. A
   rule that only reads evidence that older versions refuse may keep the version.
+- `tests/test_policy_versions.py` fails when answers change under an unchanged version. Add a new
+  version and its fingerprint; never replace a recorded one.
 - Say what a record shows, not what it might mean. No claims about intent or compromise.
 - The core uses the standard library only. Ask before adding a dependency.
 - Do not weaken a test to make it pass.

@@ -360,6 +360,7 @@ export interface Evaluation {
   evaluation_id: number;
   evidence_version: number;
   recorded_at: string;
+  superseded_by: number | null;
   decision: Decision;
 }
 

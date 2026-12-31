@@ -107,6 +107,7 @@ export function fakeServer() {
         evaluation_id: 1,
         evidence_version: 1,
         recorded_at: "2026-01-01T00:00:00Z",
+        superseded_by: null,
         decision: decisions[key],
       });
     if (operation === "relationships")
