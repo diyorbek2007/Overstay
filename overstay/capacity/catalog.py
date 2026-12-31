@@ -1,8 +1,6 @@
 """Named simulations for the command line and the service. Nothing is stored."""
 
-from functools import lru_cache
-
-from ..experiment.catalog import open_experiment
+from ..experiment.catalog import open_experiment, remembered
 from ..experiment.catalog import options as experiment_options
 from .compare import LIMITATIONS, ORDERS, RULES, compare
 from .settings import BOUNDS, EXERCISE, Settings, as_dict, make
@@ -19,7 +17,7 @@ def settings_for(name: str, values: dict) -> Settings:
     return make(**{**EXERCISE, **given, "shift_start": 0})
 
 
-@lru_cache(maxsize=8)
+@remembered(maxsize=8)
 def _stream(name: str, approach: str) -> Stream:
     return from_experiment(open_experiment(name), approach)
 
@@ -30,7 +28,7 @@ def open_stream(name: str, approach: str | None, settings: Settings) -> Stream:
     return _stream(name, approach or SOURCES[0])
 
 
-@lru_cache(maxsize=16)
+@remembered(maxsize=16)
 def simulation(name: str, approach: str | None, settings: Settings) -> dict:
     return compare(open_stream(name, approach, settings), settings,
                    sweeps=name != EXERCISE_NAME)

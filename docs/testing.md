@@ -11,8 +11,8 @@ scripts/check.sh
 
 | Check | Suite on 2026-12-31 |
 | --- | --- |
-| Python tests | 351. Without the API packages 24 of them are skipped, not passed |
-| Tests of the page | 108, in a simulated browser without layout |
+| Python tests | 387. Without the API packages 29 of them are skipped, not passed |
+| Tests of the page | 140, in a simulated browser without layout |
 | Designed scenarios | 40: 20 administrator grants, 17 lifecycle cases, 3 lab captures |
 | Generated examples and test data | Must equal what the program writes now |
 | Linters, type check, production build | Python, shell, TypeScript |

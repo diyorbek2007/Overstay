@@ -1,35 +1,80 @@
 import { MetricPlot } from "./MetricPlot";
-import { useEffect, useId, useRef, useState } from "react";
+import { type RefObject, useEffect, useId, useRef, useState } from "react";
 import { api } from "../api";
 import { duration, INPUTS, promptness, STATE, SWEEP_NAMES, sweepValue } from "../capacity";
 import { download } from "../download";
 import { amount, minute, place } from "../experiment";
-import { capacityHref } from "../route";
+import { capacityHref, replaceHash } from "../route";
+import { type Runs, useRun } from "../runs";
 import type { Bar, CapacityOptions, EffectRow, OrderId, Simulation } from "../types";
 import { useResource } from "../useResource";
-import { Failure, Loading } from "./Status";
+import { Calculating, Failure, Loading } from "./Status";
 
 const EXERCISE = "exercise";
 
-/** The address holds every input, so a result can be linked and repeated. */
-export function CapacityView({ search }: { search: URLSearchParams }) {
+type Inputs = Record<string, string>;
+
+/** The simulation that an address describes. */
+function described(search: URLSearchParams) {
+  const inputs: Inputs = {};
+  for (const key of ["approach", ...INPUTS.map((i) => i.key)]) {
+    const value = search.get(key);
+    if (value) inputs[key] = value;
+  }
+  return {
+    name: search.get("data") || EXERCISE,
+    inputs,
+    query: new URLSearchParams(inputs).toString(),
+  };
+}
+
+const runKey = (name: string, query: string) => `capacity ${name}?${query}`;
+
+function calculate(runs: Runs, name: string, query: string) {
+  const inputs = Object.fromEntries(new URLSearchParams(query));
+  runs.start(runKey(name, query), (signal) => api.capacity(name, inputs, signal));
+}
+
+/**
+ * The address holds every input, so a result can be linked and repeated. Opening it fills in the
+ * form; the reader starts the simulation.
+ */
+export function CapacityView({ search, runs }: { search: URLSearchParams; runs: Runs }) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const runButton = useRef<HTMLButtonElement>(null);
+  const keepFocus = useRef(false);
   const options = useResource("capacity", (signal) => api.capacityOptions(signal));
-  const name = search.get("data") || EXERCISE;
+  const { name, inputs, query } = described(search);
   const item = search.get("item");
-  const inputs = Object.fromEntries(
-    ["approach", ...INPUTS.map((i) => i.key)].flatMap((key) => {
-      const value = search.get(key);
-      return value ? [[key, value]] : [];
-    }),
-  );
-  const query = new URLSearchParams(inputs).toString();
-  const result = useResource(`capacity ${name}?${query}`, (signal) => api.capacity(name, inputs, signal));
+  const key = runKey(name, query);
+  const result = useRun<Simulation>(runs, key);
 
   useEffect(() => {
     heading.current?.focus();
     window.scrollTo?.(0, 0);
   }, []);
+
+  // The three-case exercise takes a few milliseconds and opens at once. Everything else waits for Run.
+  useEffect(() => {
+    if (name === EXERCISE) calculate(runs, name, query);
+  }, [runs, name, query]);
+
+  // Another address builds the form anew, and with it the button that was just pressed.
+  useEffect(() => {
+    if (keepFocus.current) runButton.current?.focus();
+    keepFocus.current = false;
+  }, [key]);
+
+  function run(values: Inputs, edited: boolean) {
+    const next = described(new URLSearchParams(values));
+    keepFocus.current = runKey(next.name, next.query) !== key;
+    calculate(runs, next.name, next.query);
+    // Unchanged inputs only complete the address, so Back leaves the page as before.
+    if (edited) window.location.hash = capacityHref(values);
+    else replaceHash(capacityHref(item ? { ...values, item } : values));
+  }
+
+  const started = result.running || result.error || result.data;
 
   return (
     <article aria-labelledby="capacity-heading">
@@ -43,24 +88,59 @@ export function CapacityView({ search }: { search: URLSearchParams }) {
       {options.error && (
         <Failure title="The inputs could not be loaded." error={options.error} onRetry={options.reload} />
       )}
-      {options.data && <Inputs key={`${name}?${query}`} options={options.data} name={name} inputs={inputs} />}
-      {result.loading && <Loading what="the simulation" />}
+      {options.data && (
+        <InputForm
+          key={key}
+          options={options.data}
+          name={name}
+          inputs={inputs}
+          hasResult={result.data !== undefined}
+          runButton={runButton}
+          onRun={run}
+        />
+      )}
+      {!started && (result.stopped || name !== EXERCISE) && (
+        <p className="notice" role="status">
+          {result.stopped
+            ? "Stopped. Press Run to start again."
+            : "Nothing is calculated yet. Check the inputs and press Run."}
+        </p>
+      )}
+      {result.running && (
+        <Calculating
+          what="the simulation"
+          onCancel={() => {
+            runs.cancel(key);
+            runButton.current?.focus();
+          }}
+        />
+      )}
       {result.error && (
-        <Failure title="The simulation could not be run." error={result.error} onRetry={result.reload} />
+        <Failure
+          title="The simulation could not be run."
+          error={result.error}
+          onRetry={() => calculate(runs, name, query)}
+        />
       )}
       {result.data && <Results data={result.data} name={name} inputs={inputs} item={item} />}
     </article>
   );
 }
 
-function Inputs({
+function InputForm({
   options,
   name,
   inputs,
+  hasResult,
+  runButton,
+  onRun,
 }: {
   options: CapacityOptions;
   name: string;
-  inputs: Record<string, string>;
+  inputs: Inputs;
+  hasResult: boolean;
+  runButton: RefObject<HTMLButtonElement | null>;
+  onRun: (values: Inputs, edited: boolean) => void;
 }) {
   const [data, setData] = useState(name);
   const [edited, setEdited] = useState(false);
@@ -76,16 +156,17 @@ function Inputs({
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
-          const values: Record<string, string> = { data };
+          const values: Inputs = { data };
           if (!exercise) values.approach = String(form.get("approach"));
           for (const { key, unit } of INPUTS) values[key] = String(Number(form.get(key)) * unit);
           setEdited(false);
-          window.location.hash = capacityHref(values);
+          onRun(values, edited);
         }}
       >
         <label>
           Cases
           <select name="data" value={data} onChange={(event) => setData(event.target.value)}>
+            {!options.options.some((o) => o.id === name) && <option value={name}>{name}</option>}
             {options.options.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}
@@ -130,12 +211,14 @@ function Inputs({
           );
         })}
         <div className="actions">
-          <button type="submit" className="primary">
+          <button ref={runButton} type="submit" className="primary">
             Run
           </button>
         </div>
       </form>
-      {edited && <p className="notice" role="status">Inputs changed. Run the simulation to update the results below.</p>}
+      {edited && hasResult && (
+        <p className="notice" role="status">Inputs changed. Run the simulation to update the results below.</p>
+      )}
     </section>
   );
 }
@@ -148,7 +231,7 @@ function Results({
 }: {
   data: Simulation;
   name: string;
-  inputs: Record<string, string>;
+  inputs: Inputs;
   item: string | null;
 }) {
   const [saved, setSaved] = useState<{ done?: boolean; error?: Error; busy?: boolean }>({});
@@ -440,7 +523,8 @@ function Sweeps({ data }: { data: Simulation }) {
   );
 }
 
-function Trace({ name, inputs, item }: { name: string; inputs: Record<string, string>; item: string }) {
+/** Follows the address: with the result at hand the service answers this in a few milliseconds. */
+function Trace({ name, inputs, item }: { name: string; inputs: Inputs; item: string }) {
   const key = `capacity ${name}?${new URLSearchParams(inputs)}/${item}`;
   const trace = useResource(key, (signal) => api.capacityItem(name, item, inputs, signal));
   const heading = useRef<HTMLHeadingElement>(null);

@@ -112,7 +112,8 @@ describe("policy experiments", () => {
 
   it("explains an unknown dataset", async () => {
     fakeServer();
-    start("#/experiments?data=nope&results=1");
+    const { user } = start("#/experiments?data=nope&results=1");
+    await user.click(await screen.findByRole("button", { name: "Open dataset" }));
     expect((await screen.findByRole("alert")).textContent).toContain("sample");
     expect(screen.queryByRole("heading", { name: "Results" })).toBeNull();
   });

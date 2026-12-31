@@ -73,6 +73,9 @@ function post(body: unknown): RequestInit {
   };
 }
 
+/** A calculation takes its inputs from the address and is asked for like a write. */
+const CALCULATE = post({});
+
 function query(params: Record<string, string | number | null | undefined>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -126,29 +129,31 @@ export const api = {
     json<ExperimentOptions>("/api/experiments", undefined, signal),
 
   experiment: (name: string, signal?: AbortSignal) =>
-    json<ExperimentData>(experimentPath(name), undefined, signal),
+    json<ExperimentData>(experimentPath(name), CALCULATE, signal),
 
   comparison: (name: string, signal?: AbortSignal) =>
-    json<Comparison>(`${experimentPath(name)}/comparison`, undefined, signal),
+    json<Comparison>(`${experimentPath(name)}/comparison`, CALCULATE, signal),
 
   comparisonReport: (name: string) =>
-    send(`${experimentPath(name)}/comparison?format=markdown`).then((r) => r.text()),
+    send(`${experimentPath(name)}/comparison?format=markdown`, CALCULATE).then((r) => r.text()),
 
   experimentItem: (name: string, item: string, signal?: AbortSignal) =>
-    json<ItemTrace>(`${experimentPath(name)}/items/${encodeURIComponent(item)}`, undefined, signal),
+    json<ItemTrace>(`${experimentPath(name)}/items/${encodeURIComponent(item)}`, CALCULATE, signal),
 
   capacityOptions: (signal?: AbortSignal) =>
     json<CapacityOptions>("/api/capacity", undefined, signal),
 
   capacity: (name: string, inputs: Record<string, string>, signal?: AbortSignal) =>
-    json<Simulation>(capacityPath(name) + query(inputs), undefined, signal),
+    json<Simulation>(capacityPath(name) + query(inputs), CALCULATE, signal),
 
   capacityReport: (name: string, inputs: Record<string, string>) =>
-    send(capacityPath(name) + query({ ...inputs, format: "markdown" })).then((r) => r.text()),
+    send(capacityPath(name) + query({ ...inputs, format: "markdown" }), CALCULATE).then((r) =>
+      r.text(),
+    ),
 
   capacityItem: (name: string, item: string, inputs: Record<string, string>, signal?: AbortSignal) =>
     json<CapacityTrace>(
-      `${capacityPath(name)}/items/${encodeURIComponent(item)}${query(inputs)}`, undefined, signal,
+      `${capacityPath(name)}/items/${encodeURIComponent(item)}${query(inputs)}`, CALCULATE, signal,
     ),
 
   report: (id: string, asOf: string, version: number, format: "markdown" | "html" = "markdown") =>

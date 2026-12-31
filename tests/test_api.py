@@ -1,5 +1,6 @@
 """Phase 04: the HTTP adapter. Skipped when the API packages are not installed."""
 
+import contextlib
 import importlib.util
 import json
 import socket
@@ -11,6 +12,7 @@ import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
+from unittest import mock
 
 from overstay import report, storage
 from overstay.capacity import catalog as capacity
@@ -55,44 +57,99 @@ class ApiCase(unittest.TestCase):
 
 
 class ExperimentTests(ApiCase):
+    #: every path that makes the service calculate
+    CALCULATIONS = (
+        "experiments/seed-11", "experiments/seed-11/comparison",
+        "experiments/seed-11/comparison?format=markdown", "experiments/seed-11/items/GRANT-001",
+        "capacity/seed-11", "capacity/seed-11?format=markdown", "capacity/exercise",
+        "capacity/seed-11/items/GRANT-001",
+    )
+
+    def calculate(self, path):
+        return self.client.post(f"/api/{path}", content=b"{}", headers=HEADERS)
+
+    def nothing_calculated(self):
+        """A context in which every calculation is an error."""
+        def never(*_, **__):
+            raise AssertionError("a calculation was started")
+        names = ("experiment_catalog.open_experiment", "experiment_catalog.describe",
+                 "experiment_catalog.comparison", "capacity_catalog.open_stream",
+                 "capacity_catalog.simulation", "trace", "capacity_trace")
+        patches = contextlib.ExitStack()
+        for name in names:
+            patches.enter_context(mock.patch(f"overstay.api.app.{name}", never))
+        return patches
+
+    def test_a_link_cannot_start_a_calculation(self):
+        with self.nothing_calculated():
+            for path in self.CALCULATIONS:
+                for site in ({}, {"Sec-Fetch-Site": "none"}, {"Sec-Fetch-Site": "same-origin"}):
+                    got = self.client.get(f"/api/{path}", headers=site)
+                    self.assertEqual(got.status_code, 405, path)
+                    self.assertEqual(got.json()["error"]["code"], "method_not_allowed")
+                    self.assertIn("POST", got.json()["error"]["message"])
+                self.assertEqual(self.client.head(f"/api/{path}").status_code, 405, path)
+
+    def test_a_calculation_needs_the_protections_of_a_write(self):
+        with self.nothing_calculated():
+            for path in self.CALCULATIONS:
+                for headers, status in (
+                        ({"Content-Type": "application/json"}, 403),
+                        ({**HEADERS, "Origin": "http://evil.example"}, 403),
+                        ({**HEADERS, "Origin": "http://127.0.0.1:5000"}, 403),
+                        ({**HEADERS, "Sec-Fetch-Site": "cross-site"}, 403),
+                        ({**HEADERS, "Content-Type": "text/plain"}, 415),
+                        ({**HEADERS, "Host": "evil.example"}, 400)):
+                    got = self.client.post(f"/api/{path}", content=b"{}", headers=headers)
+                    self.assertEqual(got.status_code, status, (path, headers))
+
+    def test_inputs_in_the_body_are_refused_and_not_ignored(self):
+        with self.nothing_calculated():
+            for path in self.CALCULATIONS:
+                got = self.client.post(f"/api/{path}", content=b'{"analysts": 2}', headers=HEADERS)
+                self.assertEqual(got.status_code, 422, path)
+                self.assertEqual(got.json()["error"]["where"], "body")
+        self.assertEqual(self.client.post("/api/capacity/exercise", headers=HEADERS).status_code,
+                         200)
+
     def test_labels_stay_hidden_until_the_comparison(self):
         options = self.client.get("/api/experiments").json()
         self.assertEqual(options["options"][0]["id"], "sample")
-        dataset = self.client.get("/api/experiments/sample").json()
+        dataset = self.calculate("experiments/sample").json()
         self.assertEqual(dataset["items"], 6)
         for word in ("violation_", "eligible", "provable", "labels"):
             self.assertNotIn(word, json.dumps(dataset))
-        result = self.client.get("/api/experiments/sample/comparison").json()
+        result = self.calculate("experiments/sample/comparison").json()
         self.assertEqual(result["dataset"]["fingerprint"], dataset["fingerprint"])
         self.assertEqual(result, compare(sample()))
-        item = self.client.get("/api/experiments/sample/items/ITEM-5").json()
+        item = self.calculate("experiments/sample/items/ITEM-5").json()
         self.assertEqual(item["truth"]["violation"], "ended_late")
 
     def test_export_and_bad_names(self):
-        got = self.client.get("/api/experiments/sample/comparison?format=markdown")
+        got = self.calculate("experiments/sample/comparison?format=markdown")
         self.assertEqual(got.text, comparison_markdown(compare(sample())))
         self.assertIn('filename="experiment-sample.md"', got.headers["content-disposition"])
         for path in ("seed-1234567", "other", "sample/comparison?format=html",
                      "sample/items/ITEM-9"):
-            self.assertEqual(self.client.get(f"/api/experiments/{path}").status_code, 422, path)
+            self.assertEqual(self.calculate(f"experiments/{path}").status_code, 422, path)
 
     def test_capacity_matches_the_command_and_checks_its_inputs(self):
-        got = self.client.get("/api/capacity/seed-11?analysts=2&approach=expiry-alert").json()
+        got = self.calculate("capacity/seed-11?analysts=2&approach=expiry-alert").json()
         settings = capacity.settings_for("seed-11", {"analysts": 2})
         self.assertEqual(got, capacity.simulation("seed-11", "expiry-alert", settings))
         self.assertEqual(self.client.get("/api/capacity").json()["defaults"]["analysts"], 1)
-        item = self.client.get("/api/capacity/exercise/items/URGENT-1").json()
+        item = self.calculate("capacity/exercise/items/URGENT-1").json()
         self.assertEqual([o["state"] for o in item["orders"]], ["waiting", "settled"])
-        export = self.client.get("/api/capacity/exercise?format=markdown")
+        export = self.calculate("capacity/exercise?format=markdown")
         self.assertIn('filename="capacity-exercise.md"', export.headers["content-disposition"])
         for bad in ("exercise?analysts=99", "exercise?analysts=x", "nope", "sample?approach=nope",
                     "sample?format=html", "exercise/items/NOPE"):
-            self.assertEqual(self.client.get(f"/api/capacity/{bad}").status_code, 422, bad)
+            self.assertEqual(self.calculate(f"capacity/{bad}").status_code, 422, bad)
 
     def test_experiments_leave_the_database_alone(self):
         self.load(1)
         before = self.database.read_bytes()
-        self.client.get("/api/experiments/seed-11/comparison")
+        self.assertEqual(self.calculate("experiments/seed-11/comparison").status_code, 200)
         self.assertEqual(self.database.read_bytes(), before)
         self.assertEqual(len(self.client.get("/api/cases").json()["cases"]), 1)
 

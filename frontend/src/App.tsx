@@ -10,6 +10,7 @@ import { ExperimentsView } from "./components/ExperimentsView";
 import { QueueView } from "./components/QueueView";
 import { RelationshipsView } from "./components/RelationshipsView";
 import { parseRoute, queueHref, useHash } from "./route";
+import { Runs } from "./runs";
 
 export function App() {
   const [light, setLight] = useState(false);
@@ -24,6 +25,7 @@ export function App() {
   const queue = useRef(new URLSearchParams());
   const scroll = useRef({ table: 0, page: 0, query: "" });
   const opened = useRef<string | null>(null);
+  const [runs] = useState(() => new Runs());
   if (route.view === "queue") queue.current = route.search;
   else if ("caseId" in route) opened.current = route.caseId;
 
@@ -82,9 +84,9 @@ export function App() {
             ) : route.view === "compare" ? (
               <CompareView search={route.search} backHref={queueHref(queue.current)} />
             ) : route.view === "experiments" ? (
-              <ExperimentsView search={route.search} />
+              <ExperimentsView search={route.search} runs={runs} />
             ) : route.view === "capacity" ? (
-              <CapacityView search={route.search} />
+              <CapacityView search={route.search} runs={runs} />
             ) : (
               <QueueView search={route.search} returnTo={opened.current} scroll={scroll.current} />
             )}

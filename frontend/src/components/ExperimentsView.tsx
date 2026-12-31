@@ -5,25 +5,53 @@ import { download } from "../download";
 import { amount, minute, outcomeText, place, truthText, TYPE_NAMES } from "../experiment";
 import { zoneLabel } from "../format";
 import { experimentsHref } from "../route";
+import { type Run, type Runs, useRun } from "../runs";
 import type { Approach, Comparison, ExperimentData } from "../types";
 import { useResource } from "../useResource";
-import { Failure, Loading, Outcome } from "./Status";
+import { Calculating, Failure, Loading, Outcome } from "./Status";
 
 export const FIRST = "sample";
 
-/** The search holds the dataset, whether results are shown, and the chosen item. */
-export function ExperimentsView({ search }: { search: URLSearchParams }) {
+const datasetKey = (name: string) => `experiment ${name}`;
+const comparisonKey = (name: string) => `comparison ${name}`;
+
+function calculate(runs: Runs, name: string, results: boolean) {
+  runs.start(datasetKey(name), (signal) => api.experiment(name, signal));
+  if (results) runs.start(comparisonKey(name), (signal) => api.comparison(name, signal));
+}
+
+/**
+ * The search holds the dataset, whether results are shown, and the chosen item. Opening an address
+ * only says what is meant; the reader starts the calculation.
+ */
+export function ExperimentsView({ search, runs }: { search: URLSearchParams; runs: Runs }) {
   const name = search.get("data") || FIRST;
   const shown = search.get("results") === "1";
   const item = search.get("item");
   const options = useResource("experiments", (signal) => api.experiments(signal));
-  const data = useResource(`experiment ${name}`, (signal) => api.experiment(name, signal));
+  const data = useRun<ExperimentData>(runs, datasetKey(name));
+  const comparison = useRun<Comparison>(runs, comparisonKey(name));
   const heading = useRef<HTMLHeadingElement>(null);
+  const dataHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     heading.current?.focus();
     window.scrollTo?.(0, 0);
   }, []);
+
+  // The six-item sample takes a few milliseconds and opens at once. Everything else waits for a click.
+  useEffect(() => {
+    if (name === FIRST) calculate(runs, name, shown);
+  }, [runs, name, shown]);
+
+  function cancel() {
+    runs.cancel(datasetKey(name));
+    runs.cancel(comparisonKey(name));
+    dataHeading.current?.focus();
+  }
+
+  const opened = data.running || data.error || data.data;
+  const compared = comparison.running || comparison.error || comparison.data;
 
   return (
     <article aria-labelledby="experiments-heading">
@@ -44,13 +72,16 @@ export function ExperimentsView({ search }: { search: URLSearchParams }) {
         </section>
       )}
       <section className="panel" aria-labelledby="data-heading">
-        <h2 id="data-heading">Data</h2>
+        <h2 id="data-heading" ref={dataHeading} tabIndex={-1}>
+          Data
+        </h2>
         {options.data && (
           <label className="field">
             Dataset
             <select
               value={name}
               onChange={(event) => {
+                calculate(runs, event.target.value, false);
                 window.location.hash = experimentsHref({ data: event.target.value });
               }}
             >
@@ -63,21 +94,55 @@ export function ExperimentsView({ search }: { search: URLSearchParams }) {
             </select>
           </label>
         )}
-        {data.loading && <Loading what="the dataset" />}
+        {!opened && (data.stopped || name !== FIRST) && (
+          <div className="actions">
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                calculate(runs, name, shown);
+                dataHeading.current?.focus();
+              }}
+            >
+              Open dataset
+            </button>
+            <span className="muted">
+              {data.stopped ? "Stopped." : "Nothing is calculated until you press this button."}
+            </span>
+          </div>
+        )}
+        {data.running && <Calculating what="the dataset" onCancel={cancel} />}
         {data.error && (
-          <Failure title="The dataset could not be loaded." error={data.error} onRetry={data.reload} />
+          <Failure
+            title="The dataset could not be loaded."
+            error={data.error}
+            onRetry={() => calculate(runs, name, shown)}
+          />
         )}
         {data.data && <Facts data={data.data} />}
-        {data.data && !shown && (
+        {data.data && !(shown && compared) && (
           <div className="actions">
-            <a className="button" href={experimentsHref({ data: name, results: "1" })}>
+            <a
+              className="button"
+              href={experimentsHref({ data: name, results: "1" })}
+              onClick={() => calculate(runs, name, true)}
+            >
               Compare with what truly happened
             </a>
             <span className="muted">Until then, the true answers stay hidden.</span>
           </div>
         )}
       </section>
-      {shown && data.data && <Results key={name} name={name} item={item} />}
+      {shown && data.data && compared && (
+        <Results
+          key={name}
+          name={name}
+          item={item}
+          result={comparison}
+          onCancel={cancel}
+          onRetry={() => calculate(runs, name, true)}
+        />
+      )}
     </article>
   );
 }
@@ -126,8 +191,19 @@ function Facts({ data }: { data: ExperimentData }) {
   );
 }
 
-function Results({ name, item }: { name: string; item: string | null }) {
-  const result = useResource(`comparison ${name}`, (signal) => api.comparison(name, signal));
+function Results({
+  name,
+  item,
+  result,
+  onCancel,
+  onRetry,
+}: {
+  name: string;
+  item: string | null;
+  result: Run<Comparison>;
+  onCancel: () => void;
+  onRetry: () => void;
+}) {
   const heading = useRef<HTMLHeadingElement>(null);
   const ready = result.data !== undefined;
   const opened = useRef(item);
@@ -148,11 +224,9 @@ function Results({ name, item }: { name: string; item: string | null }) {
     }
   }
 
-  if (result.loading) return <Loading what="the comparison" />;
+  if (result.running) return <Calculating what="the comparison" onCancel={onCancel} />;
   if (!result.data)
-    return (
-      <Failure title="The comparison could not be made." error={result.error!} onRetry={result.reload} />
-    );
+    return <Failure title="The comparison could not be made." error={result.error!} onRetry={onRetry} />;
   const data = result.data;
   return (
     <>
@@ -350,6 +424,7 @@ function Differences({ data, name, item }: { data: Comparison; name: string; ite
   );
 }
 
+/** Follows the address: with the results at hand the service answers this in a few milliseconds. */
 function Trace({ name, item }: { name: string; item: string }) {
   const trace = useResource(`item ${name}/${item}`, (signal) => api.experimentItem(name, item, signal));
   const heading = useRef<HTMLHeadingElement>(null);

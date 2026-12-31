@@ -15,6 +15,11 @@ function start(hash: string) {
 
 const ready = () => screen.findByRole("heading", { name: "Same requests, two orders" });
 
+/** Only the exercise opens by itself. */
+async function run(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole("button", { name: "Run" }));
+}
+
 function checkTable(data: Simulation) {
   const rows = within(screen.getByRole("table", { name: /All results/ })).getAllByRole("row").slice(1);
   expect(rows).toHaveLength(data.metrics.length);
@@ -47,7 +52,8 @@ describe("analyst capacity", () => {
 
   it("shows the approach whose requests are really used", async () => {
     fakeServer();
-    start("#/capacity?data=sample");
+    const { user } = start("#/capacity?data=sample");
+    await run(user);
     await ready();
     const select = await screen.findByRole<HTMLSelectElement>("combobox", { name: "Requests from" });
     expect(select.value).toBe(capacity.sample.approach.id);
@@ -57,6 +63,7 @@ describe("analyst capacity", () => {
   it("puts every input into the address and the request", async () => {
     const server = fakeServer();
     const { user } = start("#/capacity?data=sample");
+    await run(user);
     await ready();
     const analysts = await screen.findByRole("spinbutton", { name: /^Analysts/ });
     await user.clear(analysts);
@@ -87,7 +94,8 @@ describe("analyst capacity", () => {
 
   it("shows one changed input at a time with the chosen value marked", async () => {
     fakeServer();
-    start("#/capacity?data=sample");
+    const { user } = start("#/capacity?data=sample");
+    await run(user);
     await ready();
     for (const sweep of capacity.sample.sweeps) expect(sweep.rows.filter((r) => r.chosen)).toHaveLength(1);
     const table = screen.getByRole("table", { name: "Analysts" });
@@ -99,6 +107,7 @@ describe("analyst capacity", () => {
     const server = fakeServer();
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => {} }));
     const { user } = start("#/capacity?data=sample&analysts=2");
+    await run(user);
     await ready();
     await user.click(screen.getByRole("button", { name: /Download simulation/ }));
     expect(await screen.findByText("Downloaded.")).toBeTruthy();
@@ -107,7 +116,8 @@ describe("analyst capacity", () => {
 
   it("explains a rejected input", async () => {
     fakeServer();
-    start("#/capacity?data=nope");
+    const { user } = start("#/capacity?data=nope");
+    await run(user);
     expect((await screen.findByRole("alert")).textContent).toContain("unknown data");
   });
 

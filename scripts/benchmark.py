@@ -464,6 +464,14 @@ def http_group(results: Results, repo: Path) -> None:
                 assert answer.status in (200, 201), (target, answer.status, data[:200])
                 return len(data)
 
+            def simulate(target: str) -> tuple[str, str, str]:
+                """These start with POST. An older checkout answers 404 to that and wants GET."""
+                link.request("POST", target, "{}", {
+                    "Content-Type": "application/json", "X-Overstay-Client": "1"})
+                answer = link.getresponse()
+                answer.read()
+                return ("GET" if answer.status == 404 else "POST"), target, "{}"
+
             numbers = iter(range(10_000))
             for label, method, target, body in (
                 ("GET health", "GET", "/api/health", None),
@@ -473,8 +481,8 @@ def http_group(results: Results, repo: Path) -> None:
                 ("POST evaluation, ordinary", "POST", "/api/cases/ORDINARY/evaluations", "{}"),
                 ("POST evaluation, busy-2000", "POST", "/api/cases/BUSY-2000/evaluations", "{}"),
                 ("GET relationships, busy-2000", "GET", "/api/cases/BUSY-2000/relationships", None),
-                ("GET experiment comparison", "GET", "/api/experiments/seed-11/comparison", None),
-                ("GET staffing simulation", "GET", "/api/capacity/seed-11", None),
+                ("experiment comparison", *simulate("/api/experiments/seed-11/comparison")),
+                ("staffing simulation", *simulate("/api/capacity/seed-11")),
             ):
                 size = ask(method, target, body)
                 results.time("http", label, lambda m=method, t=target, b=body: ask(m, t, b),

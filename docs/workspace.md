@@ -67,6 +67,13 @@ taken for one item. See [experiments.md](experiments.md).
 predict both schedules on paper before you look. Then choose an organization, change one input and press
 Run. The address holds every input. See [capacity.md](capacity.md).
 
+**Calculations wait for you.** An invented organization takes up to half a second of work, so it is
+calculated when you press **Run** or **Open dataset**, choose a dataset under Experiments or ask for the
+comparison, and never because a link was opened. A bookmark or a reload fills in the inputs and waits.
+Only the three-case exercise and the six-item sample, which take a few milliseconds, open at once.
+**Cancel** stops the waiting; the service finishes what it has begun. Results stay until the page is
+closed or loaded again, so Back and Forward show them without a second calculation.
+
 Neither touches the case queue.
 
 ## Limits

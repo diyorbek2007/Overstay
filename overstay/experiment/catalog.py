@@ -1,7 +1,8 @@
 """Named experiments for the service. Everything is recomputed; nothing is stored."""
 
 import re
-from functools import lru_cache
+import threading
+from functools import lru_cache, wraps
 
 from ..errors import InputError
 from .approaches import APPROACHES, MINUTES
@@ -14,9 +15,29 @@ from .sample import sample
 #: The seeds whose results are documented in examples/experiments/seeds.md.
 SEEDS = (11, 22, 33, 44, 55)
 _SEED = re.compile(r"seed-([0-9]{1,6})")
+#: Shared with the simulations. The same thread may enter again: a simulation opens its experiment.
+_TURN = threading.RLock()
 
 
-@lru_cache(maxsize=8)
+def remembered(maxsize: int):
+    """Keep the latest answers, and work on one at a time.
+
+    ``lru_cache`` alone calculates twice when a question is repeated before its first answer is
+    there. Here the second one waits and gets the same answer. Nobody loses time by taking turns,
+    because Python would not calculate two of them faster side by side.
+    """
+    def wrap(function):
+        cached = lru_cache(maxsize=maxsize)(function)
+
+        @wraps(function)
+        def answer(*args):
+            with _TURN:
+                return cached(*args)
+        return answer
+    return wrap
+
+
+@remembered(maxsize=8)
 def open_experiment(name: str) -> Experiment:
     if name == "sample":
         return sample()
@@ -26,7 +47,7 @@ def open_experiment(name: str) -> Experiment:
     return generate(int(match.group(1)))
 
 
-@lru_cache(maxsize=8)
+@remembered(maxsize=8)
 def comparison(name: str) -> dict:
     return compare(open_experiment(name))
 

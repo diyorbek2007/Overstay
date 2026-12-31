@@ -28,6 +28,15 @@ Every designed answer is unchanged.
 - Fixed: in development mode the service refused every write of the page, such as a saved judgment, an
   import or a request for the recommendation. The proxy had replaced the `Host` header that the service
   compares with the origin.
+- Fixed: opening an address such as `#/capacity?data=seed-11` started a calculation of up to half a
+  second, so any website could make the program work by opening links. The page now fills in the inputs
+  and waits for **Run** or **Open dataset**. Only the three-case exercise and the six-item sample, which
+  take a few milliseconds, open at once.
+- Changed: the simulations of the local API answer `POST` with the headers of a write, not `GET`. The
+  lists `GET /api/experiments` and `GET /api/capacity` stay as they are.
+- Changed: the service works on one simulation at a time and calculates a repeated question once.
+- Added: a running simulation can be cancelled. Back and Forward show earlier results without a second
+  calculation, and the form names a dataset from the address that is not in its list.
 - Regenerated the simulations with the same inputs. For seed 11, verification requests rose from 111
   to 128 and total requests from 242 to 269. The 38 alerts stayed the same.
 

@@ -408,7 +408,8 @@ ul.members {
   margin-left: 0.5rem;
 }
 
-.panel details + .actions {
+.panel details + .actions,
+.field + .actions {
   margin-top: 0.75rem;
 }
 

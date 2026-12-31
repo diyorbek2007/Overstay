@@ -60,17 +60,26 @@ export const reply = (body: unknown, status = 200) =>
 export const failure = (status: number, code: string, message: string) =>
   reply({ error: { code, message } }, status);
 
+/** Generated organizations get the small answers too: only their names matter to the page tests. */
+const GENERATED = /^seed-\d+$/;
+const byLink = () => failure(405, "method_not_allowed", "a calculation starts with POST");
+
 function answerCapacity(name: string | undefined, item: string | undefined, call: Call) {
   if (!name) return reply(capacity.options);
+  if (call.method !== "POST") return byLink();
   if (item) return item === capacity.item.case_id ? reply(capacity.item) : failure(422, "input_error", "no request for this case");
   if (call.params.get("format")) return new Response("# Analyst capacity simulation\n");
   if (name === "exercise") return reply(capacity.exercise);
-  return name === "sample" ? reply(capacity.sample) : failure(422, "input_error", "unknown data");
+  return name === "sample" || GENERATED.test(name)
+    ? reply(capacity.sample)
+    : failure(422, "input_error", "unknown data");
 }
 
 function answerExperiment(name: string | undefined, rest: string | undefined, call: Call) {
   if (!name) return reply(experiments.options);
-  if (name !== "sample") return failure(422, "input_error", "use 'sample' or a name such as seed-11");
+  if (call.method !== "POST") return byLink();
+  if (name !== "sample" && !GENERATED.test(name))
+    return failure(422, "input_error", "use 'sample' or a name such as seed-11");
   if (!rest) return reply(experiments.data);
   if (rest === "comparison")
     return call.params.get("format")

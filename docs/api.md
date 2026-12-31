@@ -51,6 +51,7 @@ There is no login. Anyone who can run programs as you can use the service, so:
   refused and no CORS access is granted, so another website cannot write through your browser;
 - a browser request to `/api/` that comes from another website, or from another port of this
   computer, is refused as well, so it cannot start a download or a long calculation;
+- a simulation starts only with `POST` and the protections of a write, so a link cannot start one;
 - every answer, refusals included, carries the same security headers and is not cached;
 - no other page may show the workspace in a frame, neither from this service nor from the
   [development server](workspace.md#develop);
@@ -81,13 +82,18 @@ keeps its type across versions.
 | `GET /api/cases/{id}/reviews?as_of=` | Judgments recorded at or before the cutoff |
 | `GET /api/cases/{id}/relationships?as_of=&format=` | Nodes and links as JSON, or `format=markdown\|text\|json` as a download |
 | `GET /api/experiments` | Available datasets, approaches and assumptions |
-| `GET /api/experiments/{name}` | One dataset without its reference labels; `sample` or `seed-N` |
-| `GET /api/experiments/{name}/comparison?format=` | Results as JSON, or `format=markdown` as a download |
-| `GET /api/experiments/{name}/items/{case_id}` | Every step for one item, with what truly happened |
+| `POST /api/experiments/{name}` | One dataset without its reference labels; `sample` or `seed-N` |
+| `POST /api/experiments/{name}/comparison?format=` | Results as JSON, or `format=markdown` as a download |
+| `POST /api/experiments/{name}/items/{case_id}` | Every step for one item, with what truly happened |
 | `GET /api/capacity` | Datasets, approaches, default inputs and their bounds |
-| `GET /api/capacity/{name}?approach=&analysts=&shift_minutes=&…&format=` | Both review orders as JSON, or `format=markdown` |
-| `GET /api/capacity/{name}/items/{case_id}` | One case from request to review; same inputs |
+| `POST /api/capacity/{name}?approach=&analysts=&shift_minutes=&…&format=` | Both review orders as JSON, or `format=markdown` |
+| `POST /api/capacity/{name}/items/{case_id}` | One case from request to review; same inputs |
 | `GET /api/cases/{id}/report?format=&as_of=` | `markdown`, `html`, `json` or `text` |
+
+The simulations under `/api/experiments/{name}` and `/api/capacity/{name}` store nothing. They use `POST`
+because an organization takes up to half a second of work. Their inputs stand in the query string; the
+body is empty or `{}`. The service works on one simulation at a time, keeps the latest results in memory
+and calculates a repeated question once.
 
 ## Walkthrough
 
@@ -128,6 +134,7 @@ Every error has the same shape:
 | 403 | `bad_origin`, `missing_client_header` | Write protections |
 | 403 | `cross_site` | The browser says that another website or port sent the request |
 | 404 | `not_found` | Unknown case, version or path |
+| 405 | `method_not_allowed` | The path wants another method; a simulation wants `POST` |
 | 409 | `conflict` | Different evidence for an existing case, or a reused `request_id` |
 | 413 | `too_large` | Body over 1 MiB |
 | 415 | `unsupported_media_type` | Not JSON |

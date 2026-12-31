@@ -37,6 +37,18 @@ export function Loading({ what }: { what: string }) {
   );
 }
 
+/** Something the reader started, so the reader can also stop waiting for it. */
+export function Calculating({ what, onCancel }: { what: string; onCancel: () => void }) {
+  return (
+    <div className="loading">
+      <p role="status">Calculating {what}…</p>
+      <button type="button" onClick={onCancel}>
+        Cancel
+      </button>
+    </div>
+  );
+}
+
 export function Failure({
   title,
   error,

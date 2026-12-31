@@ -9,6 +9,8 @@ interface State<T> {
 /**
  * Load something identified by `key`. A response for any other key is dropped,
  * so fast navigation can never show one case's records under another's heading.
+ *
+ * This asks as soon as a page shows it, so it is for reading. A calculation belongs in `runs.ts`.
  */
 export function useResource<T>(key: string, load: (signal: AbortSignal) => Promise<T>) {
   const [state, setState] = useState<State<T>>({ key });

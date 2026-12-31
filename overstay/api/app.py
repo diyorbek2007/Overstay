@@ -89,7 +89,7 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
             # Stops a hostile domain that resolves to 127.0.0.1 (DNS rebinding).
             return problem(400, "bad_host", "this service only answers to a loopback host name")
         # Browsers say where a request comes from. Another site, or another port of this
-        # computer, could not read the answer, but it could start a download or a long calculation.
+        # computer, could not read the answer, but it could start a download or keep this one busy.
         if (request.url.path.startswith("/api/")
                 and request.headers.get("sec-fetch-site") in ("cross-site", "same-site")):
             return problem(403, "cross_site", "requests from other websites are not allowed")
@@ -214,16 +214,24 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
         return download(service.export_report(connection, case_id, format, moment, version),
                         format, f"{case_id}-report")
 
-    # Experiments read no stored case and write nothing.
+    # Experiments read no stored case and write nothing. An invented organization takes up to half a
+    # second of work, though. So a calculation is asked for like a write, with a request that no
+    # link, image or other website can send. The two lists without a name calculate nothing.
+    def no_body(body: Body):
+        if body.strip() not in ("", "{}"):
+            raise InputError("this request takes its inputs from the query string", "body")
+
+    calculation = [Depends(no_body)]
+
     @app.get("/api/experiments")
     def experiments():
         return experiment_catalog.options()
 
-    @app.get("/api/experiments/{name}")
+    @app.post("/api/experiments/{name}", dependencies=calculation)
     def experiment(name: str):
         return JSONResponse(experiment_catalog.describe(name))
 
-    @app.get("/api/experiments/{name}/comparison")
+    @app.post("/api/experiments/{name}/comparison", dependencies=calculation)
     def comparison(name: str, format: str | None = None):
         result = experiment_catalog.comparison(name)
         if format is None:
@@ -232,7 +240,7 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
             raise InputError("must be markdown", "format")
         return download(comparison_markdown(result), format, f"experiment-{name}")
 
-    @app.get("/api/experiments/{name}/items/{case_id}")
+    @app.post("/api/experiments/{name}/items/{case_id}", dependencies=calculation)
     def experiment_item(name: str, case_id: str):
         return JSONResponse(trace(experiment_catalog.open_experiment(name), case_id))
 
@@ -250,7 +258,7 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
 
     Staffing = Annotated[object, Depends(staffing)]
 
-    @app.get("/api/capacity/{name}")
+    @app.post("/api/capacity/{name}", dependencies=calculation)
     def simulate(name: str, settings: Staffing, approach: str | None = None,
                  format: str | None = None):
         result = capacity_catalog.simulation(name, approach, settings)
@@ -260,10 +268,15 @@ def create_app(database: str | Path, static_dir: str | Path | None = None) -> Fa
             raise InputError("must be markdown", "format")
         return download(simulation_markdown(result), format, f"capacity-{name}")
 
-    @app.get("/api/capacity/{name}/items/{case_id}")
+    @app.post("/api/capacity/{name}/items/{case_id}", dependencies=calculation)
     def capacity_item(name: str, case_id: str, settings: Staffing, approach: str | None = None):
         stream = capacity_catalog.open_stream(name, approach, settings)
         return JSONResponse(capacity_trace(stream, settings, case_id))
+
+    @app.get("/api/experiments/{rest:path}")
+    @app.get("/api/capacity/{rest:path}")
+    def calculation_by_link(rest: str):
+        raise HTTPException(405, "a calculation starts with POST")
 
     @app.api_route("/api/{rest:path}", methods=["GET", "POST"])
     def unknown(rest: str):
