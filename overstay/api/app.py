@@ -26,19 +26,11 @@ from ..experiment.compare import trace
 from ..experiment.text import comparison_markdown
 from ..lifecycle.policy import LIFECYCLE_POLICY_VERSION
 from ..loader import MAX_BYTES, decode
+from .headers import SECURITY_HEADERS
 
 CLIENT_HEADER = "x-overstay-client"
 LOCAL_HOSTS = re.compile(r"(127\.0\.0\.1|localhost|\[::1\])(:[0-9]{1,5})?")
 SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
-SECURITY_HEADERS = {
-    "Content-Security-Policy": (
-        "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; "
-        "form-action 'self'; frame-ancestors 'none'"),
-    "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "no-referrer",
-    "X-Frame-Options": "DENY",
-    "Cross-Origin-Resource-Policy": "same-origin",
-}
 REPORT_TYPES = {
     "markdown": ("text/markdown; charset=utf-8", "md"),
     "html": ("text/html; charset=utf-8", "html"),
@@ -71,7 +63,8 @@ def download(text: str, format: str, name: str) -> Response:
     media_type, extension = REPORT_TYPES[format]
     headers = {"Content-Disposition": f'attachment; filename="{name}.{extension}"'}
     if format == "html":
-        headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'"
+        headers["Content-Security-Policy"] = (
+            "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'")
     return Response(text.encode("utf-8"), media_type=media_type, headers=headers)
 
 

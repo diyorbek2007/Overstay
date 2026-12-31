@@ -84,6 +84,11 @@ Run the API (`.venv/bin/python -m overstay.api`), then in `frontend/`:
 npm run dev
 ```
 
+Vite serves the page on `127.0.0.1:5173` and passes `/api` on to the service, so what you save there is
+stored in its database. It sends the security headers of the service as well: no other website may show
+the page in a frame. Only the rule about the sources of scripts and styles (`default-src`) is missing,
+because Vite adds some of its own. A page test compares both servers.
+
 Checks are in [CONTRIBUTING.md](../CONTRIBUTING.md). The test data comes from the real service. After
 changing API responses:
 

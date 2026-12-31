@@ -52,6 +52,8 @@ There is no login. Anyone who can run programs as you can use the service, so:
 - a browser request to `/api/` that comes from another website, or from another port of this
   computer, is refused as well, so it cannot start a download or a long calculation;
 - every answer, refusals included, carries the same security headers and is not cached;
+- no other page may show the workspace in a frame, neither from this service nor from the
+  [development server](workspace.md#develop);
 - request bodies are limited to 1 MiB; errors never include tracebacks, paths or record contents.
 
 An imported capture is an ordinary case document (`overstay capture <folder> --output case.json`).

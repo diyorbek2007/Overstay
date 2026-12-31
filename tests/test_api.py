@@ -384,6 +384,37 @@ class ProtectionTests(ApiCase):
                     self.assertIn(name, answer.headers)
                 self.assertEqual(answer.headers["cache-control"], "no-store")
 
+    def test_no_answer_may_be_shown_in_a_frame(self):
+        """The page and its files, data, refusals and every kind of download."""
+        from fastapi.testclient import TestClient
+
+        from overstay.api.app import SECURITY_HEADERS, create_app
+
+        self.load(1)
+        page = self.database.parent / "dist"
+        page.mkdir()
+        (page / "index.html").write_text("<!doctype html><title>Overstay</title>", "utf-8")
+        (page / "page.js").write_text("export {};", "utf-8")
+        client = TestClient(create_app(self.database, page), base_url="http://127.0.0.1:8000")
+        self.addCleanup(client.close)
+        report = "/api/cases/CASE-01/report?format="
+        formats = ("html", "markdown", "json", "text")
+        for path, status, host in (
+            ("/", 200, None), ("/page.js", 200, None), ("/none.js", 404, None),
+            ("/", 400, "evil.example"), ("/api/health", 200, None),
+            *((report + format, 200, None) for format in formats),
+        ):
+            with self.subTest(path=path, host=host):
+                answer = client.get(path, headers={"Host": host} if host else {})
+                self.assertEqual(answer.status_code, status)
+                for name, value in SECURITY_HEADERS.items():
+                    sent = answer.headers[name]
+                    if name == "Content-Security-Policy":
+                        # A report has a stricter one. The rule about frames is the same.
+                        self.assertIn("frame-ancestors 'none'", sent.split("; "))
+                    else:
+                        self.assertEqual(sent, value)
+
     def test_interactive_docs_are_off(self):
         for path in ("/docs", "/openapi.json", "/redoc"):
             self.assertEqual(self.client.get(path).status_code, 404)

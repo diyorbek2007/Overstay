@@ -16189,6 +16189,13 @@
    "title": "Employee change review for P-2003"
   }
  },
+ "security_headers": {
+  "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  "Cross-Origin-Resource-Policy": "same-origin",
+  "Referrer-Policy": "no-referrer",
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY"
+ },
  "steps": {
   "CASE-01@2026-12-10T08:55:00+05:00": {
    "next": "2026-12-10T09:04:05+05:00",

@@ -22,6 +22,12 @@ Every designed answer is unchanged.
   capture folder too. Before, only `capture` and `db import` did.
 - Fixed: `capture --output` could write a file that was too large to be read back. It now leaves out
   the indentation when that is needed.
+- Fixed: the development server of the page (`npm run dev`) sent no rule against frames, so another
+  website could show it. It now sends the security headers of the service. The page that the service
+  itself delivers was not affected.
+- Fixed: in development mode the service refused every write of the page, such as a saved judgment, an
+  import or a request for the recommendation. The proxy had replaced the `Host` header that the service
+  compares with the origin.
 - Regenerated the simulations with the same inputs. For seed 11, verification requests rose from 111
   to 128 and total requests from 242 to 269. The 38 alerts stayed the same.
 
