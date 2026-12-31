@@ -9,7 +9,7 @@ What was checked, on what, and what the results do and do not mean. Commands for
 scripts/check.sh
 ```
 
-| Check | Suite on 2026-12-27 |
+| Check | Suite on 2026-12-31 |
 | --- | --- |
 | Python tests | 351. Without the API packages 24 of them are skipped, not passed |
 | Tests of the page | 108, in a simulated browser without layout |
@@ -49,13 +49,13 @@ It agrees with 7 of the 20 administrator cases, without looking at a single reco
 | Environment | Command line | Workspace |
 | --- | --- | --- |
 | Linux, Python 3.14.6, Node 24.18 | tested | tested in Chromium 150 and Firefox 140 |
-| Python 3.11, 3.12, 3.13 | intended, **not run** yet | intended, **not run** yet |
+| Python 3.11 and 3.13 on Ubuntu (hosted CI) | tested | API tests on 3.13, page tests on Node 24; no browser |
+| Python 3.12 | intended, **not run** | intended, **not run** |
 | macOS; Windows as the reviewer's computer | not tried | not tried (`start.sh` needs a POSIX shell) |
 | Safari, phones, screen readers | | not tried; phone sizes were emulated |
-| Hosted CI (`.github/workflows/ci.yml`, Python 3.11 and 3.13) | **not run** yet | **not run** yet |
 
-"Not run yet" describes the day this page was written, before the first upload. Hosted CI runs on every
-push; its results are on the Actions page of the repository.
+Hosted CI (`.github/workflows/ci.yml`) runs on every push and pull request. Its results are on the
+[Actions page](https://github.com/diyorbekrasulmatov/Overstay/actions).
 
 The pages were walked through in both browsers at seven window sizes, in both themes and by keyboard,
 with an accessibility checker that sees the real colours. That replaces neither a person nor a screen

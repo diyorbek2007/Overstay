@@ -1,5 +1,8 @@
 # Overstay
 
+[![CI](https://github.com/diyorbekrasulmatov/Overstay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/diyorbekrasulmatov/Overstay/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 **Approval expired at 09:30. What can we prove at 09:45?**
 
 A technician was allowed local administrator rights on a Windows computer for half an hour, to repair
@@ -19,7 +22,7 @@ until you ask for it. Screenshot of the running program with invented data. More
 [a filtered log export](docs/images/lab-03-filtered-export.png) ·
 [who is connected to what](docs/images/trn-03-relationships.png)*
 
-> **v0.5.0 release candidate · Synthetic data only.** The examples use invented records.
+> **v0.5.0 release candidate (`v0.5.0-rc.1`) · Synthetic data only.** The examples use invented records.
 > Testing with real Windows exports and independent review are still pending.
 
 ## Same question, three sets of evidence

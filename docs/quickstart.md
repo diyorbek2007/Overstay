@@ -23,6 +23,15 @@ and extract it. Open a terminal in the extracted `Overstay-main` folder. For a s
 choose **Source code (zip)** on its [GitHub release page](https://github.com/diyorbekrasulmatov/Overstay/releases)
 and use the versioned folder instead.
 
+**A release archive you can check.** The release page also has a `.tar.gz` file of the same source with
+its SHA-256 checksum. Download both files into one folder, then:
+
+```bash
+sha256sum -c overstay-0.5.0-rc.1.tar.gz.sha256
+tar xzf overstay-0.5.0-rc.1.tar.gz
+cd overstay-0.5.0-rc.1
+```
+
 Run the rest of the commands from the project folder. The examples use `sh` so the scripts
 also work when a ZIP extractor leaves them without execute permission.
 

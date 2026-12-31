@@ -10,7 +10,10 @@ new documentation. Every designed answer is unchanged. `--version` still says `0
 Licence, reporting and CI
 
 - The [MIT licence](LICENSE) credits Diyorbek Rasulmatov (diyorbekrasulmatov).
-- The [quickstart](docs/quickstart.md) covers Git clones and GitHub source archives.
+- The [quickstart](docs/quickstart.md) covers Git clones, GitHub source archives and release archives with
+  a checksum.
+- Changed: [testing.md](docs/testing.md) lists what hosted CI has covered since the first upload.
+- Changed: tests of the page wait longer for a busy computer. No check was removed or loosened.
 - Changed: [SECURITY.md](SECURITY.md) explains how to report a vulnerability privately through GitHub.
 - Fixed: the CI file was not valid YAML, so hosted CI could not have started.
 - Changed: the CI actions are pinned to full commit hashes, in releases that run on Node 24. GitHub
