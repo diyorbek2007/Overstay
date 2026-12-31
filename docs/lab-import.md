@@ -16,7 +16,8 @@ python3 -m overstay trace cases/lab/LAB-02 SEC-1010:5121
 
 `review`, `validate`, `inspect`, `relationships` and `db import` accept a capture folder wherever
 they accept a case file. `capture` lists the files and gaps without any recommendation, and
-`--output case.json` writes the case document. `trace` leads from one record back to its file.
+`--output case.json` writes the case document, indented unless that would pass 1 MiB. `trace` leads
+from one record back to its file.
 
 ## 1. The folder
 
@@ -124,7 +125,19 @@ later addition by somebody else would be missing, so the answer is `VERIFY`. Inv
 | A changed file or alias | Stored only as a new version; the old one stays |
 | Entities, document types, very large files | Refused; content is never executed or fetched |
 
-Limits: 8 MiB and 50,000 events per XML file, 2,000 group events, 1 MiB for the resulting case.
+| Limit | One file | All files of a capture together |
+| --- | --- | --- |
+| Size of the files | 8 MiB per XML file, 1 MiB per other file | 32 MiB |
+| Events of any kind | 50,000 | |
+| Group events | 2,000 | 2,000 |
+| Entries in member lists | 2,000 | 10,000 |
+| Case document | | 1 MiB |
+
+The case document holds every record with its source values, so it is usually the limit that a large
+capture meets first. The totals are counted while the files are read: the first one that is passed
+ends the import, later files are not opened, and nothing is stored. All commands apply them, so
+`review` refuses the same folders as `capture` and `db import`. Events added with `--events-csv`
+(one file of up to 1 MiB) count towards the 2,000 of the case.
 
 ## 5. Collecting in your own disposable lab (not yet tested)
 

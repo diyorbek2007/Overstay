@@ -14,6 +14,14 @@ Every designed answer is unchanged.
   same policy version. The rules now decide on every request. The older answer stays in the history,
   marked with `superseded_by` in the API. The database format is unchanged.
 - Added: a test that fails when the rules answer differently under an unchanged policy version.
+- Fixed: a lab capture with many files was built completely before its size was checked. All files of
+  a capture now share one budget: 32 MiB of input, 2,000 group events, 10,000 entries in member lists
+  and a case document of 1 MiB. It is checked while reading, and the first total that is passed ends
+  the import.
+- Changed: `review`, `validate`, `inspect`, `relationships` and `trace` now apply the 1 MiB limit to a
+  capture folder too. Before, only `capture` and `db import` did.
+- Fixed: `capture --output` could write a file that was too large to be read back. It now leaves out
+  the indentation when that is needed.
 - Regenerated the simulations with the same inputs. For seed 11, verification requests rose from 111
   to 128 and total requests from 242 to 269. The 38 alerts stayed the same.
 

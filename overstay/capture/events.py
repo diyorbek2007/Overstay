@@ -11,6 +11,7 @@ from xml.parsers import expat
 from ..errors import InputError
 from ..loader import MAX_EVENTS
 from ..model import ADDED, REMOVED
+from .budget import Budget
 
 NAMESPACE = "http://schemas.microsoft.com/win/2004/08/events/event"
 PROVIDER = "Microsoft-Windows-Security-Auditing"
@@ -45,6 +46,7 @@ class RawEvent:
 @dataclass
 class _Reader:
     where: str
+    budget: Budget
     events: list[RawEvent] = field(default_factory=list)
     skipped: Counter = field(default_factory=Counter)
     seen: int = 0
@@ -110,6 +112,7 @@ class _Reader:
             raise self.fail(f"was not written by {PROVIDER}")
         if len(self.events) >= MAX_EVENTS:
             raise self.fail(f"holds more than {MAX_EVENTS} group events")
+        self.budget.take("events")
         values = {name: self.found.get(path) for name, path in FIELDS}
         for name in _NEEDED:
             if not (values[name] or "").strip():
@@ -117,9 +120,10 @@ class _Reader:
         self.events.append(RawEvent(self.seen, values))
 
 
-def read_events(text: str, where: str) -> tuple[list[RawEvent], Counter]:
+def read_events(text: str, where: str,
+                budget: Budget | None = None) -> tuple[list[RawEvent], Counter]:
     """The group events in file order, and how many events with other IDs were left out."""
-    reader = _Reader(where)
+    reader = _Reader(where, budget or Budget(where))
 
     def refuse(*_):
         raise InputError("a document type declaration is not accepted", where)

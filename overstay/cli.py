@@ -16,7 +16,7 @@ from .errors import InputError
 from .experiment import commands as experiment_commands
 from .lifecycle import records as life_records
 from .lifecycle.engine import assess_lifecycle
-from .loader import load_case_file, load_case_text, read_bounded
+from .loader import MAX_BYTES, load_case_file, load_case_text, read_bounded
 from .model import ADDED, REMOVED
 from .report import printable
 from .timeutil import format_time, parse_timestamp
@@ -184,7 +184,10 @@ def cmd_capture(args: argparse.Namespace) -> int:
     text = capture_text(args.folder)
     case = load_case_text(text)
     if args.output:
-        write_output(json.dumps(json.loads(text), indent=2, ensure_ascii=False) + "\n",
+        readable = json.dumps(json.loads(text), indent=2, ensure_ascii=False) + "\n"
+        # Indented, a large case would pass the size limit and could not be read back.
+        fits = len(readable.encode("utf-8")) <= MAX_BYTES
+        write_output(readable if fits else text,
                      args.output, force=args.force, inputs=(args.folder,))
     sys.stdout.write(printable_block(capture_summary(case)))
     return EXIT_OK

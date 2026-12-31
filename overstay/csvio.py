@@ -19,8 +19,10 @@ _OPTIONAL = ("available_at", "member_name_raw")
 _INTEGERS = ("event_record_id", "event_id")
 
 
-def parse_events_csv(text: str) -> list[dict]:
-    """Return validated event dictionaries; errors name the CSV line."""
+def parse_events_csv(text: str, already: int = 0) -> list[dict]:
+    """Return validated event dictionaries; errors name the CSV line.
+
+    ``already`` is how many events the case has without this file."""
     reader = csv.reader(io.StringIO(text, newline=""), strict=True)
     rows: list[dict] = []
     try:
@@ -38,8 +40,9 @@ def parse_events_csv(text: str) -> list[dict]:
                 continue
             if len(values) != len(header):
                 raise InputError("wrong number of columns", where)
-            if len(rows) >= MAX_EVENTS:
-                raise InputError(f"more than {MAX_EVENTS} events", where)
+            if already + len(rows) >= MAX_EVENTS:
+                together = " together with those of the case" if already else ""
+                raise InputError(f"more than {MAX_EVENTS} events{together}", where)
             row = _convert(dict(zip(header, values, strict=True)), where)
             parse_event(row, where)
             rows.append(row)

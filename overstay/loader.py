@@ -561,7 +561,9 @@ def load_case_file(
 
         if isinstance(data, dict) and "case_type" in data:
             raise InputError("group events belong to administrator cases only", "--events-csv")
-        rows = parse_events_csv(read_bounded(events_csv))
-        if isinstance(data, dict) and isinstance(data.get("group_events"), list):
-            data = {**data, "group_events": data["group_events"] + rows}
+        own = data.get("group_events") if isinstance(data, dict) else None
+        rows = parse_events_csv(read_bounded(events_csv),
+                                len(own) if isinstance(own, list) else 0)
+        if isinstance(own, list):
+            data = {**data, "group_events": own + rows}
     return parse_case(data)
