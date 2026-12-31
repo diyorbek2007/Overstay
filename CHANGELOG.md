@@ -1,15 +1,16 @@
 # Changelog
 
-No version has been released yet: there is no tag and no release package.
+The current build is a [v0.5.0 release candidate](docs/release-notes/v0.5.0.md).
 
-## Unreleased
+## v0.5.0 release candidate
 
 Corrections from a security review, a full quality pass, policy changes, work on speed and upkeep, and
 new documentation. Every designed answer is unchanged. `--version` still says `0.5.0`.
 
 Licence, reporting and CI
 
-- Added: the [MIT licence](LICENSE), copyright 2026 diyorbek2007.
+- The [MIT licence](LICENSE) credits Diyorbek Rasulmatov (diyorbekrasulmatov).
+- The [quickstart](docs/quickstart.md) covers Git clones and GitHub source archives.
 - Changed: [SECURITY.md](SECURITY.md) explains how to report a vulnerability privately through GitHub.
 - Fixed: the CI file was not valid YAML, so hosted CI could not have started.
 - Changed: the CI actions are pinned to full commit hashes, in releases that run on Node 24. GitHub
